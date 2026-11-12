@@ -84,21 +84,27 @@ public sealed partial class ScaffoldConstructorGenerator {
         }
 
         var source = new StringBuilder("#nullable enable\n");
+        var indentLevel = 0;
         if (!moduleType.ContainingNamespace.IsGlobalNamespace) {
             source.Append("namespace ").Append(moduleType.ContainingNamespace.ToDisplayString()).AppendLine(" {");
+            indentLevel++;
         }
         foreach (var declaration in declarations) {
-            source.Append(declaration.IsStatic ? "static partial class @" : "partial class @")
+            source.Append(' ', indentLevel * 4)
+                .Append(declaration.IsStatic ? "static partial class @" : "partial class @")
                 .Append(declaration.Name).AppendLine(" {");
+            indentLevel++;
         }
         var typeName = moduleType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
         if (constructor!.IsImplicitlyDeclared) {
-            source.Append("    private @").Append(moduleType.Name).AppendLine("() { }");
+            source.Append(' ', indentLevel * 4).Append("private @").Append(moduleType.Name).AppendLine("() { }");
+            source.AppendLine();
         }
-        source.Append("    public static ").Append(typeName).Append(" Instance { get; } = new ")
+        source.Append(' ', indentLevel * 4).Append("public static ").Append(typeName).Append(" Instance { get; } = new ")
             .Append(typeName).AppendLine("();");
         foreach (var declaration in declarations) {
-            source.AppendLine("}");
+            indentLevel--;
+            source.Append(' ', indentLevel * 4).AppendLine("}");
         }
         if (!moduleType.ContainingNamespace.IsGlobalNamespace) {
             source.AppendLine("}");

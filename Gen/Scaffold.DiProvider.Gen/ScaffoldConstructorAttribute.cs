@@ -10,6 +10,8 @@ public class ScaffoldConstructorAttribute : Attribute {
     public ScaffoldConstructorAttribute() {
     }
 
+    public Type? ServiceType { get; set; }
+
     public ServiceLifetime ServiceLifetime { get; set; } = ServiceLifetime.Transient;
  
 

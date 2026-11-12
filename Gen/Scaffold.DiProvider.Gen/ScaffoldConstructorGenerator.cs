@@ -20,6 +20,10 @@ public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator
         "SDI002", "重复的注入构造函数", "类型 '{0}' 只能有一个标记 ScaffoldConstructor 的构造函数",
         "Scaffold.DependencyInjection", DiagnosticSeverity.Error, true);
 
+    private static readonly DiagnosticDescriptor DuplicateServiceMethod = new(
+        "SDI006", "重复的服务注册方法名", "类型 '{0}' 与其他类型生成了相同的注册方法名 'Add{1}'",
+        "Scaffold.DependencyInjection", DiagnosticSeverity.Error, true);
+
     public void Initialize(IncrementalGeneratorInitializationContext context) {
         var constructors = context.SyntaxProvider.ForAttributeWithMetadataName(
             AttributeName,
@@ -36,16 +40,13 @@ public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator
     private static void Generate(SourceProductionContext context, Compilation compilation,
         ImmutableArray<IMethodSymbol> constructors, ImmutableArray<INamedTypeSymbol> modules) {
         GenerateModuleSingleton(context, compilation, modules);
-        var source = new StringBuilder();
         var assemblyName = compilation.AssemblyName ?? "Assembly";
-        var namespaceName = "_" + new string(assemblyName.Select(character =>
-            char.IsLetterOrDigit(character) || character == '_' ? character : '_').ToArray());
-        source.AppendLine("#nullable enable");
-        source.Append("namespace Scaffold.Generated.").Append(namespaceName).AppendLine(" {");
-        source.AppendLine("    public static class ScaffoldServiceCollectionExtensions {");
-        source.Append("        public static ").Append(DiNamespace).Append("IServiceCollection AddScaffoldServices(this ")
-            .Append(DiNamespace).AppendLine("IServiceCollection services) {");
-        source.AppendLine("            if (services is null) throw new global::System.ArgumentNullException(nameof(services));");
+        var projectName = new string(assemblyName.Where(char.IsLetterOrDigit).ToArray());
+        if (projectName.Length == 0) {
+            projectName = "Assembly";
+        }
+
+        var validConstructors = new List<(IMethodSymbol Constructor, string MethodName, int Lifetime, string? ServiceKey, ITypeSymbol RegistrationType)>();
         var seenTypes = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
         foreach (var constructor in constructors.OrderBy(symbol => symbol.ContainingType.ToDisplayString(), StringComparer.Ordinal)) {
             context.CancellationToken.ThrowIfCancellationRequested();
@@ -61,57 +62,78 @@ public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator
             var attribute = constructor.GetAttributes().First(item => item.AttributeClass?.ToDisplayString() == AttributeName);
             var lifetime = 2;
             string? serviceKey = null;
+            var registrationType = (ITypeSymbol)serviceType;
             foreach (var argument in attribute.NamedArguments) {
                 if (argument.Key == "ServiceLifetime" && argument.Value.Value is int value) {
                     lifetime = value;
                 } else if (argument.Key == "ServiceKeyed") {
                     serviceKey = argument.Value.Value as string;
+                } else if (argument.Key == "ServiceType" && argument.Value.Value is ITypeSymbol valueType) {
+                    registrationType = valueType;
                 }
             }
             if (lifetime < 0 || lifetime > 2) {
                 reason = "ServiceLifetime 必须为 Singleton、Scoped 或 Transient";
             }
+            reason ??= ValidateRegistrationType(compilation, serviceType, registrationType);
             if (reason is not null) {
                 context.ReportDiagnostic(Diagnostic.Create(InvalidConstructor, constructor.Locations.FirstOrDefault(), constructor.ToDisplayString(), reason));
                 continue;
             }
-            var typeName = serviceType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
-            var factoryName = "factory" + seenTypes.Count;
-            source.Append("            global::System.Func<global::System.IServiceProvider, ").Append(typeName)
-                .Append("> ").Append(factoryName).Append(" = static provider => new ").Append(typeName).Append('(');
-            source.Append(string.Join(", ", constructor.Parameters.Select(parameter => ResolveParameter(parameter))));
-            source.AppendLine(");");
-            var methodName = lifetime == 0 ? "Singleton" : lifetime == 1 ? "Scoped" : "Transient";
-            source.Append("            ").Append(DiNamespace).Append("ServiceCollectionServiceExtensions.Add")
-                .Append(serviceKey is null ? "" : "Keyed").Append(methodName).Append('<').Append(typeName).Append(">(services, ");
-            if (serviceKey is not null) {
-                source.Append(SymbolDisplay.FormatLiteral(serviceKey, true)).Append(", (provider, key) => ")
-                    .Append(factoryName).AppendLine("(provider));");
-            } else {
-                source.Append(factoryName).AppendLine(");");
+            validConstructors.Add((constructor, "Add" + serviceType.Name, lifetime, serviceKey, registrationType));
+        }
+
+        foreach (var duplicate in validConstructors.GroupBy(item => item.MethodName, StringComparer.Ordinal).Where(group => group.Count() > 1)) {
+            foreach (var item in duplicate) {
+                context.ReportDiagnostic(Diagnostic.Create(DuplicateServiceMethod,
+                    item.Constructor.Locations.FirstOrDefault(), item.Constructor.ContainingType.ToDisplayString(), item.Constructor.ContainingType.Name));
             }
         }
-        source.AppendLine("            return services;");
-        source.AppendLine("        }");
-        source.AppendLine("    }");
-        source.AppendLine("}");
-        context.AddSource("ScaffoldServiceCollectionExtensions.g.cs", SourceText.From(source.ToString(), Encoding.UTF8));
-        var projectName = new string(assemblyName.Where(char.IsLetterOrDigit).ToArray());
-        if (projectName.Length == 0) {
-            projectName = "Assembly";
-        }
+
+        var duplicateNames = new HashSet<string>(validConstructors.GroupBy(item => item.MethodName, StringComparer.Ordinal)
+            .Where(group => group.Count() > 1).Select(group => group.Key), StringComparer.Ordinal);
+        validConstructors = validConstructors.Where(item => !duplicateNames.Contains(item.MethodName)).ToList();
+
         var moduleNames = modules.IsDefaultOrEmpty
             ? new[] { projectName.EndsWith("Module", StringComparison.Ordinal) ? projectName : projectName + "Module" }
             : modules.Select(module => module.Name).Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.Ordinal).ToArray();
-        var extensions = new StringBuilder();
-        extensions.AppendLine("#nullable enable");
-        extensions.AppendLine("namespace Microsoft.Extensions.DependencyInjection {");
+
+        var extensions = new StringBuilder("#nullable enable\nnamespace Microsoft.Extensions.DependencyInjection {\n");
         extensions.Append("    public static class Generated").Append(projectName).AppendLine("ServiceCollectionExtensions {");
+        foreach (var (constructor, methodName, lifetime, serviceKey, registrationType) in validConstructors) {
+            var implementationTypeName = constructor.ContainingType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+            var registrationTypeName = registrationType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+            var factoryName = "factory";
+            extensions.Append("        public static ").Append(DiNamespace).Append("IServiceCollection ").Append(methodName)
+                .Append("(this ").Append(DiNamespace).AppendLine("IServiceCollection services) {");
+            extensions.AppendLine("            if (services is null) throw new global::System.ArgumentNullException(nameof(services));");
+            extensions.Append("            global::System.Func<global::System.IServiceProvider, ").Append(implementationTypeName)
+                .Append("> ").Append(factoryName).Append(" = static provider => new ").Append(implementationTypeName).Append('(');
+            extensions.Append(string.Join(", ", constructor.Parameters.Select(parameter => ResolveParameter(parameter))));
+            extensions.AppendLine(");");
+            var lifetimeName = lifetime == 0 ? "Singleton" : lifetime == 1 ? "Scoped" : "Transient";
+            extensions.Append("            ").Append(DiNamespace).Append("ServiceCollectionServiceExtensions.Add")
+                .Append(serviceKey is null ? "" : "Keyed").Append(lifetimeName).Append('<').Append(registrationTypeName)
+                .Append(", ").Append(implementationTypeName).Append(">(services, ");
+            if (serviceKey is not null) {
+                extensions.Append(SymbolDisplay.FormatLiteral(serviceKey, true)).Append(", (provider, key) => ")
+                    .Append(factoryName).AppendLine("(provider));");
+            } else {
+                extensions.Append(factoryName).AppendLine(");");
+            }
+            extensions.AppendLine("            return services;");
+            extensions.AppendLine("        }");
+        }
+
         foreach (var moduleName in moduleNames) {
             extensions.Append("        public static ").Append(DiNamespace).Append("IServiceCollection Add")
                 .Append(moduleName).Append("(this ").Append(DiNamespace).AppendLine("IServiceCollection services) {");
-            extensions.Append("            return global::Scaffold.Generated.").Append(namespaceName)
-                .AppendLine(".ScaffoldServiceCollectionExtensions.AddScaffoldServices(services);");
+            extensions.AppendLine("            if (services is null) throw new global::System.ArgumentNullException(nameof(services));");
+            foreach (var (_, methodName, _, _, _) in validConstructors) {
+                extensions.Append("            Generated").Append(projectName).Append("ServiceCollectionExtensions.")
+                    .Append(methodName).AppendLine("(services);");
+            }
+            extensions.AppendLine("            return services;");
             extensions.AppendLine("        }");
         }
         extensions.AppendLine("    }");
@@ -145,6 +167,20 @@ public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator
                     return "含 required 成员的类型需要在构造函数上标记 SetsRequiredMembers";
                 }
             }
+        }
+        return null;
+    }
+
+    private static string? ValidateRegistrationType(Compilation compilation, INamedTypeSymbol implementationType, ITypeSymbol registrationType) {
+        if (registrationType.TypeKind is not (TypeKind.Class or TypeKind.Interface) ||
+            registrationType is INamedTypeSymbol { IsUnboundGenericType: true } || registrationType.IsRefLikeType) {
+            return "ServiceType 必须是已构造的类或接口类型";
+        }
+        if (!compilation.IsSymbolAccessibleWithin(registrationType, compilation.Assembly)) {
+            return "ServiceType 必须可从当前程序集访问（public 或 internal）";
+        }
+        if (!compilation.ClassifyConversion(implementationType, registrationType).IsImplicit) {
+            return $"实现类型 '{implementationType.ToDisplayString()}' 不能赋值给 ServiceType '{registrationType.ToDisplayString()}'";
         }
         return null;
     }
