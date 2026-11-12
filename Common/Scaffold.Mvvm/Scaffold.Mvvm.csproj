@@ -4,6 +4,7 @@
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <IsAotCompatible>true</IsAotCompatible>
     </PropertyGroup>
 
     <ItemGroup>
@@ -14,8 +15,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Navigation\Services\" />
-      <Folder Include="Region\Services\" />
+      <Compile Remove="Navigation\Services\NavigationModels.cs" />
     </ItemGroup>
 
 </Project>

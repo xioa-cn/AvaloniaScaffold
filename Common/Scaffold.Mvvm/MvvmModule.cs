@@ -2,6 +2,11 @@
 using Scaffold.Common.Package.Startup;
 using Scaffold.DiProvider.Attributes;
 using Scaffold.DiProvider.Gen;
+using Scaffold.DependencyInjection.Shared;
+using Scaffold.Mvvm.Navigation.Services;
+using Scaffold.Mvvm.Navigation;
+using Scaffold.Mvvm.Region;
+using Scaffold.Mvvm.Region.Services;
 
 namespace Scaffold.Mvvm;
 
@@ -12,8 +17,8 @@ public partial class MvvmModule : Module.ScaffoldModule {
         
     }
 
+    /// <summary>注册模块私有服务；区域和导航服务已由静态构造登记为共享服务。</summary>
     public override void RegisterTypes(IServiceCollection servicesCollection) {
-       
     }
 
     public override void OnInitialized(IServiceProvider containerProvider) {
@@ -24,7 +29,12 @@ public partial class MvvmModule : Module.ScaffoldModule {
         
     }
 
+    /// <summary>在 AddSharedService 封存注册表之前登记共享单例，所有实例由父容器工厂创建。</summary>
     static MvvmModule() {
-        
+        SharedServiceCollection.Instance
+            .Register<NavigationRegistry>(_ => new NavigationRegistry())
+            .Register<INavigationService>(provider => provider.GetRequiredService<NavigationRegistry>())
+            .Register<RegionManager>(provider => new RegionManager(provider.GetRequiredService<NavigationRegistry>()))
+            .Register<IRegionManager>(provider => provider.GetRequiredService<RegionManager>());
     }
 }

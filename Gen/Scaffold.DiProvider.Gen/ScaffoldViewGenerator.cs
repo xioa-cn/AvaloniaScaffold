@@ -70,9 +70,10 @@ public sealed class ScaffoldViewGenerator : IIncrementalGenerator {
         var usesProperty = !string.IsNullOrEmpty(propertyName);
         var dataContext = FindDataContext(view);
         if (dataContext is null || dataContext.IsStatic || dataContext.IsIndexer ||
+            dataContext.GetMethod is null || !compilation.IsSymbolAccessibleWithin(dataContext.GetMethod, view) ||
             dataContext.SetMethod is null || dataContext.SetMethod.IsInitOnly ||
             !compilation.IsSymbolAccessibleWithin(dataContext.SetMethod, view)) {
-            ReportInvalid(context, view, "必须声明或继承可访问且可写的实例 DataContext 属性（不能只有 get 或 init）");
+            ReportInvalid(context, view, "必须声明或继承可访问且可读写的实例 DataContext 属性（不能只有 get、set 或 init）");
             return;
         }
         if (usesProperty && !SupportsProperties(dataContextType, compilation, context.CancellationToken)) {
@@ -87,14 +88,9 @@ public sealed class ScaffoldViewGenerator : IIncrementalGenerator {
         }
 
         var contract = compilation.GetTypeByMetadataName("Scaffold.DiProvider.Attributes.IScaffoldDataContext");
-        var contractMethod = contract?.GetMembers("SetDataContext").OfType<IMethodSymbol>().FirstOrDefault();
-        if (contractMethod is not null && view.FindImplementationForInterfaceMember(contractMethod) is ISymbol implementation &&
-            SymbolEqualityComparer.Default.Equals(implementation.ContainingType, view) &&
-            !implementation.GetAttributes().Any(item =>
-                item.AttributeClass?.ToDisplayString() == "System.CodeDom.Compiler.GeneratedCodeAttribute" &&
-                item.ConstructorArguments.Length > 0 && item.ConstructorArguments[0].Value is string name && name == GeneratorName)) {
-            return;
-        }
+        var generateSetter = !HasUserImplementation(view, contract, "SetDataContext");
+        var generateGetter = !HasUserImplementation(view, contract, "GetDataContext");
+        if (!generateSetter && !generateGetter) { return; }
 
         var source = new StringBuilder("#nullable enable\n");
         if (!view.ContainingNamespace.IsGlobalNamespace) {
@@ -113,24 +109,35 @@ public sealed class ScaffoldViewGenerator : IIncrementalGenerator {
             }
             source.AppendLine(" {");
         }
-        source.Append("[global::System.CodeDom.Compiler.GeneratedCode(")
-            .Append(SymbolDisplay.FormatLiteral(GeneratorName, true)).AppendLine(", \"1.0.0.0\")]");
-        source.Append("void ").Append(InterfaceName).AppendLine(".SetDataContext(global::System.IServiceProvider serviceProvider) {");
-        source.Append("var viewModel = global::Microsoft.Extensions.DependencyInjection.")
-            .Append(keyed is null ? "ServiceProviderServiceExtensions.GetRequiredService<" : "ServiceProviderKeyedServiceExtensions.GetRequiredKeyedService<")
-            .Append(dataContextType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)).Append(">(serviceProvider");
-        if (keyed is not null) {
-            source.Append(", ").Append(SymbolDisplay.FormatLiteral(keyed, true));
+        if (generateSetter) {
+            source.AppendLine("/// <summary>使用页面所属容器解析并设置数据上下文。</summary>");
+            source.AppendLine("/// <param name=\"serviceProvider\">页面所属模块容器，用于解析特性指定的 ViewModel 类型及可选服务键。</param>");
+            source.Append("[global::System.CodeDom.Compiler.GeneratedCode(")
+                .Append(SymbolDisplay.FormatLiteral(GeneratorName, true)).AppendLine(", \"1.0.0.0\")]");
+            source.Append("void ").Append(InterfaceName).AppendLine(".SetDataContext(global::System.IServiceProvider serviceProvider) {");
+            source.Append("var viewModel = global::Microsoft.Extensions.DependencyInjection.")
+                .Append(keyed is null ? "ServiceProviderServiceExtensions.GetRequiredService<" : "ServiceProviderKeyedServiceExtensions.GetRequiredKeyedService<")
+                .Append(dataContextType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)).Append(">(serviceProvider");
+            if (keyed is not null) {
+                source.Append(", ").Append(SymbolDisplay.FormatLiteral(keyed, true));
+            }
+            source.AppendLine(");");
+            source.Append("this.DataContext = ");
+            if (usesProperty) {
+                source.Append("((global::Scaffold.DiProvider.Attributes.IProperties)viewModel).Properties(")
+                    .Append(SymbolDisplay.FormatLiteral(propertyName!, true)).AppendLine(");");
+            } else {
+                source.AppendLine("viewModel;");
+            }
+            source.AppendLine("}");
         }
-        source.AppendLine(");");
-        source.Append("this.DataContext = ");
-        if (usesProperty) {
-            source.Append("((global::Scaffold.DiProvider.Attributes.IProperties)viewModel).Properties(")
-                .Append(SymbolDisplay.FormatLiteral(propertyName!, true)).AppendLine(");");
-        } else {
-            source.AppendLine("viewModel;");
+        if (generateGetter) {
+            source.AppendLine("/// <summary>返回页面实际使用的数据上下文。</summary>");
+            source.AppendLine("/// <returns>当前 DataContext，包括 PropertyName 映射后的值；尚未设置时可能为 null。</returns>");
+            source.Append("[global::System.CodeDom.Compiler.GeneratedCode(")
+                .Append(SymbolDisplay.FormatLiteral(GeneratorName, true)).AppendLine(", \"1.0.0.0\")]");
+            source.Append("object? ").Append(InterfaceName).AppendLine(".GetDataContext() => this.DataContext;");
         }
-        source.AppendLine("}");
         foreach (var declaration in declarations) {
             source.AppendLine("}");
         }
@@ -142,6 +149,20 @@ public sealed class ScaffoldViewGenerator : IIncrementalGenerator {
         var formattedSource = SyntaxFactory.ParseCompilationUnit(source.ToString())
             .NormalizeWhitespace(indentation: "    ", eol: "\n").ToFullString();
         context.AddSource(hintName + ".ScaffoldView.g.cs", SourceText.From(formattedSource + "\n", Encoding.UTF8));
+    }
+
+    /// <summary>按成员检查用户实现，避免只实现设置方法时遗漏生成读取方法。</summary>
+    /// <param name="view">待生成接口实现的视图类型符号。</param>
+    /// <param name="contract">当前编译中的 IScaffoldDataContext 接口符号。</param>
+    /// <param name="methodName">要检查的接口方法名称。</param>
+    /// <returns>当前视图自身存在非本生成器提供的接口实现时返回 true。</returns>
+    private static bool HasUserImplementation(INamedTypeSymbol view, INamedTypeSymbol? contract, string methodName) {
+        var method = contract?.GetMembers(methodName).OfType<IMethodSymbol>().FirstOrDefault();
+        return method is not null && view.FindImplementationForInterfaceMember(method) is ISymbol implementation &&
+            SymbolEqualityComparer.Default.Equals(implementation.ContainingType, view) &&
+            !implementation.GetAttributes().Any(item =>
+                item.AttributeClass?.ToDisplayString() == "System.CodeDom.Compiler.GeneratedCodeAttribute" &&
+                item.ConstructorArguments.Length > 0 && item.ConstructorArguments[0].Value is string name && name == GeneratorName);
     }
 
     private static IPropertySymbol? FindDataContext(INamedTypeSymbol view) {

@@ -2,7 +2,7 @@
 
 namespace Scaffold.Mvvm.Navigation;
 
-public interface IRegionNavigationService {
+public interface IRegionNavigationService : INavigateAsync {
     IRegion Region { get; set; }
     IRegionNavigationJournal Journal { get; }
 

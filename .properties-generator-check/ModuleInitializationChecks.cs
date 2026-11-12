@@ -81,7 +81,7 @@ internal static class ModuleInitializationChecks {
         Dictionary<string, ScaffoldModule> modules, StartupCommand? command = null, bool selectModules = true) {
         var projectModule = new ProjectModule();
         projectModule.LocatorModule(modules);
-        var services = new ServiceCollection();
+        var services = SharedRegionChecks.CreateParentServices();
         services.AddSingleton(projectModule);
         services.AddSingleton(new UsingModuleKeys(containers));
         if (command is not null) { services.AddSingleton(command); }

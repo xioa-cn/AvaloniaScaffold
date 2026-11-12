@@ -10,5 +10,6 @@
     <ProjectReference Include="../Gen/Scaffold.DiProvider.Attributes/Scaffold.DiProvider.Attributes.csproj" />
     <ProjectReference Include="../Common/Scaffold.Mvvm/Scaffold.Mvvm.csproj" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
+    <PackageReference Include="Avalonia.Headless" Version="12.1.6" />
   </ItemGroup>
 </Project>

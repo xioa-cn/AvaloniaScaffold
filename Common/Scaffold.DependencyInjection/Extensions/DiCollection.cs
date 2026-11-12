@@ -1,5 +1,6 @@
 ﻿using System.Collections.Concurrent;
 using Microsoft.Extensions.DependencyInjection;
+using Scaffold.DependencyInjection.Shared;
 
 namespace Scaffold.DependencyInjection.Extensions;
 
@@ -40,6 +41,7 @@ public static class ScaffoldDiCollection {
         ArgumentException.ThrowIfNullOrWhiteSpace(keyed);
         var childProviders = _childProviders ??
             throw new InvalidOperationException("请先使用 BuildServiceProviderAndOpenChild 构建主容器，再构建子容器。");
+        SharedServiceCollection.Instance.AddToChild(serviceCollection,ServiceProvider()!);
         var serviceProvider = serviceCollection.BuildServiceProvider();
         if (!childProviders.TryAdd(keyed, serviceProvider)) {
             serviceProvider.Dispose();

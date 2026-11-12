@@ -36,7 +36,7 @@ public static class Probe {
     public static bool Verify() {
         var view = new View(); var provider = new Provider();
         ((IScaffoldDataContext)view).SetDataContext(provider);
-        return ReferenceEquals(view.DataContext, provider.Value);
+        return ReferenceEquals(((IScaffoldDataContext)view).GetDataContext(), provider.Value);
     }
 }
 """, null),
@@ -46,7 +46,7 @@ public static class Probe {
     public static bool Verify() {
         var view = new View(); var provider = new Provider();
         ((IScaffoldDataContext)view).SetDataContext(provider);
-        return Equals(view.DataContext, "child") && Equals(provider.LastKey, "vm-key");
+        return Equals(((IScaffoldDataContext)view).GetDataContext(), "child") && Equals(provider.LastKey, "vm-key");
     }
 }
 """, null),
@@ -76,6 +76,7 @@ public static class Probe {
             ("ViewTypedDataContext", "[ScaffoldView<Vm>] public partial class View { public Vm? DataContext { get; set; } }", null),
             ("ViewMissingDataContext", "[ScaffoldView<Vm>] public partial class View { }", "SDI015"),
             ("ViewReadOnly", "[ScaffoldView<Vm>] public partial class View { public object? DataContext => null; }", "SDI015"),
+            ("ViewWriteOnly", "[ScaffoldView<Vm>] public partial class View { public object? DataContext { set { } } }", "SDI015"),
             ("ViewInitOnly", "[ScaffoldView<Vm>] public partial class View { public object? DataContext { get; init; } }", "SDI015"),
             ("ViewPrivateBaseSetter", "public class Base { public object? DataContext { get; private set; } } [ScaffoldView<Vm>] public partial class View : Base { }", "SDI015"),
             ("ViewStaticDataContext", "[ScaffoldView<Vm>] public partial class View { public static object? DataContext { get; set; } }", "SDI015"),
@@ -86,6 +87,25 @@ public static class Probe {
             ("ViewManualImplementation", """
 [ScaffoldView<Vm>] public partial class View : Control, IScaffoldDataContext {
     public void SetDataContext(IServiceProvider serviceProvider) { DataContext = "manual"; }
+}
+public static class Probe {
+    public static bool Verify() {
+        IScaffoldDataContext view = new View();
+        view.SetDataContext(new Provider());
+        return Equals(view.GetDataContext(), "manual");
+    }
+}
+""", null),
+            ("ViewManualGetter", """
+[ScaffoldView<Vm>] public partial class View : Control, IScaffoldDataContext {
+    public object? GetDataContext() => "manual-getter";
+}
+public static class Probe {
+    public static bool Verify() {
+        var view = new View(); var provider = new Provider();
+        ((IScaffoldDataContext)view).SetDataContext(provider);
+        return ReferenceEquals(view.DataContext, provider.Value) && Equals(((IScaffoldDataContext)view).GetDataContext(), "manual-getter");
+    }
 }
 """, null)
         };

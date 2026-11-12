@@ -1,6 +1,5 @@
 ﻿namespace Scaffold.Mvvm.Region;
 
-public interface IRegionMemberLifetime
-{
+public interface IRegionMemberLifetime {
     bool KeepAlive { get; }
 }

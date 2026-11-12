@@ -1,6 +1,7 @@
 ﻿using Avalonia;
 using Scaffold.DependencyInjection.Build;
 using Scaffold.DependencyInjection.Extensions;
+using Scaffold.DependencyInjection.Shared;
 using Scaffold.DiProvider.Attributes;
 using Scaffold.Foundation.Views;
 using Scaffold.Mvvm.Module;
@@ -15,6 +16,7 @@ public static class Program {
             .AddStartupCommands(args)
             .AddProjectModule(ModuleCollection.AddLocatorModules)
             .AddUsingModule()
+            .AddSharedService()
             .BuildServiceProviderAndOpenChild()
             .BuildUsingModules()
             .UseModule()
