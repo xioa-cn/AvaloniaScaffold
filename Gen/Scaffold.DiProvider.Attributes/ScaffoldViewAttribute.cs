@@ -1,10 +1,12 @@
 ﻿namespace Scaffold.DiProvider.Attributes;
 
-[AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
+[AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
 public class ScaffoldViewAttribute<TDataContext> : Attribute {
     public Type DataContextType { get; }
     
     public string? Keyed { get; }
+
+    public string? PropertyName { get; set; }
 
     public ScaffoldViewAttribute(string? keyed  = null) {
         Keyed = keyed;
@@ -13,5 +15,5 @@ public class ScaffoldViewAttribute<TDataContext> : Attribute {
 }
 
 public interface IScaffoldDataContext {
-    void SetDataContext(Object datacontext);
+    void SetDataContext(IServiceProvider serviceProvider);
 }

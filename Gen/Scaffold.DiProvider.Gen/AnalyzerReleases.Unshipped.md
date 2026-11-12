@@ -12,3 +12,6 @@ SDI007 | Scaffold.DependencyInjection | Error | Multiple automatic module entry 
 SDI008 | Scaffold.DependencyInjection | Error | Invalid automatic module registration
 SDI009 | Scaffold.DependencyInjection | Error | Duplicate module configuration name
 SDI010 | Scaffold.DependencyInjection | Error | Generated module collection conflicts with an existing type
+SDI011 | Scaffold.DependencyInjection | Error | Property access type or containing type must be partial
+SDI012 | Scaffold.DependencyInjection | Error | Unsupported property access type
+SDI013 | Scaffold.DependencyInjection | Warning | Property type cannot be returned as object

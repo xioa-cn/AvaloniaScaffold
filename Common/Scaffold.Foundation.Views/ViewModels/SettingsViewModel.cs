@@ -1,10 +1,15 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using Scaffold.DiProvider.Attributes;
 using Scaffold.DiProvider.Gen;
 using Scaffold.Mvvm.Mvvm;
 
 namespace Scaffold.Foundation.Views.ViewModels;
 
+[Properties]
 public partial class SettingsViewModel : ViewModelBase {
+    public string Name { get; set; }
+    public string Age { get; set; }
+
     [ScaffoldConstructor(ServiceLifetime = ServiceLifetime.Singleton)]
     public SettingsViewModel([FromKeyedServices("Key1")] MainViewModel mainViewModel) {
     }
