@@ -6,28 +6,30 @@ using Scaffold.Exceptions.Custom;
 namespace Scaffold.DependencyInjection.Build;
 
 public static class AvaloniaApp {
+    public static IServiceCollection? CurrentServiceCollection { get; private set; }
+    
     public static IServiceCollection CreateApplication<T>(string[]? args = null) where T : Application {
-        IServiceCollection serviceCollection = new ServiceCollection();
+        CurrentServiceCollection = new ServiceCollection();
 
         if (args != null) {
-            serviceCollection.AddStartupCommands(args);
+            CurrentServiceCollection.AddStartupCommands(args);
         }
         
-        serviceCollection.AddSingleton<Application, T>();
+        CurrentServiceCollection.AddSingleton<Application, T>();
 
-        return serviceCollection;
+        return CurrentServiceCollection;
     }
 
     public static IServiceCollection CreateApplication<T>(this T app, string[]? args = null) where T : Application {
-        IServiceCollection serviceCollection = new ServiceCollection();
+        CurrentServiceCollection = new ServiceCollection();
 
         if (args != null) {
-            serviceCollection.AddStartupCommands(args);
+            CurrentServiceCollection.AddStartupCommands(args);
         }
         
-        serviceCollection.AddSingleton<Application>(sp => app);
+        CurrentServiceCollection.AddSingleton<Application>(sp => app);
 
-        return serviceCollection;
+        return CurrentServiceCollection;
     }
 
     public static IServiceCollection AddStartupCommands(this IServiceCollection serviceCollection, string[] args) {

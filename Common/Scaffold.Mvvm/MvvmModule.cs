@@ -23,4 +23,8 @@ public partial class MvvmModule : Module.ScaffoldModule {
     public override void OnShutdown() {
         
     }
+
+    static MvvmModule() {
+        
+    }
 }

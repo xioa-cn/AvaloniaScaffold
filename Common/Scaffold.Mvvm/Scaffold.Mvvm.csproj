@@ -13,4 +13,9 @@
       <ProjectReference Include="..\Scaffold.Serialization\Scaffold.Serialization.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Navigation\Services\" />
+      <Folder Include="Region\Services\" />
+    </ItemGroup>
+
 </Project>
