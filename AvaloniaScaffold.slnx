@@ -1,0 +1,24 @@
+<Solution>
+  <Folder Name="/Scaffold.Common/">
+    <Project Path="Common/Scaffold.Common.Package/Scaffold.Common.Package.csproj" />
+    <Project Path="Common/Scaffold.Common.Utils/Scaffold.Common.Utils.csproj" />
+    <Project Path="Common/Scaffold.Configuration/Scaffold.Configuration.csproj" />
+    <Project Path="Common/Scaffold.ConnectionLayer/Scaffold.ConnectionLayer.csproj" />
+    <Project Path="Common/Scaffold.Authorization/Scaffold.Authorization.csproj" />
+    <Project Path="Common/Scaffold.DependencyInjection/Scaffold.DependencyInjection.csproj" />
+    <Project Path="Common/Scaffold.Exceptions/Scaffold.Exceptions.csproj" />
+    <Project Path="Common/Scaffold.Foundation.Views/Scaffold.Foundation.Views.csproj" />
+    <Project Path="Common/Scaffold.Logger/Scaffold.Logger.csproj" />
+    <Project Path="Common/Scaffold.Mvvm/Scaffold.Mvvm.csproj" />
+    <Project Path="Common/Scaffold.Serialization/Scaffold.Serialization.csproj" />
+  </Folder>
+  <Folder Name="/Scaffold.Gen/">
+    <Project Path="Gen/Scaffold.DiProvider.Attributes/Scaffold.DiProvider.Attributes.csproj" />
+    <Project Path="Gen/Scaffold.Authorization.Gen/Scaffold.Authorization.Gen.csproj" />
+    <Project Path="Gen/Scaffold.DiProvider.Gen/Scaffold.DiProvider.Gen.csproj" />
+    <Project Path="Gen/Scaffold.Lang.Gen/Scaffold.Lang.Gen.csproj" />
+  </Folder>
+  <Folder Name="/Scaffold.Module/" />
+  <Folder Name="/Scaffold.Test/" />
+  <Project Path="ScaffoldStartup/ScaffoldStartup.csproj" />
+</Solution>

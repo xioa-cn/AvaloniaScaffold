@@ -4,6 +4,20 @@ bin-release/
 [Oo]bj/
 [Bb]in/
 
+# Local tooling and IDE files
+.codex/
+.git/
+.idea/
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Test and coverage output
+TestResults/
+
 # Other files and folders
 .settings/
 

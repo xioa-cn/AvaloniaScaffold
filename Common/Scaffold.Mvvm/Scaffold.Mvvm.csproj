@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Scaffold.Common.Package\Scaffold.Common.Package.csproj" />
+      <ProjectReference Include="..\Scaffold.Serialization\Scaffold.Serialization.csproj" />
+    </ItemGroup>
+
+</Project>

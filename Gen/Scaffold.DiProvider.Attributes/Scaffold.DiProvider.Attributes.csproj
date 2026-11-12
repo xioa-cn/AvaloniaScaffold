@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15" />
+        <Compile Include="..\Scaffold.DiProvider.Gen\ScaffoldConstructorAttribute.cs" Link="ScaffoldConstructorAttribute.cs" />
+        <Compile Include="..\Scaffold.DiProvider.Gen\SingletonModuleAttribute.cs" Link="SingletonModuleAttribute.cs" />
+    </ItemGroup>
+</Project>
