@@ -36,8 +36,16 @@ public static class ScaffoldDiCollection {
 
     public static IServiceProvider BuildChildServiceProvider(
         this ServiceCollection serviceCollection, string keyed) {
-       var serviceProvider = serviceCollection.BuildServiceProvider();
-       _childProviders?[keyed] = serviceProvider;
-       return serviceProvider;
+        ArgumentNullException.ThrowIfNull(serviceCollection);
+        ArgumentException.ThrowIfNullOrWhiteSpace(keyed);
+        var childProviders = _childProviders ??
+            throw new InvalidOperationException("请先使用 BuildServiceProviderAndOpenChild 构建主容器，再构建子容器。");
+        var serviceProvider = serviceCollection.BuildServiceProvider();
+        if (!childProviders.TryAdd(keyed, serviceProvider)) {
+            serviceProvider.Dispose();
+            throw new InvalidOperationException($"子容器 '{keyed}' 已存在，不能重复提交。");
+        }
+        
+        return serviceProvider;
     }
 }

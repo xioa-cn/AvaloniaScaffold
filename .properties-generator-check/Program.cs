@@ -116,3 +116,4 @@ if (!incrementalDriver.GetRunResult().GeneratedTrees.Single().ToString().Contain
 }
 Console.WriteLine("PASS SeparatePartialFile");
 ViewGeneratorChecks.Run();
+ModuleInitializationChecks.Run();

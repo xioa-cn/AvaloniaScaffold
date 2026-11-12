@@ -1,4 +1,5 @@
 ﻿using Avalonia;
+using Microsoft.Extensions.DependencyInjection;
 using Scaffold.DependencyInjection.Build;
 using Scaffold.DependencyInjection.Extensions;
 using Scaffold.DiProvider.Attributes;
@@ -18,6 +19,7 @@ public static class Program {
             .BuildServiceProviderAndOpenChild()
             .BuildLocatorModules()
             .BuildUsingModules()
+            .UseModule()
             .BuildAvaloniaApp()
             .UsePlatformDetect()
 #if DEBUG
