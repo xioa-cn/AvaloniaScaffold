@@ -115,3 +115,4 @@ if (!incrementalDriver.GetRunResult().GeneratedTrees.Single().ToString().Contain
     throw new Exception("Partial declaration update failed");
 }
 Console.WriteLine("PASS SeparatePartialFile");
+ViewGeneratorChecks.Run();

@@ -15,3 +15,6 @@ SDI010 | Scaffold.DependencyInjection | Error | Generated module collection conf
 SDI011 | Scaffold.DependencyInjection | Error | Property access type or containing type must be partial
 SDI012 | Scaffold.DependencyInjection | Error | Unsupported property access type
 SDI013 | Scaffold.DependencyInjection | Warning | Property type cannot be returned as object
+SDI014 | Scaffold.DependencyInjection | Error | View or containing type must be partial
+SDI015 | Scaffold.DependencyInjection | Error | Unsupported view or unwritable DataContext
+SDI016 | Scaffold.DependencyInjection | Error | Property binding requires IProperties on the view model
