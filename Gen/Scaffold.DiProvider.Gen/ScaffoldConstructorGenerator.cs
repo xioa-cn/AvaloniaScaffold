@@ -109,7 +109,7 @@ public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator
             extensions.AppendLine("            if (services is null) throw new global::System.ArgumentNullException(nameof(services));");
             extensions.Append("            global::System.Func<global::System.IServiceProvider, ").Append(implementationTypeName)
                 .Append("> ").Append(factoryName).Append(" = static provider => new ").Append(implementationTypeName).Append('(');
-            extensions.Append(string.Join(", ", constructor.Parameters.Select(parameter => ResolveParameter(parameter))));
+            extensions.Append(string.Join(", ", constructor.Parameters.Select(parameter => ResolveParameter(parameter, serviceKey))));
             extensions.AppendLine(");");
             var lifetimeName = lifetime == 0 ? "Singleton" : lifetime == 1 ? "Scoped" : "Transient";
             extensions.Append("            ").Append(DiNamespace).Append("ServiceCollectionServiceExtensions.Add")
@@ -185,12 +185,37 @@ public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator
         return null;
     }
 
-    private static string ResolveParameter(IParameterSymbol parameter) {
+    private static string ResolveParameter(IParameterSymbol parameter, string? serviceKey) {
+        var typeName = parameter.Type.WithNullableAnnotation(NullableAnnotation.NotAnnotated)
+            .ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+        var keyedAttribute = parameter.GetAttributes().FirstOrDefault(attribute => attribute.AttributeClass?.ToDisplayString() ==
+            "Microsoft.Extensions.DependencyInjection.FromKeyedServicesAttribute");
+        if (keyedAttribute is not null) {
+            var keyExpression = keyedAttribute.ConstructorArguments.Length == 0
+                ? serviceKey is null ? "null" : SymbolDisplay.FormatLiteral(serviceKey, true)
+                : FormatServiceKey(keyedAttribute.ConstructorArguments[0]);
+            return DiNamespace + "ServiceProviderKeyedServiceExtensions.GetRequiredKeyedService<" + typeName + ">(provider, " + keyExpression + ")";
+        }
         if (parameter.Type.WithNullableAnnotation(NullableAnnotation.NotAnnotated).ToDisplayString() == "System.IServiceProvider") {
             return "provider";
         }
-        var typeName = parameter.Type.WithNullableAnnotation(NullableAnnotation.NotAnnotated)
-            .ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
         return DiNamespace + "ServiceProviderServiceExtensions.GetRequiredService<" + typeName + ">(provider)";
+    }
+
+    private static string FormatServiceKey(TypedConstant key) {
+        if (key.IsNull) {
+            return "null";
+        }
+        if (key.Kind == TypedConstantKind.Type && key.Value is ITypeSymbol type) {
+            return "typeof(" + type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) + ")";
+        }
+        if (key.Kind == TypedConstantKind.Enum && key.Type is INamedTypeSymbol enumType) {
+            return "(" + enumType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) + ")" +
+                SymbolDisplay.FormatPrimitive(key.Value!, true, false);
+        }
+        if (key.Kind == TypedConstantKind.Primitive && key.Type is not null) {
+            return "(" + key.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) + ")" + key.ToCSharpString();
+        }
+        return key.ToCSharpString();
     }
 }

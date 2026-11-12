@@ -6,6 +6,6 @@ namespace Scaffold.Foundation.Views.ViewModels;
 
 public partial class SettingsViewModel : ViewModelBase {
     [ScaffoldConstructor(ServiceLifetime = ServiceLifetime.Singleton)]
-    public SettingsViewModel() {
+    public SettingsViewModel([FromKeyedServices("Key1")] MainViewModel mainViewModel) {
     }
 }

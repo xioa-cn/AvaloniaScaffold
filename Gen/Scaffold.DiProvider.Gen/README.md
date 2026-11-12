@@ -42,7 +42,11 @@ servicesCollection.AddFoundationModule();
 支持 `Transient`（默认）、`Scoped`、`Singleton`。
 `ServiceKeyed` 非 null 时使用 keyed 注册，空字符串也是合法键。
 通过 `(provider, key) => factory(provider)` 适配 keyed API，核心工厂仍为
-`Func<IServiceProvider, TService>`；构造函数依赖仍按无键服务解析。
+`Func<IServiceProvider, TService>`。
+构造参数默认通过 `GetRequiredService<T>` 解析；标记 `[FromKeyedServices("Key")]` 的参数
+改用 `GetRequiredKeyedService<T>(provider, "Key")`。支持常量键、枚举键和 `typeof` 键。
+`[FromKeyedServices(null)]` 显式使用 null 键；无参 `[FromKeyedServices]` 使用当前类的
+`ScaffoldConstructor.ServiceKeyed`（未指定时为 null）。参数上的键与当前类的注册键分别处理。
 
 不支持的构造函数产生 `SDI001` 编译错误；同一类型标记多个构造函数产生 `SDI002`。
 ## 模块静态单例
