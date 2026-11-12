@@ -9,7 +9,17 @@ public sealed record ContainerModule(string ContainerName, string ModuleName);
 public record UsingModuleKeys(IReadOnlyList<ContainerModule> Containers);
 
 public static class UsingModuleKeysExtensions {
-    public static IServiceCollection AddUsingModuleKeys(this IServiceCollection serviceCollection,
+    /// <summary>
+    /// 解析module.config 确认要使用哪些模块文件
+    /// </summary>
+    /// <param name="serviceCollection"></param>
+    /// <param name="modulePath"></param>
+    /// <returns></returns>
+    /// <exception cref="ArgumentNullException"></exception>
+    /// <exception cref="ArgumentException"></exception>
+    /// <exception cref="XmlException"></exception>
+    /// <exception cref="InvalidOperationException"></exception>
+    public static IServiceCollection AddUsingModule(this IServiceCollection serviceCollection,
         string? modulePath = null) {
         ArgumentNullException.ThrowIfNull(serviceCollection);
         modulePath ??= Path.Combine(AppContext.BaseDirectory, "module.config");
@@ -60,6 +70,12 @@ public static class UsingModuleKeysExtensions {
         return serviceCollection;
     }
 
+    /// <summary>
+    /// 确认要使用的模块有哪些 通过module.config进行识别
+    /// </summary>
+    /// <param name="serviceProvider"></param>
+    /// <returns></returns>
+    /// <exception cref="ArgumentNullException"></exception>
     public static IServiceProvider BuildUsingModules(this IServiceProvider serviceProvider) {
         ArgumentNullException.ThrowIfNull(serviceProvider);
         var projectModule = serviceProvider.GetRequiredService<ProjectModule>();

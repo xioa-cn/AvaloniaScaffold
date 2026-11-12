@@ -14,7 +14,7 @@ public static class Program {
         AvaloniaApp.CreateApplication<App>()
             .AddStartupCommands(args)
             .AddProjectModule()
-            .AddUsingModuleKeys()
+            .AddUsingModule()
             .BuildServiceProvider()
             .BuildLocatorModules()
             .BuildUsingModules()

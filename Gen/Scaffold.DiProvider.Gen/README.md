@@ -72,3 +72,38 @@ var module = FoundationModule.Instance;
 | SDI003 | 同一项目有多个模块；错误列出全部模块名称，保留一个标记或拆分项目。 |
 | SDI004 | 模块或外层类型缺少 partial；错误定位到类型声明并提示添加关键字。 |
 | SDI005 | 模块无法实例化、缺少无参构造函数、Instance 冲突等；错误包含具体修改建议。 |
+
+## 自动模块注册
+
+在启动项目的一个类上标记 `Scaffold.DiProvider.Attributes.UsingAutoModuleAttribute`。
+启动项目需要按本文开头的方式将生成器作为 Analyzer 引用，不需要将入口类声明为 partial。
+
+```csharp
+[UsingAutoModule]
+public static class Program { }
+```
+
+在继承 `ScaffoldModule` 的模块类上声明配置键：
+
+```csharp
+[SingletonModule]
+[ModuleName("Common")]
+public partial class FoundationModule : ScaffoldModule { /* 模块生命周期实现 */ }
+```
+
+`ModuleNameAttribute` 位于 `Scaffold.DiProvider.Attributes` 命名空间，标记的是模块类而不是构造函数。
+生成器在编译时收集当前程序集和编译引用程序集（包括编译器可见的传递引用）中的模块，
+在入口类所在命名空间生成 `ModuleCollection.g.cs`，提供 `BuildLocatorModules(this IServiceProvider)`。
+字典键使用 `ModuleNameAttribute.ModuleName`，值直接引用对应类型的 `Instance`；不进行运行时反射扫描。
+当前程序集的 `Instance` 由单例生成器同步生成；引用模块必须已经生成可访问的 `Instance` 属性。
+未标记 `[UsingAutoModule]` 的项目不生成此文件。自动注册只建立模块表，不创建子容器或执行模块生命周期。
+
+启用后删除原来的手写 `ModuleCollection`，保留原有 `.BuildLocatorModules()` 调用即可。
+模块配置中的 `Module Name` 必须与声明的模块名称一致。
+
+| 错误码 | 原因及修复 |
+| --- | --- |
+| SDI007 | 同一项目存在多个自动模块入口；只保留一个 `[UsingAutoModule]` 类。 |
+| SDI008 | 模块缺少有效名称、单例标记、基类或可访问的 Instance；按诊断修正声明或引用。 |
+| SDI009 | 多个模块使用同一个配置键；为每个模块指定唯一名称。 |
+| SDI010 | 入口命名空间已经有 ModuleCollection；移除手写注册类或重命名该类型。 |

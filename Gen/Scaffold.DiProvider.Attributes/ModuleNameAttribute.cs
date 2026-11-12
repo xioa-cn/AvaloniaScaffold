@@ -1,6 +1,6 @@
 ﻿namespace Scaffold.DiProvider.Attributes;
 
-[AttributeUsage(AttributeTargets.Constructor, AllowMultiple = false)]
+[AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
 public class ModuleNameAttribute : Attribute {
     public string ModuleName { get; set; }
 
@@ -10,6 +10,6 @@ public class ModuleNameAttribute : Attribute {
     }
 }
 
-[AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
+[AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
 public class UsingAutoModuleAttribute : Attribute {
 }

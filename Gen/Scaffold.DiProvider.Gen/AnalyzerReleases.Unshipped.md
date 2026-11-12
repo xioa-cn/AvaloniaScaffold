@@ -8,3 +8,7 @@ SDI003 | Scaffold.DependencyInjection | Error | Multiple singleton modules in on
 SDI004 | Scaffold.DependencyInjection | Error | Module or containing type must be partial
 SDI005 | Scaffold.DependencyInjection | Error | Unsupported module singleton declaration
 SDI006 | Scaffold.DependencyInjection | Error | Duplicate generated service registration method name
+SDI007 | Scaffold.DependencyInjection | Error | Multiple automatic module entry classes in one project
+SDI008 | Scaffold.DependencyInjection | Error | Invalid automatic module registration
+SDI009 | Scaffold.DependencyInjection | Error | Duplicate module configuration name
+SDI010 | Scaffold.DependencyInjection | Error | Generated module collection conflicts with an existing type
