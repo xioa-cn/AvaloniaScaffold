@@ -135,16 +135,14 @@ public sealed class UsingModuleGenerator : IIncrementalGenerator {
             indent = "    ";
         }
         source.Append(indent).AppendLine("public static class ModuleCollection {");
-        source.Append(indent).AppendLine("    public static global::System.IServiceProvider BuildLocatorModules(this global::System.IServiceProvider serviceProvider) {");
-        source.Append(indent).AppendLine("        if (serviceProvider is null) throw new global::System.ArgumentNullException(nameof(serviceProvider));");
-        source.Append(indent).AppendLine("        var projectModule = global::Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<global::Scaffold.Mvvm.Module.ProjectModule>(serviceProvider);");
+        source.Append(indent).AppendLine("    public static void AddLocatorModules(global::Scaffold.Mvvm.Module.ProjectModule projectModule) {");
+        source.Append(indent).AppendLine("        if (projectModule is null) throw new global::System.ArgumentNullException(nameof(projectModule));");
         source.Append(indent).AppendLine("        projectModule.LocatorModule(new global::System.Collections.Generic.Dictionary<string, global::Scaffold.Mvvm.Module.ScaffoldModule>(global::System.StringComparer.Ordinal) {");
         foreach (var module in modules.OrderBy(module => module.Name, StringComparer.Ordinal)) {
             source.Append(indent).Append("            [").Append(SymbolDisplay.FormatLiteral(module.Name, true)).Append("] = ")
                 .Append(module.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)).AppendLine(".Instance,");
         }
         source.Append(indent).AppendLine("        });");
-        source.Append(indent).AppendLine("        return serviceProvider;");
         source.Append(indent).AppendLine("    }");
         source.Append(indent).AppendLine("}");
         if (!entryNamespace.IsGlobalNamespace) {

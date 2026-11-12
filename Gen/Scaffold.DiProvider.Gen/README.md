@@ -97,12 +97,20 @@ public partial class FoundationModule : ScaffoldModule { /* 模块生命周期�
 
 `ModuleNameAttribute` 位于 `Scaffold.DiProvider.Attributes` 命名空间，标记的是模块类而不是构造函数。
 生成器在编译时收集当前程序集和编译引用程序集（包括编译器可见的传递引用）中的模块，
-在入口类所在命名空间生成 `ModuleCollection.g.cs`，提供 `BuildLocatorModules(this IServiceProvider)`。
+在入口类所在命名空间生成 `ModuleCollection.g.cs`，提供 `void AddLocatorModules(ProjectModule projectModule)`。
 字典键使用 `ModuleNameAttribute.ModuleName`，值直接引用对应类型的 `Instance`；不进行运行时反射扫描。
 当前程序集的 `Instance` 由单例生成器同步生成；引用模块必须已经生成可访问的 `Instance` 属性。
 未标记 `[UsingAutoModule]` 的项目不生成此文件。自动注册只建立模块表，不创建子容器或执行模块生命周期。
 
-启用后删除原来的手写 `ModuleCollection`，保留原有 `.BuildLocatorModules()` 调用即可。
+生成的方法只负责填充传入实例的模块表，不依赖 `IServiceProvider` 或 `IServiceCollection`。
+将方法组作为 `Action<ProjectModule>` 直接传给 `AddProjectModule`；回调在服务注册阶段立即执行。
+启用后删除原来的手写 `ModuleCollection`，并删除构建容器后的 `.BuildLocatorModules()` 调用。
+
+```csharp
+services.AddProjectModule(ModuleCollection.AddLocatorModules);
+```
+
+构建容器后调用 `BuildUsingModules()`，会按配置设置启用模块。
 模块配置中的 `Module Name` 必须与声明的模块名称一致。
 
 | 错误码 | 原因及修复 |

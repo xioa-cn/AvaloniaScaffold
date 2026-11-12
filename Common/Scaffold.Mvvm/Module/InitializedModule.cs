@@ -13,7 +13,7 @@ public static class InitializedModule {
 
         var projectModule = serviceProvider.GetRequiredService<ProjectModule>();
         var usingModules = projectModule.UsingModules ??
-            throw new InvalidOperationException("请先调用 BuildLocatorModules 和 BuildUsingModules，再调用 UseModule。");
+            throw new InvalidOperationException("请先调用 AddProjectModule(ModuleCollection.AddLocatorModules) 注册模块，并在构建主容器后调用 BuildUsingModules，再调用 UseModule。");
         var moduleKeys = serviceProvider.GetRequiredService<UsingModuleKeys>();
         var modules = new List<(string ContainerName, ScaffoldModule Module, ServiceCollection Services)>();
         var containerNames = new HashSet<string>(StringComparer.Ordinal);

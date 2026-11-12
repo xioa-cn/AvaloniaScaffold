@@ -7,9 +7,12 @@ public static class ServiceExtensions {
     /// 导入本地模块管理类
     /// </summary>
     /// <param name="serviceCollection"></param>
+    /// <param name="action"></param>
     /// <returns></returns>
-    public static IServiceCollection AddProjectModule(this IServiceCollection serviceCollection) {
-        serviceCollection.AddSingleton<ProjectModule>(sp => new ProjectModule());
+    public static IServiceCollection AddProjectModule(this IServiceCollection serviceCollection,Action<ProjectModule>? action = null) {
+        var projectModule = new ProjectModule();
+        action?.Invoke(projectModule);
+        serviceCollection.AddSingleton<ProjectModule>(sp => projectModule);
         
         return serviceCollection;
     }
