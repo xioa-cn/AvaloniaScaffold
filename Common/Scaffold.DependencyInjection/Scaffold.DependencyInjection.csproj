@@ -11,8 +11,4 @@
       <ProjectReference Include="..\Scaffold.Exceptions\Scaffold.Exceptions.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="Extensions\" />
-    </ItemGroup>
-
 </Project>
