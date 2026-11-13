@@ -14,6 +14,11 @@ public class StartupSetting {
 }
 
 public static class StartupSettingHelper {
+    /// <summary>
+    /// 注册 appSetting 里的 Startup
+    /// </summary>
+    /// <param name="serviceCollection"></param>
+    /// <returns></returns>
     public static IServiceCollection AddStartupSetting(this IServiceCollection serviceCollection) {
         serviceCollection.AddSharedOptions<StartupSetting>("Startup");
 

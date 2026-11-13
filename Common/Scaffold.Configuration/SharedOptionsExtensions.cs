@@ -5,6 +5,13 @@ using Scaffold.DependencyInjection.Shared;
 namespace Scaffold.Configuration;
 
 public static class SharedOptionsExtensions {
+    /// <summary>
+    /// 共享 IOptions
+    /// </summary>
+    /// <param name="services"></param>
+    /// <param name="sectionName"></param>
+    /// <typeparam name="TOptions"></typeparam>
+    /// <returns></returns>
     public static IServiceCollection AddSharedOptions<TOptions>(
         this IServiceCollection services,
         string sectionName)

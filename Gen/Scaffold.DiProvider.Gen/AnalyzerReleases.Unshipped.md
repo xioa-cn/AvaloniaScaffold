@@ -18,3 +18,6 @@ SDI013 | Scaffold.DependencyInjection | Warning | Property type cannot be return
 SDI014 | Scaffold.DependencyInjection | Error | View or containing type must be partial
 SDI015 | Scaffold.DependencyInjection | Error | Unsupported view or unwritable DataContext
 SDI016 | Scaffold.DependencyInjection | Error | Property binding requires IProperties on the view model
+SDI017 | Scaffold.DependencyInjection | Error | RouterGen requires an override of ScaffoldModule.OnInitialized
+SDI018 | Scaffold.DependencyInjection | Error | Invalid route generator configuration or conflicting generated type
+SDI019 | Scaffold.DependencyInjection | Error | Route name must be a constant string usable as a field name

@@ -77,6 +77,36 @@ var module = FoundationModule.Instance;
 | SDI004 | 模块或外层类型缺少 partial；错误定位到类型声明并提示添加关键字。 |
 | SDI005 | 模块无法实例化、缺少无参构造函数、Instance 冲突等；错误包含具体修改建议。 |
 
+## 路由常量生成
+
+在模块重写的 `ScaffoldModule.OnInitialized` 方法上添加 `RouterGenAttribute`：
+
+```csharp
+[RouterGen(typeof(INavigationService), "Common")]
+public override void OnInitialized(IServiceProvider containerProvider) {
+    var navigationService = containerProvider.GetRequiredService<INavigationService>();
+    navigationService.Register<Control, MainPage>("MainPage");
+}
+```
+
+在模块所在命名空间生成 `public static class CommonGenRoute`，包含
+`public const string MainPage = "MainPage";`，使用 `CommonGenRoute.MainPage` 引用路由。
+类名由 `ModuleRouter + "GenRoute"` 组成，不需要为模块添加 partial。
+
+- 只收集标记方法内、接收者类型可隐式转换为 `RouterProviderType` 的实例 `Register` 调用。
+- 支持泛型和非泛型重载、命名参数，以及字符串字面量、const、nameof 等编译期常量。
+- 路由取 Register 的第一个形参对应实参；字段名和字符串值保持一致，C# 关键字字段使用 @ 转义。
+- 同一路由重复出现只生成一个字段，字段按名称排序；没有注册时生成空静态类。
+- 只分析方法中的调用语法，不执行条件分支，不跨方法追踪注册，也不收集运行时动态路由。
+- 路由包含路径分隔符等非法标识符字符时报告错误，不会静默改名。
+- 必须在使用项目中引用生成器作为 Analyzer，才能执行标记位置检查和生成代码。
+
+| 错误码 | 原因及修复 |
+| --- | --- |
+| SDI017 | 特性未标记在 ScaffoldModule.OnInitialized 的重写方法上。 |
+| SDI018 | ModuleRouter 或 RouterProviderType 无效，或生成类与其他类型重名。 |
+| SDI019 | Register 的路由不是常量字符串、不是合法字段名，或与生成类同名。 |
+
 ## 自动模块注册
 
 在启动项目的一个类上标记 `Scaffold.DiProvider.Attributes.UsingAutoModuleAttribute`。

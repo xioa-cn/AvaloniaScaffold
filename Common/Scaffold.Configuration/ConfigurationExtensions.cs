@@ -5,6 +5,13 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace Scaffold.Configuration;
 
 public static class ConfigurationExtensions {
+    /// <summary>
+    /// 注册 IConfiguration
+    /// </summary>
+    /// <param name="serviceCollection"></param>
+    /// <param name="basePath"></param>
+    /// <param name="jsonFileName"></param>
+    /// <returns></returns>
     public static IServiceCollection AddConfiguration(this IServiceCollection serviceCollection,
         string? basePath = null, string? jsonFileName = null) {
         basePath ??= AppDomain.CurrentDomain.BaseDirectory;

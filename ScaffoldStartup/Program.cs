@@ -7,6 +7,7 @@ using Scaffold.DependencyInjection.Shared;
 using Scaffold.DiProvider.Attributes;
 using Scaffold.Foundation.Views;
 using Scaffold.Mvvm.Module;
+using Scaffold.Mvvm.Mvvm;
 
 namespace ScaffoldStartup;
 
@@ -22,6 +23,7 @@ public static class Program {
             .AddUsingModule()
             .AddSharedService()
             .BuildServiceProviderAndOpenChild()
+            .UseStartup()
             .BuildUsingModules()
             .UseModule()
             .BuildAvaloniaApp()
