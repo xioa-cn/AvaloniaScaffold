@@ -1,6 +1,7 @@
 ﻿using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Scaffold.DependencyInjection.Build;
 using Scaffold.Foundation.Views.ViewModels;
 using Scaffold.Foundation.Views.Windows;
 
