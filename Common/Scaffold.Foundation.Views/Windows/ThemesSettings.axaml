@@ -1,0 +1,152 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:region="clr-namespace:Scaffold.Mvvm.Region.Services;assembly=Scaffold.Mvvm"
+             xmlns:vm="clr-namespace:Scaffold.Foundation.Views.ViewModels"
+             xmlns:themes="clr-namespace:Scaffold.Resources.Themes;assembly=Scaffold.Resources"
+             x:Class="Scaffold.Foundation.Views.Windows.ThemesSettings"
+             x:DataType="vm:ThemesViewModel" x:CompileBindings="True"
+             Background="{DynamicResource ScaffoldSurfaceBrush}">
+    <UserControl.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource ScaffoldSurfaceContainerLowBrush}" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="20" />
+        </Style>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.note">
+            <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnSurfaceVariantBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </UserControl.Styles>
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:ThemeSwatch">
+            <Border Background="{Binding Background}" CornerRadius="10" Padding="12" Margin="0,0,0,8">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Name}" Foreground="{Binding Foreground}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Hex}" Foreground="{Binding Foreground}" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24" Spacing="20" MaxWidth="1000" HorizontalAlignment="Stretch">
+            <StackPanel Spacing="8">
+                <TextBlock Text="主题实验室" FontSize="30" FontWeight="Bold"
+                           Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" />
+                <TextBlock Classes="note" Text="选一个种子色，让 HCT 为整个界面生成配色。更改即时生效，无需重启。" />
+            </StackPanel>
+            <Border Classes="card">
+                <StackPanel Spacing="16">
+                    <TextBlock Classes="section" Text="01 / 外观模式" />
+                    <ComboBox Width="160" ItemsSource="{Binding Modes}"
+                              SelectedIndex="{Binding SelectedMode, Mode=TwoWay}"
+                              AutomationProperties.Name="外观模式" />
+                    <TextBlock Classes="note" Text="明暗切换保留当前种子色；跟随系统使用设备的外观设置。" />
+                </StackPanel>
+            </Border>
+            <Border Classes="card">
+                <StackPanel Spacing="16">
+                    <TextBlock Classes="section" Text="02 / 动态种子色" />
+                    <WrapPanel>
+                        <Border Width="64" Height="64" Background="{Binding SeedBrush}" CornerRadius="14"
+                                Margin="0,0,16,8"
+                                BorderBrush="{DynamicResource ScaffoldOutlineBrush}" BorderThickness="1" />
+                        <StackPanel Spacing="4" Margin="0,0,24,8" VerticalAlignment="Center">
+                            <TextBlock Classes="note" Text="当前应用" />
+                            <TextBlock Text="{Binding CurrentHex}" FontSize="22" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <TextBox Width="150" Text="{Binding SeedText, Mode=TwoWay}" PlaceholderText="#RRGGBB"
+                                 VerticalAlignment="Center" Margin="0,0,8,8" AutomationProperties.Name="种子色 HEX">
+                            <TextBox.KeyBindings>
+                                <KeyBinding Gesture="Enter" Command="{Binding ApplySeedCommand}" />
+                            </TextBox.KeyBindings>
+                        </TextBox>
+                        <Button Content="应用颜色" Command="{Binding ApplySeedCommand}" VerticalAlignment="Center"
+                                Margin="0,0,8,8"
+                                Background="{DynamicResource ScaffoldPrimaryBrush}"
+                                Foreground="{DynamicResource ScaffoldOnPrimaryBrush}" />
+                        <Button Content="恢复默认" Command="{Binding ResetCommand}" VerticalAlignment="Center"
+                                Margin="0,0,0,8" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource ScaffoldErrorBrush}" />
+                    <Grid ColumnDefinitions="32,*,40" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+                        <TextBlock Text="R" VerticalAlignment="Center" />
+                        <Slider Grid.Column="1" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True"
+                                Value="{Binding Red, Mode=TwoWay}" AutomationProperties.Name="红色分量" />
+                        <TextBlock Grid.Column="2" Text="{Binding Red, StringFormat='{}{0:0}'}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="1" Text="G" VerticalAlignment="Center" />
+                        <Slider Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="255" TickFrequency="1"
+                                IsSnapToTickEnabled="True"
+                                Value="{Binding Green, Mode=TwoWay}" AutomationProperties.Name="绿色分量" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding Green, StringFormat='{}{0:0}'}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="2" Text="B" VerticalAlignment="Center" />
+                        <Slider Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="255" TickFrequency="1"
+                                IsSnapToTickEnabled="True"
+                                Value="{Binding Blue, Mode=TwoWay}" AutomationProperties.Name="蓝色分量" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding Blue, StringFormat='{}{0:0}'}"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+                    <ComboBox ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset, Mode=TwoWay}"
+                              PlaceholderText="自定义种子色 · 也可选择快捷配色" HorizontalAlignment="Stretch"
+                              AutomationProperties.Name="快捷种子色">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate DataType="themes:ThemePaletteInfo">
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Classes="note" Text="拖动 RGB 滑块实时换色；HEX 输入后按 Enter 或点击应用。只接受不透明的 #RRGGBB。" />
+                </StackPanel>
+            </Border>
+            <Border Classes="card">
+                <StackPanel Spacing="16">
+                    <TextBlock Classes="section" Text="03 / 控件实时预览" />
+                    <Border Background="{DynamicResource ScaffoldPrimaryContainerBrush}" CornerRadius="12" Padding="16">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="一个种子，整套配色" FontSize="20" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
+                            <TextBlock Text="背景与文字使用配对的动态资源。下方展示 Semi 控件的交互与禁用状态。" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
+                        </StackPanel>
+                    </Border>
+                    <WrapPanel>
+                        <Button Content="主题按钮" Margin="0,0,12,8"
+                                Background="{DynamicResource ScaffoldPrimaryBrush}"
+                                Foreground="{DynamicResource ScaffoldOnPrimaryBrush}" />
+                        <Button Content="禁用按钮" IsEnabled="False" Margin="0,0,12,8" />
+                        <CheckBox Content="选中状态" IsChecked="True" Margin="0,0,16,8" />
+                        <ToggleSwitch OnContent="已开启" OffContent="已关闭" IsChecked="True" Margin="0,0,0,8" />
+                    </WrapPanel>
+                    <TextBox PlaceholderText="点击这里查看焦点边框" AutomationProperties.Name="主题输入框预览" />
+                    <ProgressBar Minimum="0" Maximum="100" Value="65" Height="8" />
+                </StackPanel>
+            </Border>
+            <Border Classes="card">
+                <StackPanel Spacing="16">
+                    <TextBlock Classes="section" Text="04 / 明暗语义色板" />
+                    <TextBlock Classes="note" Text="两套色板同时生成。色块展示真实的背景/前景配对，与当前外观模式无关。" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="LIGHT / 浅色" FontWeight="SemiBold" />
+                            <ItemsControl ItemsSource="{Binding LightSwatches}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="12">
+                            <TextBlock Text="DARK / 深色" FontWeight="SemiBold" />
+                            <ItemsControl ItemsSource="{Binding DarkSwatches}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+            <TextBlock Classes="note" Text="此 Demo 修改本次应用会话的全局主题，不写入配置文件。HCT 决定配色，控件外观仍由 Semi / Ursa 提供。" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

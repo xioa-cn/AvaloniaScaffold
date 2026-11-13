@@ -1,0 +1,106 @@
+﻿using System.Collections.ObjectModel;
+using Avalonia.Media;
+using MaterialColorUtilities.ColorAppearance;
+using MaterialColorUtilities.Palettes;
+
+namespace Scaffold.Resources.Themes;
+
+public enum ThemeColorFamily {
+    Primary,
+    Secondary,
+    Tertiary,
+    Neutral,
+    NeutralVariant,
+    Error
+}
+
+public sealed class DynamicPalette {
+    private readonly IReadOnlyDictionary<ThemeColorFamily, TonalPalette> _families;
+    private readonly Dictionary<(ThemeColorFamily Family, int Tone), Color> _tones = new();
+    private readonly object _syncRoot = new();
+
+    private DynamicPalette(Color seedColor) {
+        SeedColor = seedColor;
+        var seed = Hct.FromInt(seedColor.ToUInt32());
+        _families = new Dictionary<ThemeColorFamily, TonalPalette> {
+            [ThemeColorFamily.Primary] = TonalPalette.FromHueAndChroma(seed.Hue, 36),
+            [ThemeColorFamily.Secondary] = TonalPalette.FromHueAndChroma(seed.Hue, 16),
+            [ThemeColorFamily.Tertiary] = TonalPalette.FromHueAndChroma((seed.Hue + 60) % 360, 24),
+            [ThemeColorFamily.Neutral] = TonalPalette.FromHueAndChroma(seed.Hue, 6),
+            [ThemeColorFamily.NeutralVariant] = TonalPalette.FromHueAndChroma(seed.Hue, 8),
+            [ThemeColorFamily.Error] = TonalPalette.FromHueAndChroma(25, 84)
+        };
+        Light = CreateScheme(false);
+        Dark = CreateScheme(true);
+    }
+
+    public Color SeedColor { get; }
+    public IReadOnlyDictionary<string, Color> Light { get; }
+    public IReadOnlyDictionary<string, Color> Dark { get; }
+
+    public static DynamicPalette Create(Color seedColor) {
+        if (seedColor.A != byte.MaxValue) {
+            throw new ArgumentException("种子色必须是不透明颜色，请使用 #RRGGBB 或 #FFRRGGBB。", nameof(seedColor));
+        }
+
+        return new DynamicPalette(seedColor);
+    }
+
+    public Color GetTone(ThemeColorFamily family, int tone) {
+        if (tone is < 0 or > 100) {
+            throw new ArgumentOutOfRangeException(nameof(tone), "HCT 色调必须在 0 到 100 之间。");
+        }
+
+        if (!_families.TryGetValue(family, out var palette)) {
+            throw new ArgumentOutOfRangeException(nameof(family));
+        }
+
+        lock (_syncRoot) {
+            var key = (family, tone);
+            if (!_tones.TryGetValue(key, out var color)) {
+                color = Color.FromUInt32(palette[(uint)tone]);
+                _tones.Add(key, color);
+            }
+            return color;
+        }
+    }
+
+    private IReadOnlyDictionary<string, Color> CreateScheme(bool dark) {
+        var colors = new Dictionary<string, Color>(StringComparer.Ordinal);
+        foreach (var family in new[] {
+                     ThemeColorFamily.Primary, ThemeColorFamily.Secondary, ThemeColorFamily.Tertiary,
+                     ThemeColorFamily.Error
+                 }) {
+            var name = family.ToString();
+            colors[name] = GetTone(family, dark ? 80 : 40);
+            colors["On" + name] = GetTone(family, dark ? 20 : 100);
+            colors[name + "Container"] = GetTone(family, dark ? 30 : 90);
+            colors["On" + name + "Container"] = GetTone(family, dark ? 90 : 10);
+            colors[name + "Solid"] = GetTone(family, 40);
+            colors["On" + name + "Solid"] = GetTone(family, 100);
+        }
+
+        colors["Background"] = GetTone(ThemeColorFamily.Neutral, dark ? 6 : 98);
+        colors["OnBackground"] = GetTone(ThemeColorFamily.Neutral, dark ? 90 : 10);
+        colors["Surface"] = colors["Background"];
+        colors["OnSurface"] = colors["OnBackground"];
+        colors["SurfaceVariant"] = GetTone(ThemeColorFamily.NeutralVariant, dark ? 30 : 90);
+        colors["OnSurfaceVariant"] = GetTone(ThemeColorFamily.NeutralVariant, dark ? 80 : 30);
+        colors["SurfaceDim"] = GetTone(ThemeColorFamily.Neutral, dark ? 6 : 87);
+        colors["SurfaceBright"] = GetTone(ThemeColorFamily.Neutral, dark ? 24 : 98);
+        colors["SurfaceContainerLowest"] = GetTone(ThemeColorFamily.Neutral, dark ? 4 : 100);
+        colors["SurfaceContainerLow"] = GetTone(ThemeColorFamily.Neutral, dark ? 10 : 96);
+        colors["SurfaceContainer"] = GetTone(ThemeColorFamily.Neutral, dark ? 12 : 94);
+        colors["SurfaceContainerHigh"] = GetTone(ThemeColorFamily.Neutral, dark ? 17 : 92);
+        colors["SurfaceContainerHighest"] = GetTone(ThemeColorFamily.Neutral, dark ? 22 : 90);
+        colors["Outline"] = GetTone(ThemeColorFamily.NeutralVariant, dark ? 60 : 50);
+        colors["OutlineVariant"] = GetTone(ThemeColorFamily.NeutralVariant, dark ? 30 : 80);
+        colors["InverseSurface"] = GetTone(ThemeColorFamily.Neutral, dark ? 90 : 20);
+        colors["InverseOnSurface"] = GetTone(ThemeColorFamily.Neutral, dark ? 20 : 95);
+        colors["InversePrimary"] = GetTone(ThemeColorFamily.Primary, dark ? 40 : 80);
+        colors["SurfaceTint"] = colors["Primary"];
+        colors["Scrim"] = GetTone(ThemeColorFamily.Neutral, 0);
+        colors["Shadow"] = colors["Scrim"];
+        return new ReadOnlyDictionary<string, Color>(colors);
+    }
+}

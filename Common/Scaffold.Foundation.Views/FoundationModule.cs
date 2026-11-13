@@ -24,7 +24,8 @@ public partial class FoundationModule : ScaffoldModule {
     [RouterGen(typeof(INavigationService), "Common")]
     public override void OnInitialized(IServiceProvider containerProvider) {
         var navigationService = containerProvider.GetRequiredService<INavigationService>();
-        navigationService.Register<Control, MainPage>("MainPage");
+        navigationService.Register<Control, MainPage>("MainPage","Common","MainPage");
+        navigationService.Register<Control, ThemesSettings>("Themes","Common","ThemesSettings");
         var t = containerProvider.GetRequiredService<IOptions<StartupSetting>>();
     }
 

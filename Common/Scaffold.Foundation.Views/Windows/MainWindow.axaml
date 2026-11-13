@@ -4,6 +4,8 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Scaffold.Foundation.Views.Windows.MainWindow"
+        xmlns:regions="using:Scaffold.Mvvm.Region.Services"
         Title="MainWindow">
-    Welcome to Avalonia!
+    <ContentControl
+        regions:RegionManager.RegionName="MainContent" />
 </Window>
