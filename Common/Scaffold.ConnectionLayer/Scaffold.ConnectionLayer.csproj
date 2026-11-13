@@ -5,6 +5,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\..\Gen\Scaffold.DiProvider.Gen\Scaffold.DiProvider.Gen.csproj" />
       <ProjectReference Include="..\Scaffold.Authorization\Scaffold.Authorization.csproj" />
       <ProjectReference Include="..\Scaffold.Common.Package\Scaffold.Common.Package.csproj" />
       <ProjectReference Include="..\Scaffold.Common.Utils\Scaffold.Common.Utils.csproj" />
@@ -14,6 +15,7 @@
       <ProjectReference Include="..\Scaffold.Foundation.Views\Scaffold.Foundation.Views.csproj" />
       <ProjectReference Include="..\Scaffold.Logger\Scaffold.Logger.csproj" />
       <ProjectReference Include="..\Scaffold.Mvvm\Scaffold.Mvvm.csproj" />
+      <ProjectReference Include="..\Scaffold.Resources\Scaffold.Resources.csproj" />
       <ProjectReference Include="..\Scaffold.Serialization\Scaffold.Serialization.csproj" />
     </ItemGroup>
 </Project>

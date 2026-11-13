@@ -1,7 +1,7 @@
 ﻿using Avalonia;
 using Avalonia.Markup.Xaml;
 
-namespace Scaffold.Foundation.Views;
+namespace Scaffold.Resources;
 
 public class App : Application {
     public override void Initialize() {

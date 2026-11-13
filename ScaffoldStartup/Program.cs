@@ -5,7 +5,7 @@ using Scaffold.DependencyInjection.Build;
 using Scaffold.DependencyInjection.Extensions;
 using Scaffold.DependencyInjection.Shared;
 using Scaffold.DiProvider.Attributes;
-using Scaffold.Foundation.Views;
+using Scaffold.Resources;
 using Scaffold.Mvvm.Module;
 using Scaffold.Mvvm.Mvvm;
 

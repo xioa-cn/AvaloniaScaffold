@@ -10,6 +10,7 @@
     <Project Path="Common/Scaffold.Foundation.Views/Scaffold.Foundation.Views.csproj" />
     <Project Path="Common/Scaffold.Logger/Scaffold.Logger.csproj" />
     <Project Path="Common/Scaffold.Mvvm/Scaffold.Mvvm.csproj" />
+    <Project Path="Common/Scaffold.Resources/Scaffold.Resources.csproj" />
     <Project Path="Common/Scaffold.Serialization/Scaffold.Serialization.csproj" />
   </Folder>
   <Folder Name="/Scaffold.Gen/">
