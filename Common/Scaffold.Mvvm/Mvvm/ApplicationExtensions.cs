@@ -1,7 +1,9 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Avalonia;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Scaffold.Configuration.Settings;
 using Scaffold.DependencyInjection.Build;
+using Scaffold.DependencyInjection.Extensions;
 
 namespace Scaffold.Mvvm.Mvvm;
 
@@ -9,11 +11,12 @@ public static class ApplicationExtensions {
     /// <summary>
     /// 构建 application 的主窗体
     /// </summary>
-    /// <param name="serviceProvider"></param>
+    /// <param name="appBuilder"></param>
     /// <returns></returns>
-    public static IServiceProvider UseStartup(this IServiceProvider serviceProvider) {
-       var startupSetting = serviceProvider.GetRequiredService<IOptions<StartupSetting>>().Value;
-       serviceProvider.StartupView(startupSetting.Module, startupSetting.ViewKeyed);
-       return serviceProvider;
+    public static AppBuilder UseStartup(this AppBuilder appBuilder) {
+        var serviceProvider = ScaffoldDiCollection.ServiceProvider()!;
+        var startupSetting = serviceProvider.GetRequiredService<IOptions<StartupSetting>>().Value;
+        appBuilder.StartupView(startupSetting.Module, startupSetting.ViewKeyed);
+        return appBuilder;
     }
 }

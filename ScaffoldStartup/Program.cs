@@ -23,10 +23,10 @@ public static class Program {
             .AddUsingModule()
             .AddSharedService()
             .BuildServiceProviderAndOpenChild()
-            .UseStartup()
             .BuildUsingModules()
             .UseModule()
             .BuildAvaloniaApp()
+            .UseStartup()
             .UsePlatformDetect()
 #if DEBUG
             .WithDeveloperTools()
