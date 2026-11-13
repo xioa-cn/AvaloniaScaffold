@@ -40,6 +40,25 @@ manager.RequestNavigate("MainContent", "settings?tab=general", result => {
 routes.Register("settings", typeof(SettingsView), containerName: "CommonContainer", serviceKey: "Settings");
 ```
 
+页面以父类或接口注册到 DI 时，通过 `serviceType` 指定实际注册类型，`viewType` 仍填写具体页面类型：
+
+```csharp
+routes.Register("main", typeof(MainWindow), serviceKey: nameof(MainWindow), serviceType: typeof(Window));
+```
+
+也可以使用泛型重载，在编译时约束页面与服务类型的关系：
+
+```csharp
+routes.Register<Window, MainWindow>("main", serviceKey: nameof(MainWindow));
+```
+
+两个写法等价，选择其一即可。泛型重载同样支持 `containerName`，且只登记导航路由，不添加 DI 服务。
+
+这对应 `[ScaffoldConstructor(ServiceType = typeof(Window), ServiceKeyed = nameof(MainWindow))]`。
+若页面在子容器中，仍需填写对应的 `containerName`。普通页面无需传 `serviceType`，原有调用保持不变；
+无 Key 的父类或接口注册同样支持。导航按服务类型与 Key 精确解析，不扫描或尝试其他父类，
+并校验返回实例符合具体页面类型，避免父类下的其他页面被错误使用。页面复用仍使用具体页面类型。
+
 管理器和导航服务不接收、保存 `IServiceProvider`。每次创建页面时调用
 `ScaffoldDiCollection.ServiceProvider(containerName)` 获取现有容器；参数为 null 时按该方法的规则获取父容器。
 指定容器不存在时直接报错，不偷偷回退到其他容器。

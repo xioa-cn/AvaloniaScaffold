@@ -14,6 +14,9 @@
       <None Update="module.config" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
       <ProjectReference Include="..\Common\Scaffold.ConnectionLayer\Scaffold.ConnectionLayer.csproj" />
       <ProjectReference Include="..\Gen\Scaffold.DiProvider.Gen\Scaffold.DiProvider.Gen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+      <None Update="appSettings.json">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </None>
     </ItemGroup>
 
 </Project>

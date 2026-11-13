@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using System.Diagnostics.CodeAnalysis;
+using Microsoft.Extensions.DependencyInjection;
 using Scaffold.DependencyInjection.Extensions;
 using Scaffold.DiProvider.Attributes;
 
@@ -9,16 +10,35 @@ public sealed class NavigationRegistry : INavigationService {
     private readonly Dictionary<string, Registration> _registrations = new(StringComparer.Ordinal);
     private readonly object _sync = new();
 
+    /// <inheritdoc />
+    public void Register<TService, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TImplementation>(
+        string target, string? containerName = null, string? serviceKey = null)
+        where TService : class
+        where TImplementation : class, TService {
+        Register(target, typeof(TImplementation), containerName, serviceKey, typeof(TService));
+    }
+
     /// <summary>注册 DI 中已有的视图类型；containerName 指向现有模块容器，serviceKey 是该容器内的服务键。</summary>
     /// <param name="target">唯一导航路由名，与 RequestNavigate 的 URI 路径部分匹配，不能包含问号或井号。</param>
-    /// <param name="viewType">已在目标容器中注册的页面类型，不会反射构造未注册类型。</param>
+    /// <param name="viewType">实际页面类型，用于校验解析结果和查找可复用页面，不会反射构造未注册类型。</param>
     /// <param name="containerName">页面所在子容器的 ContainerName；null 按 ServiceProvider(null) 获取父容器，指定名称不存在时不回退。</param>
     /// <param name="serviceKey">目标容器内部的 keyed 服务键，与模块容器名不同；null 表示解析普通服务。</param>
-    public void Register(string target, Type viewType, string? containerName = null, string? serviceKey = null) {
+    /// <param name="serviceType">DI 注册的服务类型，可为页面的父类或接口；null 使用 viewType。</param>
+    public void Register(string target, Type viewType, string? containerName = null, string? serviceKey = null, Type? serviceType = null) {
         ArgumentNullException.ThrowIfNull(viewType);
-        Register(target, provider => serviceKey is null
-            ? provider.GetRequiredService(viewType)
-            : provider.GetRequiredKeyedService(viewType, serviceKey), containerName, viewType);
+        var registeredType = serviceType ?? viewType;
+        if (!registeredType.IsAssignableFrom(viewType)) {
+            throw new ArgumentException($"页面类型 '{viewType}' 不能赋值给服务类型 '{registeredType}'。", nameof(serviceType));
+        }
+        Register(target, provider => {
+            var view = serviceKey is null
+                ? provider.GetRequiredService(registeredType)
+                : provider.GetRequiredKeyedService(registeredType, serviceKey);
+            if (!viewType.IsInstanceOfType(view)) {
+                throw new InvalidOperationException($"导航目标 '{target}' 通过服务类型 '{registeredType}' 和键 '{serviceKey}' 解析到 '{view.GetType()}'，但需要页面类型 '{viewType}'。");
+            }
+            return view;
+        }, containerName, viewType);
     }
 
     /// <summary>注册显式工厂；执行时通过 ScaffoldDiCollection 获取指定模块容器。</summary>

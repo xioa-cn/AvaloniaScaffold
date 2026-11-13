@@ -1,7 +1,11 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Avalonia.Controls;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Scaffold.Common.Package.Startup;
+using Scaffold.Configuration.Settings;
 using Scaffold.DiProvider.Attributes;
 using Scaffold.DiProvider.Gen;
+using Scaffold.Foundation.Views.Windows;
 using Scaffold.Mvvm.Module;
 using Scaffold.Mvvm.Navigation;
 
@@ -17,8 +21,11 @@ public partial class FoundationModule : ScaffoldModule {
         servicesCollection.AddFoundationModule();
     }
 
+    [RouterGen(typeof(INavigationService), "Common")]
     public override void OnInitialized(IServiceProvider containerProvider) {
         var navigationService = containerProvider.GetRequiredService<INavigationService>();
+        navigationService.Register<Control, MainPage>("MainPage");
+        var t = containerProvider.GetRequiredService<IOptions<StartupSetting>>();
     }
 
     public override void OnShutdown() {

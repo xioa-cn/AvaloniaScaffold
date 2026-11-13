@@ -1,4 +1,6 @@
 ﻿using Avalonia;
+using Scaffold.Configuration;
+using Scaffold.Configuration.Settings;
 using Scaffold.DependencyInjection.Build;
 using Scaffold.DependencyInjection.Extensions;
 using Scaffold.DependencyInjection.Shared;
@@ -14,6 +16,8 @@ public static class Program {
     static void Main(string[] args) {
         AvaloniaApp.CreateApplication<App>()
             .AddStartupCommands(args)
+            .AddConfiguration()
+            .AddStartupSetting()
             .AddProjectModule(ModuleCollection.AddLocatorModules)
             .AddUsingModule()
             .AddSharedService()

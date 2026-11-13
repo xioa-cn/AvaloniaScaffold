@@ -10,7 +10,7 @@ public partial class SettingsViewModel : ViewModelBase {
     public string Name { get; set; }
     public string Age { get; set; }
 
-    [ScaffoldConstructor(ServiceLifetime = ServiceLifetime.Singleton)]
+    [ScaffoldConstructor(ServiceLifetime = ServiceLifetime.Singleton,ServiceKeyed = nameof(SettingsViewModel))]
     public SettingsViewModel([FromKeyedServices("Key1")] MainViewModel mainViewModel) {
     }
 }

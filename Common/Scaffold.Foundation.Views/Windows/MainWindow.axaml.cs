@@ -7,7 +7,7 @@ namespace Scaffold.Foundation.Views.Windows;
 
 [ScaffoldView<MainViewModel>("Main",PropertyName = "Main")]
 public partial class MainWindow : Window {
-    [ScaffoldConstructor(ServiceKeyed = nameof(MainWindow))]
+    [ScaffoldConstructor(ServiceType = typeof(Window),ServiceKeyed = nameof(MainWindow))]
     public MainWindow() {
         InitializeComponent();
     }

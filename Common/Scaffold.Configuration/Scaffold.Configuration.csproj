@@ -6,4 +6,9 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\Scaffold.Common.Package\Scaffold.Common.Package.csproj" />
+      <ProjectReference Include="..\Scaffold.DependencyInjection\Scaffold.DependencyInjection.csproj" />
+    </ItemGroup>
+
 </Project>
