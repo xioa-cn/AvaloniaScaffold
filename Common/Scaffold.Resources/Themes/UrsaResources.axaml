@@ -1,0 +1,5 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:semi="https://irihi.tech/semi">
+    <semi:SemiTheme Locale="zh-CN" />
+    <semi:UrsaSemiTheme Locale="zh-CN" />
+</Styles>
