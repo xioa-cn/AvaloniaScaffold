@@ -7,6 +7,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <PackageReference Include="HotAvalonia" Version="3.1.5" PrivateAssets="All" Publish="True" />
       <ProjectReference Include="..\..\Gen\Scaffold.DiProvider.Gen\Scaffold.DiProvider.Gen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
       <ProjectReference Include="..\Scaffold.Common.Package\Scaffold.Common.Package.csproj" />
       <ProjectReference Include="..\Scaffold.Configuration\Scaffold.Configuration.csproj" />

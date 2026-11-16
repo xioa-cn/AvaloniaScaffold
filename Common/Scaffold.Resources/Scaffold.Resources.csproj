@@ -7,6 +7,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <PackageReference Include="HotAvalonia" Version="3.1.5" PrivateAssets="All" Publish="True" />
       <PackageReference Include="MaterialColorUtilities" Version="0.3.0" />
       <ProjectReference Include="..\Scaffold.Common.Package\Scaffold.Common.Package.csproj" />
     </ItemGroup>
