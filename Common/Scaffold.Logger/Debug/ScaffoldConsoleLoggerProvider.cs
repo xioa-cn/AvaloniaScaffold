@@ -22,7 +22,7 @@ public class ScaffoldConsoleLoggerProvider : ILoggerProvider {
 
     /// <summary>创建使用统一最低等级和颜色设置的提供程序。</summary>
     /// <param name="minimumLevel">日志器最低输出等级；日志工厂自身的过滤规则仍会生效。</param>
-    /// <param name="useColors">是否启用颜色；日志器在输出重定向时自动使用纯文本。</param>
+    /// <param name="useColors">是否启用颜色；Rider 管道使用 ANSI，其他重定向输出使用纯文本。</param>
     /// <exception cref="ArgumentOutOfRangeException">最低等级不是已定义的内置等级。</exception>
     public ScaffoldConsoleLoggerProvider(LoggerLevel minimumLevel, bool useColors = true) {
         if (!Enum.IsDefined(minimumLevel))

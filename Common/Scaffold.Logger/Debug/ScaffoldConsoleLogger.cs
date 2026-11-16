@@ -1,6 +1,7 @@
 ﻿using System.Drawing;
 using System.Globalization;
 using Microsoft.Extensions.Logging;
+using Scaffold.Logger.Cmd;
 using Scaffold.Logger.LogModels;
 using ColorConsole = Colorful.Console;
 
@@ -26,7 +27,7 @@ public class ScaffoldConsoleLogger : ILogger {
 
     /// <summary>创建指定最低等级的控制台日志器。</summary>
     /// <param name="minimumLevel">最低输出等级，包含该等级。</param>
-    /// <param name="useColors">是否启用颜色；标准输出被重定向时自动禁用。</param>
+    /// <param name="useColors">是否启用颜色；Rider 输出管道使用 ANSI，其他重定向输出使用纯文本。</param>
     /// <exception cref="ArgumentOutOfRangeException">最低等级不是已定义的内置等级。</exception>
     public ScaffoldConsoleLogger(LoggerLevel minimumLevel, bool useColors = true) {
         if (!Enum.IsDefined(minimumLevel))
@@ -60,12 +61,20 @@ public class ScaffoldConsoleLogger : ILogger {
                 : $"{content}{Environment.NewLine}{exception}";
 
         var levelLabel = level.ToString().ToUpperInvariant().PadRight(7);
-        var levelColor = ToDrawingColor(LoggerLevelConsoleColor.GetColor(level).ConsoleColor);
+        var colors = LoggerLevelConsoleColor.GetColor(level);
+        var levelColor = ToDrawingColor(colors.ConsoleColor);
 
         lock (OutputLock) {
             var timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture);
             var prefix = $"[{timestamp}] [{levelLabel}] ";
             using var reader = new StringReader(content);
+
+            // Rider 捕获管道时无法通过控制台前景色传递颜色，必须将 ANSI 样式写入文本。
+            if (_useColors && CheckDebugger.IsRiderOutput) {
+                while (reader.ReadLine() is { } line)
+                    System.Console.WriteLine($"\x1B[90m[{timestamp}]\x1B[0m {colors.AnsiCode}[{levelLabel}]\x1B[0m {line}");
+                return;
+            }
 
             if (!_useColors || System.Console.IsOutputRedirected) {
                 while (reader.ReadLine() is { } line)

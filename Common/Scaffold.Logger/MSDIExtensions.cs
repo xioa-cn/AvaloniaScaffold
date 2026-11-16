@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Scaffold.DependencyInjection.Shared;
+using Scaffold.Logger.Cmd;
 using Scaffold.Logger.Debug;
 using Scaffold.Logger.LogModels;
 
@@ -17,11 +18,13 @@ public static class MSDIExtensions {
     /// <returns>由调用方持有并负责释放的日志工厂。</returns>
     /// <remarks>
     /// 默认启用 Scaffold 彩色控制台及 Trace 以上日志。
+    /// 创建工厂前自动检查 IDE 控制台环境，确保容器构建前的启动日志也能输出。
     /// 创建后即可调用 CreateLogger，随后将同一个工厂传入 AddLogger(ILoggerFactory)。
     /// configure 中的依赖属于日志工厂自己的内部容器，不能依赖尚未构建的应用容器服务。
     /// 应在所有子容器和根容器释放后，最后释放此工厂，以便记录容器关闭阶段的日志。
     /// </remarks>
     public static ILoggerFactory CreateLoggerFactory(Action<ILoggingBuilder>? configure = null) {
+        CheckDebugger.Initialize();
         return LoggerFactory.Create(logging => {
             ConfigureConsoleLogging(logging);
             configure?.Invoke(logging);
@@ -33,9 +36,11 @@ public static class MSDIExtensions {
     /// 必须在 AddSharedService 之前调用一次，子容器无需重复调用 AddLogger 或 AddLogging。
     /// 父子容器共用 ILoggerFactory 及其全部 Provider；ILogger&lt;T&gt; 在各容器本地创建。
     /// 日志工厂由根容器释放，所有子容器应先于根容器释放。
+    /// 注册时自动检查 IDE 控制台环境，无需在应用入口单独调用。
     /// </remarks>
     public static IServiceCollection AddLogger(this IServiceCollection serviceCollection) {
         ArgumentNullException.ThrowIfNull(serviceCollection);
+        CheckDebugger.Initialize();
         serviceCollection.AddLogging(ConfigureConsoleLogging);
         RegisterSharedLogging(serviceCollection);
         return serviceCollection;
@@ -52,6 +57,7 @@ public static class MSDIExtensions {
     /// ILogger&lt;T&gt; 在各容器内创建，但使用同一个工厂及其 Provider，不要求包装对象引用相同。
     /// 工厂以外部实例注册，根容器和子容器均不会释放它；释放责任始终属于调用方。
     /// 本重载只接入已有工厂，不添加 Provider，也不改变过滤配置。
+    /// 注册时自动检查 IDE 控制台环境；此前已输出的日志不会回放。
     /// 后续在应用服务集合上调用 AddLogging 不会将新增 Provider 或配置接入这个外部工厂；
     /// 应在 CreateLoggerFactory 的 configure 回调中完成配置。
     /// </remarks>
@@ -59,6 +65,7 @@ public static class MSDIExtensions {
         ArgumentNullException.ThrowIfNull(serviceCollection);
         ArgumentNullException.ThrowIfNull(loggerFactory);
 
+        CheckDebugger.Initialize();
         serviceCollection.AddLogging();
         serviceCollection.RemoveAll<ILoggerFactory>();
         // 必须使用实例注册，不能改成返回该实例的工厂，否则根容器会接管其释放。
