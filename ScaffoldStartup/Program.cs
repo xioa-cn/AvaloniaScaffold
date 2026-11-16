@@ -1,4 +1,5 @@
 ﻿using Avalonia;
+using Scaffold.Common.Utils.LoggerUtils;
 using Scaffold.Configuration;
 using Scaffold.Configuration.Settings;
 using Scaffold.DependencyInjection.Build;
@@ -17,7 +18,8 @@ public static class Program {
     [STAThread]
     static void Main(string[] args) {
         AvaloniaApp.CreateApplication<App>()
-            .AddLogger()
+            .AddLoggerFactoryUtil(MSDIExtensions.CreateLoggerFactory())
+            .AddLogger(DiILoggerFactory.LoggerFactory!)
             .AddStartupCommands(args)
             .AddConfiguration()
             .AddStartupSetting()
