@@ -5,6 +5,7 @@ using Scaffold.DependencyInjection.Build;
 using Scaffold.DependencyInjection.Extensions;
 using Scaffold.DependencyInjection.Shared;
 using Scaffold.DiProvider.Attributes;
+using Scaffold.Logger;
 using Scaffold.Resources;
 using Scaffold.Mvvm.Module;
 using Scaffold.Mvvm.Mvvm;
@@ -16,6 +17,7 @@ public static class Program {
     [STAThread]
     static void Main(string[] args) {
         AvaloniaApp.CreateApplication<App>()
+            .AddLogger()
             .AddStartupCommands(args)
             .AddConfiguration()
             .AddStartupSetting()

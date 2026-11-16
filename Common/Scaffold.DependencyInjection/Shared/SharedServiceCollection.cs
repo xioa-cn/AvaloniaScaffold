@@ -19,6 +19,7 @@ public sealed class SharedServiceCollection {
 
     // 注册信息与封存状态统一在锁内访问；锁不负责保护外部 IServiceCollection。
     private readonly List<ServiceDescriptor> _registrations = new();
+    private readonly List<ServiceDescriptor> _childRegistrations = new();
     private readonly object _syncRoot = new();
     private bool _sealed;
 
@@ -77,14 +78,36 @@ public sealed class SharedServiceCollection {
         if (registration.Lifetime != ServiceLifetime.Singleton) {
             throw new ArgumentException("跨容器共享服务必须注册为 Singleton。", nameof(registration));
         }
+        if (registration.ServiceType.ContainsGenericParameters) {
+            throw new ArgumentException("开放泛型不能解析为共享实例，请使用 RegisterChild 登记子容器本地服务。", nameof(registration));
+        }
         lock (_syncRoot) {
             if (_sealed) {
                 throw new InvalidOperationException("共享服务已经加入父容器，不能继续注册。");
             }
-            if (_registrations.Any(existing => SameService(existing, registration))) {
+            if (_registrations.Concat(_childRegistrations).Any(existing => SameService(existing, registration))) {
                 throw new InvalidOperationException($"共享服务 '{registration.ServiceType}' 的类型和键重复。");
             }
             _registrations.Add(registration);
+        }
+        return this;
+    }
+
+    /// <summary>登记仅在子容器创建的本地服务，可用于依赖共享单例的开放泛型适配器。</summary>
+    /// <remarks>
+    /// 此注册不加入父容器，也不共享适配器实例；服务按指定生命周期由各子容器创建和释放。
+    /// 必须在 AddToParent 封存前登记，且不能与共享服务或其他子容器注册占用相同类型和键。
+    /// </remarks>
+    public SharedServiceCollection RegisterChild(ServiceDescriptor registration) {
+        ArgumentNullException.ThrowIfNull(registration);
+        lock (_syncRoot) {
+            if (_sealed) {
+                throw new InvalidOperationException("共享服务已经加入父容器，不能继续注册。");
+            }
+            if (_registrations.Concat(_childRegistrations).Any(existing => SameService(existing, registration))) {
+                throw new InvalidOperationException($"子容器服务 '{registration.ServiceType}' 的类型和键重复。");
+            }
+            _childRegistrations.Add(registration);
         }
         return this;
     }
@@ -105,7 +128,8 @@ public sealed class SharedServiceCollection {
     /// </summary>
     /// <param name="services">父容器的服务注册集合；调用期间不得并发修改。</param>
     /// <returns>传入的父容器服务集合。</returns>
-    /// <exception cref="InvalidOperationException">已封存，或父容器已有同类型、同键服务。</exception>
+    /// <remarks>父容器已包含同一个 ServiceDescriptor 对象时保留原注册，不重复添加。</remarks>
+    /// <exception cref="InvalidOperationException">已封存，或父容器已有同类型、同键的其他服务描述。</exception>
     public IServiceCollection AddToParent(IServiceCollection services) {
         ArgumentNullException.ThrowIfNull(services);
         lock (_syncRoot) {
@@ -113,9 +137,11 @@ public sealed class SharedServiceCollection {
                 throw new InvalidOperationException("共享服务已经加入父容器。");
             }
             // 先检查全部冲突，再添加注册，避免因冲突留下部分注册结果。
-            EnsureNoConflicts(services, _registrations);
+            EnsureNoConflicts(services, _registrations, allowSameDescriptor: true);
             foreach (var registration in _registrations) {
-                services.Add(registration);
+                if (!services.Contains(registration)) {
+                    services.Add(registration);
+                }
             }
             // 封存后，后续子容器共享的服务范围与父容器保持一致。
             _sealed = true;
@@ -132,6 +158,7 @@ public sealed class SharedServiceCollection {
     /// <remarks>
     /// 不会自动继承父容器，也不会在子容器重新创建共享对象。
     /// 共享对象通过实例注册交给子容器，子容器不负责释放这些外部实例。
+    /// RegisterChild 登记的本地服务另行加入子容器，由子容器负责创建和释放。
     /// 调用方应保证父容器存活，且后续不再覆盖共享服务的注册。
     /// </remarks>
     /// <exception cref="InvalidOperationException">尚未加入父容器、子容器注册冲突或父容器无法解析服务。</exception>
@@ -139,14 +166,16 @@ public sealed class SharedServiceCollection {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(parentProvider);
         ServiceDescriptor[] registrations;
+        ServiceDescriptor[] childRegistrations;
         lock (_syncRoot) {
             if (!_sealed) {
                 throw new InvalidOperationException("请先调用 AddToParent 并构建父容器，再注册子容器共享服务。");
             }
             registrations = _registrations.ToArray();
+            childRegistrations = _childRegistrations.ToArray();
         }
         // 在锁外解析，避免父容器创建服务时执行用户工厂并长时间持有注册表锁。
-        EnsureNoConflicts(services, registrations);
+        EnsureNoConflicts(services, registrations.Concat(childRegistrations));
         // 先解析全部实例，再写入子容器；解析失败时不会留下部分子容器注册。
         // 保留 keyed 服务的键，使用实例描述而非子容器工厂，明确共享对象的释放归属。
         var instances = registrations.Select(registration => registration.IsKeyedService
@@ -157,6 +186,9 @@ public sealed class SharedServiceCollection {
         foreach (var instance in instances) {
             services.Add(instance);
         }
+        foreach (var registration in childRegistrations) {
+            services.Add(registration);
+        }
         return services;
     }
 
@@ -165,9 +197,11 @@ public sealed class SharedServiceCollection {
     /// </summary>
     /// <param name="services">待检查的目标容器注册集合。</param>
     /// <param name="registrations">准备加入的共享注册描述。</param>
-    private static void EnsureNoConflicts(IServiceCollection services, IEnumerable<ServiceDescriptor> registrations) {
+    private static void EnsureNoConflicts(IServiceCollection services, IEnumerable<ServiceDescriptor> registrations,
+        bool allowSameDescriptor = false) {
         foreach (var registration in registrations) {
-            if (services.Any(existing => SameService(existing, registration))) {
+            if (services.Any(existing => SameService(existing, registration) &&
+                (!allowSameDescriptor || !ReferenceEquals(existing, registration)))) {
                 throw new InvalidOperationException($"目标容器中已经注册服务 '{registration.ServiceType}' 及相同的键。");
             }
         }
