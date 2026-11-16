@@ -27,7 +27,7 @@ public class ScaffoldConsoleLogger : ILogger {
 
     /// <summary>创建指定最低等级的控制台日志器。</summary>
     /// <param name="minimumLevel">最低输出等级，包含该等级。</param>
-    /// <param name="useColors">是否启用颜色；Rider 输出管道使用 ANSI，其他重定向输出使用纯文本。</param>
+    /// <param name="useColors">是否启用颜色；Unix 终端及 Rider 管道使用 ANSI，普通文件重定向使用纯文本。</param>
     /// <exception cref="ArgumentOutOfRangeException">最低等级不是已定义的内置等级。</exception>
     public ScaffoldConsoleLogger(LoggerLevel minimumLevel, bool useColors = true) {
         if (!Enum.IsDefined(minimumLevel))
@@ -68,17 +68,18 @@ public class ScaffoldConsoleLogger : ILogger {
             var timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture);
             var prefix = $"[{timestamp}] [{levelLabel}] ";
             using var reader = new StringReader(content);
+            var output = CheckDebugger.Output;
 
-            // Rider 捕获管道时无法通过控制台前景色传递颜色，必须将 ANSI 样式写入文本。
-            if (_useColors && CheckDebugger.IsRiderOutput) {
+            // Unix 终端和 Rider 管道直接消费 ANSI 文本，不调用 Windows 控制台颜色接口。
+            if (_useColors && CheckDebugger.UsesAnsiOutput) {
                 while (reader.ReadLine() is { } line)
-                    System.Console.WriteLine($"\x1B[90m[{timestamp}]\x1B[0m {colors.AnsiCode}[{levelLabel}]\x1B[0m {line}");
+                    output.WriteLine($"\x1B[90m[{timestamp}]\x1B[0m {colors.AnsiCode}[{levelLabel}]\x1B[0m {line}");
                 return;
             }
 
-            if (!_useColors || System.Console.IsOutputRedirected) {
+            if (!_useColors || System.Console.IsOutputRedirected || !OperatingSystem.IsWindows()) {
                 while (reader.ReadLine() is { } line)
-                    System.Console.WriteLine(prefix + line);
+                    output.WriteLine(prefix + line);
                 return;
             }
 
