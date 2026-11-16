@@ -8,6 +8,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Scaffold.Common.Package\Scaffold.Common.Package.csproj" />
+      <ProjectReference Include="..\Scaffold.Common.Utils\Scaffold.Common.Utils.csproj" />
     </ItemGroup>
 
 </Project>
