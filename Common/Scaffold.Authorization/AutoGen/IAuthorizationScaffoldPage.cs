@@ -60,4 +60,6 @@ public static class AuthorizationInclude {
 public interface IAuthorizationScaffoldPage {
     /// <summary>页面内控件名称到实际权限目标的映射；没有权限目标时返回空集合而不是 null。</summary>
     IReadOnlyDictionary<string, InputElement> InputElements { get; }
+
+    void LoadAuthorization(IReadOnlyList<string> inputElements);
 }
