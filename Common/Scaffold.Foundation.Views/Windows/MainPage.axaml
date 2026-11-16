@@ -2,7 +2,52 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="720"
              x:Class="Scaffold.Foundation.Views.Windows.MainPage">
-    Welcome to Avalonia!
+    <Border Background="{DynamicResource ScaffoldBackgroundBrush}"
+            CornerRadius="16"
+            ClipToBounds="True">
+        <Grid ColumnDefinitions="200,*"
+              RowDefinitions="56,36,*">
+            <Border x:Name="NavigationArea"
+                    Grid.RowSpan="3"
+                    Background="{DynamicResource ScaffoldPrimaryContainerBrush}"
+                    BorderBrush="{DynamicResource ScaffoldPrimaryBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16,0,0,16">
+                <Grid x:Name="NavigationHost" />
+            </Border>
+
+            <Border x:Name="HeaderArea"
+                    Grid.Column="1"
+                    Padding="24,0"
+                    Background="{DynamicResource ScaffoldSecondaryContainerBrush}"
+                    BorderBrush="{DynamicResource ScaffoldSecondaryBrush}"
+                    BorderThickness="1"
+                    CornerRadius="0,16,0,0">
+                <Grid x:Name="HeaderHost" />
+            </Border>
+
+            <Border x:Name="BreadcrumbArea"
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    Padding="24,0"
+                    Background="{DynamicResource ScaffoldTertiaryContainerBrush}"
+                    BorderBrush="{DynamicResource ScaffoldTertiaryBrush}"
+                    BorderThickness="1">
+                <Grid x:Name="BreadcrumbHost" />
+            </Border>
+
+            <Border x:Name="ContentArea"
+                    Grid.Row="2"
+                    Grid.Column="1"
+                    Padding="24"
+                    Background="{DynamicResource ScaffoldSurfaceBrush}"
+                    BorderBrush="{DynamicResource ScaffoldOutlineBrush}"
+                    BorderThickness="1"
+                    CornerRadius="0,0,16,0">
+                <Grid x:Name="ContentHost" />
+            </Border>
+        </Grid>
+    </Border>
 </UserControl>

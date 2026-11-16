@@ -1,9 +1,11 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Avalonia.Styling;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Scaffold.DiProvider.Attributes;
 using Scaffold.DiProvider.Gen;
 using Scaffold.Mvvm.Mvvm;
 using Scaffold.Mvvm.Region;
+using Scaffold.Resources.Themes;
 
 namespace Scaffold.Foundation.Views.ViewModels;
 
@@ -19,7 +21,8 @@ public partial class MainViewModel : ViewModelBase {
         logger.LogDebug("MainViewModel LogDebug");
         logger.LogTrace("MainViewModel LogTrace");
         logger.LogError("MainViewModel LogError");
-        _regionManager.RequestNavigate("MainContent", CommonGenRoute.Themes,
+        ThemeManager.SetMode(ThemeVariant.Light);
+        _regionManager.RequestNavigate("MainContent", CommonGenRoute.MainPage,
             callback => { Console.WriteLine(); });
     }
 }
