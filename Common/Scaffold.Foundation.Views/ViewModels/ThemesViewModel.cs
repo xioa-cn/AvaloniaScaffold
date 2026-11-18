@@ -14,7 +14,7 @@ using Scaffold.Resources.Themes;
 namespace Scaffold.Foundation.Views.ViewModels;
 
 [Component]
-[Properties]
+[PropertiesSource]
 public partial class ThemesViewModel : ViewModelBase, INotifyPropertyChanged {
     private Color _seed;
     private readonly SolidColorBrush _seedBrush = new();

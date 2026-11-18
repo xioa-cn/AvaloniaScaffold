@@ -1,5 +1,13 @@
 # 构造函数依赖注入生成器
 
+## 属性访问生成
+
+`[PropertiesSource]` 为 partial 类生成 `IProperties.Properties(string propertyName)` 实现。
+标记 `[ExcludedPropertySource]` 的属性不进入生成方法的 switch 分支，通过该方法访问时返回 null。
+同样适用于继承得到的属性；派生类排除的同名属性不会回退访问基类成员。
+排除标记不沿 override 自动继承（特性定义为 `Inherited = false`），需在要排除的重写属性上标记。
+视图生成器也使用新的 `PropertiesSourceAttribute` 判断数据上下文是否支持属性访问。
+
 ## 模块名称常量
 
 同时标记 `[SingletonModule]` 和 `[ModuleName("Common")]` 的模块会在模块所在命名空间

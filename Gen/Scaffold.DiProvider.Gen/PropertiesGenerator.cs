@@ -28,7 +28,7 @@ public sealed class PropertiesGenerator : IIncrementalGenerator {
 
     public void Initialize(IncrementalGeneratorInitializationContext context) {
         var types = context.SyntaxProvider.ForAttributeWithMetadataName(
-            "Scaffold.DiProvider.Attributes.PropertiesAttribute",
+            "Scaffold.DiProvider.Attributes.PropertiesSourceAttribute",
             static (node, _) => node is TypeDeclarationSyntax,
             static (attributeContext, _) => (INamedTypeSymbol)attributeContext.TargetSymbol);
         context.RegisterSourceOutput(types.Combine(context.CompilationProvider),
@@ -104,6 +104,10 @@ public sealed class PropertiesGenerator : IIncrementalGenerator {
                 if (!names.Add(member.Name) || member is not IPropertySymbol property || property.IsIndexer ||
                     property.GetMethod is null || property.ExplicitInterfaceImplementations.Length > 0 ||
                     !compilation.IsSymbolAccessibleWithin(property.GetMethod, type)) {
+                    continue;
+                }
+                if (property.GetAttributes().Any(attribute => attribute.AttributeClass?.ToDisplayString() ==
+                        "Scaffold.DiProvider.Attributes.ExcludedPropertySourceAttribute")) {
                     continue;
                 }
                 if (property.Type.IsRefLikeType || property.Type.TypeKind is TypeKind.Pointer or TypeKind.FunctionPointer ||

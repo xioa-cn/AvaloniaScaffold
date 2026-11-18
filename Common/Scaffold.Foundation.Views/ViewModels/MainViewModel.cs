@@ -11,8 +11,11 @@ using Scaffold.Resources.Themes;
 namespace Scaffold.Foundation.Views.ViewModels;
 
 [Component]
-[Properties]
+[PropertiesSource]
 public partial class MainViewModel : ViewModelBase, IAutomaticGeneration {
+
+    public string Name { get; set; }
+    
     [FromConstructorField] private readonly IRegionManager _regionManager;
     
     [Inject]

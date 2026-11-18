@@ -24,7 +24,7 @@ public sealed class ScaffoldViewGenerator : IIncrementalGenerator {
 
     private static readonly DiagnosticDescriptor PropertiesRequired = new(
         "SDI016", "属性绑定需要 IProperties",
-        "视图 '{0}' 指定了 PropertyName，但数据上下文类型 '{1}' 未实现 IProperties；请实现该接口或为 partial 类添加 [Properties]",
+        "视图 '{0}' 指定了 PropertyName，但数据上下文类型 '{1}' 未实现 IProperties；请实现该接口或为 partial 类添加 [PropertiesSource]",
         "Scaffold.DependencyInjection", DiagnosticSeverity.Error, true);
 
     public void Initialize(IncrementalGeneratorInitializationContext context) {
@@ -183,7 +183,7 @@ public sealed class ScaffoldViewGenerator : IIncrementalGenerator {
         }
         for (var current = type as INamedTypeSymbol; current is not null; current = current.BaseType) {
             if (current.TypeKind != TypeKind.Class || current.IsStatic || !current.GetAttributes().Any(attribute =>
-                    attribute.AttributeClass?.ToDisplayString() == "Scaffold.DiProvider.Attributes.PropertiesAttribute")) {
+                    attribute.AttributeClass?.ToDisplayString() == "Scaffold.DiProvider.Attributes.PropertiesSourceAttribute")) {
                 continue;
             }
             var canGenerate = true;
