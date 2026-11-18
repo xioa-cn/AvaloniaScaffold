@@ -8,6 +8,8 @@ public enum AppLifetime {
 }
 
 public class StartupSetting {
+    public double WindowWidth { get; set; } = 1280;
+    public double WindowHeight { get; set; } = 720;
     public AppLifetime Lifetime { get; set; }
     public required string Module { get; set; }
     public required string ViewKeyed { get; set; }

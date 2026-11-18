@@ -4,8 +4,15 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Scaffold.Foundation.Views.Windows.MainWindow"
-        xmlns:regions="using:Scaffold.Mvvm.Region.Services"
+        xmlns:windows="using:Scaffold.Foundation.Views.Windows"
+        xmlns:vm="using:Scaffold.Foundation.Views.ViewModels"
+        x:DataType="vm:MainViewModel"
+        Width="{CompiledBinding WindowWidth, Mode=OneTime}"
+        Height="{CompiledBinding WindowHeight, Mode=OneTime}"
+        WindowStartupLocation="CenterScreen"
+        WindowDecorations="None"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
         Title="MainWindow">
-    <ContentControl
-        regions:RegionManager.RegionName="MainContent" />
+    <windows:MainPage />
 </Window>

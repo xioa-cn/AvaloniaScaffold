@@ -1,6 +1,8 @@
 ﻿using Avalonia.Styling;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Scaffold.Configuration.Settings;
 using Scaffold.DependencyInjection.Attributes;
 using Scaffold.DiProvider.Attributes;
 using Scaffold.DiProvider.Gen;
@@ -17,6 +19,10 @@ public partial class MainViewModel : ViewModelBase, IAutomaticGeneration {
     public string Name { get; set; }
     
     [FromConstructorField] private readonly IRegionManager _regionManager;
+    [FromConstructorField] private readonly IOptions<StartupSetting> _startupSetting;
+
+    public double WindowWidth => _startupSetting.Value.WindowWidth;
+    public double WindowHeight => _startupSetting.Value.WindowHeight;
     
     [Inject]
     [FromContainer(ScaffoldFoundationViewsCfg.Module)]
@@ -26,7 +32,7 @@ public partial class MainViewModel : ViewModelBase, IAutomaticGeneration {
 
     [InjectionConstructor]
     [ScaffoldConstructor(ServiceLifetime = ServiceLifetime.Singleton, ServiceKeyed = "Main")]
-    public partial MainViewModel(IRegionManager regionManager);
+    public partial MainViewModel(IRegionManager regionManager,IOptions<StartupSetting> startupSetting);
 
     public void ConstructionInitialization() {
         _logger.LogInformation("MainViewModel LogInformation");
@@ -35,7 +41,5 @@ public partial class MainViewModel : ViewModelBase, IAutomaticGeneration {
         _logger.LogTrace("MainViewModel LogTrace");
         _logger.LogError("MainViewModel LogError");
         ThemeManager.SetMode(ThemeVariant.Light);
-        _regionManager.RequestNavigate("MainContent", CommonGenRoute.MainPage,
-            callback => { Console.WriteLine(); });
     }
 }

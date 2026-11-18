@@ -1,5 +1,7 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:regions="using:Scaffold.Mvvm.Region.Services"
+             xmlns:vm="using:Scaffold.Foundation.Views.ViewModels"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="720"
@@ -19,13 +21,25 @@
             </Border>
 
             <Border x:Name="HeaderArea"
+                    PointerPressed="OnHeaderPointerPressed"
                     Grid.Column="1"
                     Padding="24,0"
                     Background="{DynamicResource ScaffoldSecondaryContainerBrush}"
                     BorderBrush="{DynamicResource ScaffoldSecondaryBrush}"
                     BorderThickness="1"
                     CornerRadius="0,16,0,0">
-                <Grid x:Name="HeaderHost" />
+                <Grid ColumnDefinitions="*,Auto">
+                    <Grid x:Name="HeaderHost" Background="Transparent" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
+                                IsVisible="{x:Static vm:MainPageViewModel.IsDesktop}">
+                        <ToggleButton Content="置顶" ToolTip.Tip="切换窗口置顶"
+                                      IsChecked="{CompiledBinding $parent[Window].Topmost, Mode=TwoWay}" />
+                        <Button Content="最小化" Click="OnMinimizeClick" />
+                        <Button Content="最大化" ToolTip.Tip="最大化或还原" Click="OnMaximizeClick" />
+                        <Button Content="全屏" ToolTip.Tip="进入或退出全屏" Click="OnFullScreenClick" />
+                        <Button Content="关闭" Click="OnCloseClick" />
+                    </StackPanel>
+                </Grid>
             </Border>
 
             <Border x:Name="BreadcrumbArea"
@@ -46,7 +60,10 @@
                     BorderBrush="{DynamicResource ScaffoldOutlineBrush}"
                     BorderThickness="1"
                     CornerRadius="0,0,16,0">
-                <Grid x:Name="ContentHost" />
+                <ContentControl x:Name="ContentHost"
+                                HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Stretch"
+                                regions:RegionManager.RegionName="MainContent" />
             </Border>
         </Grid>
     </Border>

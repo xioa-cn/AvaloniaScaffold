@@ -1,8 +1,6 @@
 ﻿using Avalonia.Controls;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using Scaffold.Common.Package.Startup;
-using Scaffold.Configuration.Settings;
 using Scaffold.DiProvider.Attributes;
 using Scaffold.DiProvider.Gen;
 using Scaffold.Foundation.Views.Windows;
@@ -27,7 +25,7 @@ public partial class FoundationModule : ScaffoldModule {
         navigationService.Register<Control, MainPage>("MainPage", ScaffoldFoundationViewsCfg.Module, "MainPage");
         navigationService.Register<Control, ThemesSettings>("Themes", ScaffoldFoundationViewsCfg.Module,
             "ThemesSettings");
-        var t = containerProvider.GetRequiredService<IOptions<StartupSetting>>();
+        // var t = containerProvider.GetRequiredService<IAuthorizationPermissionService>();
     }
 
     public override void OnShutdown() {
