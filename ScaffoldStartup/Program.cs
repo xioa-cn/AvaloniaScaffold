@@ -27,7 +27,7 @@ public static class Program {
             .AddConfiguration()
             .AddStartupSetting()
             .AddAuthorizationSetting()
-            .AddAuthorizationMapper(sp =>
+            .AddAuthorizationMapperWithChildren(sp =>
                 sp.GetRequiredService<IOptions<AuthorizationSetting>>().Value)
             .AddProjectModule(ModuleCollection.AddLocatorModules)
             .AddUsingModule()

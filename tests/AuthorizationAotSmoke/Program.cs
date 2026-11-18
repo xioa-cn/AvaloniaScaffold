@@ -3,12 +3,19 @@ using Scaffold.Authorization.AuthorizationMapper;
 using Scaffold.Authorization.AuthorizationMapper.Mapper;
 using Scaffold.Authorization.AuthorizationMapper.Services;
 using Scaffold.Common.Utils.Repository.Domain;
+using Scaffold.DependencyInjection.Shared;
+using Scaffold.Configuration.Settings;
 
 var path = Path.Combine(Path.GetTempPath(), $"authorization-smoke-{Guid.NewGuid():N}.db");
 try {
-    await using var provider = new ServiceCollection().AddAuthorizationMapper($"Data Source={path};Pooling=False")
-        .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
-    await using var scope = provider.CreateAsyncScope();
+    var options = new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true };
+    var parentServices = new ServiceCollection().AddAuthorizationMapperWithChildren(_ => new AuthorizationSetting { ConnectionString = $"Data Source={path};Pooling=False" });
+    await using var provider = parentServices.AddSharedService().BuildServiceProvider(options);
+    await using var child = SharedServiceCollection.Instance.AddToChild(new ServiceCollection(), provider).BuildServiceProvider(options);
+    await using var scope = child.CreateAsyncScope();
+    await using var parentScope = provider.CreateAsyncScope();
+    if (ReferenceEquals(scope.ServiceProvider.GetRequiredService<IAuthorizationPermissionService>(), parentScope.ServiceProvider.GetRequiredService<IAuthorizationPermissionService>()))
+        throw new Exception("父子容器不应共享作用域服务实例");
     var context = scope.ServiceProvider.GetRequiredService<AuthorizationDbContext>();
     context.EnsureSqliteSchema();
     foreach (var (table, index) in new[] { ("AuthorizationUser", "IX_AuthorizationUser_Account"), ("AuthorizationGrade", "IX_AuthorizationGrade_Level") }) {
