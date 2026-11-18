@@ -1,4 +1,7 @@
 ﻿using Avalonia;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using Scaffold.Authorization.AuthorizationMapper;
 using Scaffold.Common.Utils.LoggerUtils;
 using Scaffold.Configuration;
 using Scaffold.Configuration.Settings;
@@ -23,6 +26,9 @@ public static class Program {
             .AddStartupCommands(args)
             .AddConfiguration()
             .AddStartupSetting()
+            .AddAuthorizationSetting()
+            .AddAuthorizationMapper(sp =>
+                sp.GetRequiredService<IOptions<AuthorizationSetting>>().Value)
             .AddProjectModule(ModuleCollection.AddLocatorModules)
             .AddUsingModule()
             .AddSharedService()

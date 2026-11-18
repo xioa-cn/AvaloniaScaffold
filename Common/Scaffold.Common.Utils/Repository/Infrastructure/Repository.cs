@@ -1,107 +1,87 @@
-﻿using System.Linq.Expressions;
-using Microsoft.EntityFrameworkCore;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Linq.Expressions;
 using Scaffold.Common.Utils.Repository.Domain;
+using SqlSugar;
 
 namespace Scaffold.Common.Utils.Repository.Infrastructure;
 
-/// <summary>EF Core 泛型仓储，可直接使用，也可继承并扩展业务查询。</summary>
-/// <remarks>不拥有或释放注入的上下文，不自动提交变更；上下文由当前 DI 作用域管理。</remarks>
-public class Repository<TContext, T> : IRepository<TContext, T> where TContext : AppDbContext where T : class {
-    /// <summary>当前作用域的共享工作单元上下文。</summary>
-    protected TContext Context { get; }
+/// <summary>把仓储方法转换为 SqlSugar 的查询或写命令。查询立即取得结果（Query 除外），增删改延迟到提交时执行。</summary>
+public class Repository<TContext, T>(TContext context)
+    : SimpleClient<T>(context.Database), IRepository<TContext, T> where TContext : AppDbContext where T : class, new() {
+    public ISugarQueryable<T> Query() => AsQueryable();
 
-    /// <summary>当前实体集合。</summary>
-    protected DbSet<T> Entities { get; }
-
-    /// <summary>创建仓储，实体类型必须已经在上下文模型中定义。</summary>
-    public Repository(TContext context) {
-        ArgumentNullException.ThrowIfNull(context);
-        Context = context;
-        Entities = context.Set<T>();
-    }
-
-    /// <inheritdoc />
-    public virtual IQueryable<T> Query(bool tracking = false)
-        => tracking ? Entities.AsTracking() : Entities.AsNoTracking();
-
-    /// <inheritdoc />
-    public virtual ValueTask<T?> FindAsync(object[] keyValues, CancellationToken cancellationToken = default) {
+    public async ValueTask<T?> FindAsync(object[] keyValues, CancellationToken cancellationToken = default) {
         ArgumentNullException.ThrowIfNull(keyValues);
-        if (keyValues.Length == 0 || keyValues.Any(value => value is null))
-            throw new ArgumentException("主键集合不能为空，且不能包含 null；复合主键需按模型顺序提供。", nameof(keyValues));
+        if (keyValues.Length != 1 || keyValues[0] is null) throw new ArgumentException("需要单个非空主键。", nameof(keyValues));
         cancellationToken.ThrowIfCancellationRequested();
-        return Entities.FindAsync(keyValues, cancellationToken);
+        // InSingleAsync 使用实体映射中的主键，而不是假设每张表的主键都叫 Id。
+        return await Query().InSingleAsync(keyValues[0]);
     }
 
-    /// <inheritdoc />
-    public virtual Task<T?> FirstOrDefaultAsync(Expression<Func<T, bool>> predicate,
+    public async Task<T?> FirstOrDefaultAsync(Expression<Func<T, bool>> predicate,
         CancellationToken cancellationToken = default) {
-        ArgumentNullException.ThrowIfNull(predicate);
-        return Query().FirstOrDefaultAsync(predicate, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        return await Query().Where(predicate).FirstAsync();
     }
 
-    /// <inheritdoc />
-    public virtual Task<bool> AnyAsync(Expression<Func<T, bool>>? predicate = null,
-        CancellationToken cancellationToken = default)
-        => Filter(predicate).AnyAsync(cancellationToken);
+    private ISugarQueryable<T> Filter(Expression<Func<T, bool>>? predicate) =>
+        predicate is null ? Query() : Query().Where(predicate);
 
-    /// <inheritdoc />
-    public virtual Task<int> CountAsync(Expression<Func<T, bool>>? predicate = null,
-        CancellationToken cancellationToken = default)
-        => Filter(predicate).CountAsync(cancellationToken);
+    public Task<bool> AnyAsync(Expression<Func<T, bool>>? predicate = null,
+        CancellationToken cancellationToken = default) {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Filter(predicate).AnyAsync();
+    }
 
-    /// <inheritdoc />
-    public virtual async Task<PagedResult<T>> GetPageAsync(int pageNumber, int pageSize,
-        Func<IQueryable<T>, IOrderedQueryable<T>> orderBy,
+    public Task<int> CountAsync(Expression<Func<T, bool>>? predicate = null,
+        CancellationToken cancellationToken = default) {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Filter(predicate).CountAsync();
+    }
+
+    public async Task<PagedResult<T>> GetPageAsync(int pageNumber, int pageSize,
+        Func<ISugarQueryable<T>, ISugarQueryable<T>> orderBy,
         Expression<Func<T, bool>>? predicate = null, CancellationToken cancellationToken = default) {
         ArgumentOutOfRangeException.ThrowIfLessThan(pageNumber, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(pageSize, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(pageSize, 1000);
-        ArgumentNullException.ThrowIfNull(orderBy);
-        var offset = ((long)pageNumber - 1) * pageSize;
-        if (offset > int.MaxValue)
-            throw new ArgumentOutOfRangeException(nameof(pageNumber), "分页偏移量超出 LINQ Skip 支持的范围。");
-
-        var query = Filter(predicate);
-        var orderedQuery = orderBy(query) ?? throw new InvalidOperationException("排序委托不能返回 null。");
-        var totalCount = await query.CountAsync(cancellationToken).ConfigureAwait(false);
-        var items = await orderedQuery.Skip((int)offset).Take(pageSize)
-            .ToListAsync(cancellationToken).ConfigureAwait(false);
-        return new PagedResult<T>(items, totalCount, pageNumber, pageSize);
+        // Skip 指跳过的行数：第 1 页跳过 0 行，第 2 页跳过 pageSize 行。checked 防止超大页码溢出。
+        var offset = checked((pageNumber - 1) * pageSize);
+        var total = await CountAsync(predicate, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        var items = await orderBy(Filter(predicate)).Skip(offset).Take(pageSize).ToListAsync();
+        return new PagedResult<T>(items, total, pageNumber, pageSize);
     }
 
-    /// <inheritdoc />
-    public virtual void Add(T entity) {
+    public void Add(T entity) {
         ArgumentNullException.ThrowIfNull(entity);
-        Entities.Add(entity);
+        // 验证与插入都在工作单元执行此委托时发生。Required、MaxLength 不会在 Add 调用时抛出验证错误。
+        context.Enqueue(async () => {
+            Validator.ValidateObject(entity, new ValidationContext(entity), true);
+            return await context.Database.Insertable(entity).ExecuteCommandIdentityIntoEntityAsync() ? 1 : 0;
+        });
     }
 
-    /// <inheritdoc />
-    public virtual void AddRange(IEnumerable<T> entities) => Entities.AddRange(Snapshot(entities));
-
-    /// <inheritdoc />
-    public virtual void Update(T entity) {
+    void IRepository<TContext, T>.Update(T entity) {
         ArgumentNullException.ThrowIfNull(entity);
-        Entities.Update(entity);
+        context.Enqueue(() => {
+            Validator.ValidateObject(entity, new ValidationContext(entity), true);
+            return context.Database.Updateable(entity).ExecuteCommandAsync();
+        });
     }
 
-    /// <inheritdoc />
-    public virtual void Remove(T entity) {
+    public void Remove(T entity) {
         ArgumentNullException.ThrowIfNull(entity);
-        Entities.Remove(entity);
+        context.Enqueue(() => context.Database.Deleteable(entity).ExecuteCommandAsync());
     }
 
-    /// <inheritdoc />
-    public virtual void RemoveRange(IEnumerable<T> entities) => Entities.RemoveRange(Snapshot(entities));
+    public void AddRange(IEnumerable<T> entities) => Array.ForEach(Snapshot(entities), Add);
+    public void RemoveRange(IEnumerable<T> entities) => Array.ForEach(Snapshot(entities), Remove);
 
-    private IQueryable<T> Filter(Expression<Func<T, bool>>? predicate)
-        => predicate is null ? Query() : Query().Where(predicate);
-
+    /// <summary>先固定集合并检查空元素，避免枚举到一半出错却已经登记一部分命令。此处不复制实体本身。</summary>
     private static T[] Snapshot(IEnumerable<T> entities) {
-        ArgumentNullException.ThrowIfNull(entities);
         var snapshot = entities.ToArray();
-        if (snapshot.Any(entity => entity is null))
-            throw new ArgumentException("实体集合不能包含 null。", nameof(entities));
+        if (snapshot.Any(entity => entity is null)) throw new ArgumentException("实体集合不能包含 null。", nameof(entities));
         return snapshot;
     }
 }

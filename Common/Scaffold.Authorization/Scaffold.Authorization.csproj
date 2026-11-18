@@ -7,9 +7,16 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\Gen\Scaffold.Authorization.Gen\Scaffold.Authorization.Gen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-      <ProjectReference Include="..\Scaffold.Common.Package\Scaffold.Common.Package.csproj" />
-      <ProjectReference Include="..\Scaffold.Common.Utils\Scaffold.Common.Utils.csproj" />
+        <ProjectReference Include="..\..\Gen\Scaffold.DiProvider.Gen\Scaffold.DiProvider.Gen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false"/>
+        <ProjectReference Include="..\..\Gen\Scaffold.Authorization.Gen\Scaffold.Authorization.Gen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false"/>
+        <ProjectReference Include="..\Scaffold.Common.Package\Scaffold.Common.Package.csproj"/>
+        <ProjectReference Include="..\Scaffold.Common.Utils\Scaffold.Common.Utils.csproj"/>
+        <ProjectReference Include="..\Scaffold.Mvvm\Scaffold.Mvvm.csproj"/>
     </ItemGroup>
+
+    <ItemGroup>
+      <None Remove="SqlSugar.rd.xml" />
+    </ItemGroup>
+
 
 </Project>

@@ -1,5 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Scaffold.Common.Utils.Repository.Domain;
 using Scaffold.Common.Utils.Repository.Infrastructure;
@@ -8,6 +7,9 @@ namespace Scaffold.Common.Utils.Repository;
 
 /// <summary>按上下文类型注册数据库、泛型仓储及工作单元，支持同一容器使用多个数据库。</summary>
 public static class RepositoryServiceCollectionExtensions {
+    private sealed class Registrar<TContext>(IServiceCollection services) : IEntityTypeVisitor where TContext : AppDbContext {
+        public void Visit<T>() where T : class, new() => services.AddRepository<TContext,T>();
+    }
     /// <summary>以 Scoped 生命周期注册仓储体系，同一作用域内共用一个 TContext 实例。</summary>
     /// <typeparam name="TContext">继承 AppDbContext 的具体上下文。</typeparam>
     /// <param name="services">当前根容器或模块容器的服务集合。</param>
@@ -21,7 +23,7 @@ public static class RepositoryServiceCollectionExtensions {
     /// 独立模块容器需各自注册，禁止把 DbContext 或仓储加入 SharedServiceCollection 单例共享集合。
     /// </remarks>
     public static IServiceCollection AddRepositories<TContext>(this IServiceCollection services,
-        Action<DbContextOptionsBuilder> configure) where TContext : AppDbContext {
+        Func<IServiceProvider,TContext> configure, Action<IEntityTypeVisitor>? visitEntities = null) where TContext : AppDbContext {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configure);
         if (typeof(TContext).IsAbstract)
@@ -30,9 +32,16 @@ public static class RepositoryServiceCollectionExtensions {
             (descriptor.ServiceType == typeof(TContext) || descriptor.ServiceType == typeof(IUnitOfWork<TContext>))))
             throw new InvalidOperationException($"当前服务集合已注册 {typeof(TContext).Name} 或对应工作单元，请勿重复注册。");
 
-        services.AddDbContext<TContext>(configure);
-        services.AddScoped<IUnitOfWork<TContext>, UnitOfWork<TContext>>();
-        services.TryAddScoped(typeof(IRepository<,>), typeof(Repository<,>));
+        services.AddScoped(configure);
+        services.AddScoped<IUnitOfWork<TContext>>(provider => new UnitOfWork<TContext>(provider.GetRequiredService<TContext>()));
+        visitEntities?.Invoke(new Registrar<TContext>(services));
+        return services;
+    }
+
+    /// <summary>为一个具体的上下文和实体注册仓储。Code First 生成器逐个调用本方法，避免运行时再拼装泛型类型。</summary>
+    public static IServiceCollection AddRepository<TContext,T>(this IServiceCollection services)
+        where TContext : AppDbContext where T : class, new() {
+        services.TryAddScoped<IRepository<TContext,T>>(provider => new Repository<TContext,T>(provider.GetRequiredService<TContext>()));
         return services;
     }
 }

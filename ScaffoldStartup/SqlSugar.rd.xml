@@ -1,0 +1,19 @@
+﻿<Directives>
+  <Application>
+    <Assembly Name="SqlSugar">
+      <Type Name="SqlSugar.SqliteCodeFirst" Dynamic="Required All" />
+      <Type Name="SqlSugar.DbTableInfo" Dynamic="Required All" />
+      <Type Name="SqlSugar.DbColumnInfo" Dynamic="Required All" />
+      <Type Name="SqlSugar.SqliteProvider" Dynamic="Required All" />
+      <Type Name="SqlSugar.SqliteInsertBuilder" Dynamic="Required All" />
+      <Type Name="SqlSugar.SqliteUpdateBuilder" Dynamic="Required All" />
+      <Type Name="SqlSugar.SqliteDeleteBuilder" Dynamic="Required All" />
+      <Type Name="SqlSugar.SqliteDbBind" Dynamic="Required All" />
+      <Type Name="SqlSugar.SqliteDbMaintenance" Dynamic="Required All" />
+      <Type Name="SqlSugar.SqliteBuilder" Dynamic="Required All" />
+      <Type Name="SqlSugar.SqliteQueryable`1" Dynamic="Required All" />
+      <Type Name="SqlSugar.SqliteQueryBuilder" Dynamic="Required All" />
+      <Type Name="SqlSugar.SqliteExpressionContext" Dynamic="Required All" />
+    </Assembly>
+  </Application>
+</Directives>

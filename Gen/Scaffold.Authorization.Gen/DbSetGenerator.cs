@@ -49,10 +49,6 @@ public sealed class DbSetGenerator : IIncrementalGenerator {
             valid = false;
         }
 
-        var dbContext = compilation.GetTypeByMetadataName("Microsoft.EntityFrameworkCore.DbContext");
-        if (dbContext is null || !MatchesBase(context, dbContext) || context.IsStatic || context.IsRecord) {
-            Report(InvalidContext, "[DbSetMapper] 必须用于继承 DbContext 的普通 partial class");
-        }
 
         var declarations = new Stack<TypeDeclarationSyntax>();
         for (var current = context; current is not null; current = current.ContainingType) {
@@ -77,8 +73,11 @@ public sealed class DbSetGenerator : IIncrementalGenerator {
             if (argument.Key == "Entity" && argument.Value.Value is int value) mode = value;
         }
 
-        if (setType is null || setType.TypeKind is not (TypeKind.Class or TypeKind.Interface) || mode is < 0 or > 1) {
-            Report(InvalidConfiguration, "SetType 必须是类或接口类型，Entity 必须是 DbSet 或 EntityBuilder");
+        var dbContext = compilation.GetTypeByMetadataName(mode == 2 ? RepositoryNamespace + "Infrastructure.AppDbContext" : "Microsoft.EntityFrameworkCore.DbContext");
+        if (dbContext is null || !MatchesBase(context, dbContext) || context.IsStatic || context.IsRecord)
+            Report(InvalidContext, "上下文必须是继承所选 ORM 上下文的 partial class");
+        if (setType is null || setType.TypeKind is not (TypeKind.Class or TypeKind.Interface) || mode is < 0 or > 2) {
+            Report(InvalidConfiguration, "SetType 必须是类或接口类型，Entity 必须是有效模式");
         }
 
         if (!valid || setType is null) return;
@@ -90,7 +89,7 @@ public sealed class DbSetGenerator : IIncrementalGenerator {
             }
 
             if (open || entity.IsStatic || !compilation.IsSymbolAccessibleWithin(entity, context) ||
-                mode == 0 && !IsPublic(entity) && IsPublic(context)) {
+                mode != 1 && !IsPublic(entity) && IsPublic(context)) {
                 Report(InvalidEntity, "实体必须是可访问的封闭类，且公开 DbSet 不能暴露非公开类型：" + entity.ToDisplayString());
             }
         }
@@ -107,7 +106,18 @@ public sealed class DbSetGenerator : IIncrementalGenerator {
                 }
             }
         }
-        else {
+        else if (mode == 2) {
+            if (existingNames.Contains("InitializeTables") || existingNames.Contains("VisitEntityTypes"))
+                Report(ConflictingMember, "Code First 生成方法与已有成员重名");
+            existingNames.UnionWith(new[] { context.Name, "InitializeTables", "VisitEntityTypes" });
+            foreach (var entity in entities) {
+                var property = RepositoryPropertyName(entity);
+                if (!SyntaxFacts.IsValidIdentifier(property) || property.StartsWith("@", StringComparison.Ordinal) || !existingNames.Add(property))
+                    Report(ConflictingMember, "查询属性名无效或重复：" + property);
+                if (entity.IsAbstract || !entity.InstanceConstructors.Any(ctor => ctor.Parameters.Length == 0 && ctor.DeclaredAccessibility == Accessibility.Public))
+                    Report(InvalidEntity, "SqlSugar 仓储实体必须可通过公开无参构造函数实例化：" + entity.ToDisplayString());
+            }
+        } else {
             if (compilation.GetTypeByMetadataName(RepositoryNamespace + "IEntityBuilder") is null) {
                 Report(InvalidConfiguration, "找不到 IEntityBuilder 接口");
             }
@@ -143,7 +153,23 @@ public sealed class DbSetGenerator : IIncrementalGenerator {
                     .Append("> @").Append(entity.Name).Append(" => base.Set<").Append(typeName).AppendLine(">();");
             }
         }
-        else {
+        else if (mode == 2) {
+            foreach (var entity in entities) {
+                var type = entity.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+                source.Append("public global::SqlSugar.ISugarQueryable<").Append(type).Append("> @")
+                    .Append(RepositoryPropertyName(entity)).Append(" => Database.Queryable<").Append(type).AppendLine(">();");
+            }
+            foreach (var entity in entities)
+                source.Append("[global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(").Append(entity.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)).AppendLine("))]");
+            source.AppendLine("public void InitializeTables() {");
+            foreach (var entity in entities)
+                source.Append("Database.CodeFirst.InitTables<").Append(entity.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)).AppendLine(">();");
+            source.AppendLine("}");
+            source.Append("public static void VisitEntityTypes(global::").Append(RepositoryNamespace).AppendLine("IEntityTypeVisitor visitor) {");
+            foreach (var entity in entities)
+                source.Append("visitor.Visit<").Append(entity.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)).AppendLine(">();");
+            source.AppendLine("}");
+        } else {
             source.AppendLine(
                 "public void EntityBuilder(global::Microsoft.EntityFrameworkCore.ModelBuilder modelBuilder) {");
             source.AppendLine(
@@ -168,6 +194,10 @@ public sealed class DbSetGenerator : IIncrementalGenerator {
             SourceText.From(SyntaxFactory.ParseCompilationUnit(source.ToString())
                 .NormalizeWhitespace(indentation: "    ", eol: "\n").ToFullString() + "\n", Encoding.UTF8));
     }
+
+    private static string RepositoryPropertyName(INamedTypeSymbol entity) => entity.GetAttributes()
+        .First(attribute => attribute.AttributeClass?.ToDisplayString() == RepositoryNamespace + "DbSetModelAttribute")
+        .NamedArguments.FirstOrDefault(argument => argument.Key == "PropertyName").Value.Value as string ?? entity.Name;
 
     private static bool MatchesBase(INamedTypeSymbol type, INamedTypeSymbol target) {
         bool Matches(INamedTypeSymbol candidate) => SymbolEqualityComparer.Default.Equals(
