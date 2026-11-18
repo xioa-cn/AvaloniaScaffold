@@ -21,3 +21,12 @@ SDI016 | Scaffold.DependencyInjection | Error | Property binding requires IPrope
 SDI017 | Scaffold.DependencyInjection | Error | RouterGen requires an override of ScaffoldModule.OnInitialized
 SDI018 | Scaffold.DependencyInjection | Error | Invalid route generator configuration or conflicting generated type
 SDI019 | Scaffold.DependencyInjection | Error | Route name must be a constant string usable as a field name
+SDI020 | Scaffold.DependencyInjection | Error | Invalid automatic injection type
+SDI021 | Scaffold.DependencyInjection | Error | Invalid or missing automatic injection constructor
+SDI022 | Scaffold.DependencyInjection | Error | Inject requires a readonly instance field starting with underscore
+SDI023 | Scaffold.DependencyInjection | Error | Constructor injection requires a writable uppercase property
+SDI024 | Scaffold.DependencyInjection | Error | Constructor injection requires an instance field starting with underscore
+SDI025 | Scaffold.DependencyInjection | Error | Inject requires FromContainer
+SDI026 | Scaffold.DependencyInjection | Error | Lazy injection requires Voluntarily of T
+SDI027 | Scaffold.DependencyInjection | Error | Missing or incompatible constructor injection parameter
+SDI028 | Scaffold.DependencyInjection | Error | Invalid module name or conflicting module configuration type

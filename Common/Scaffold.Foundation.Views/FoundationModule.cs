@@ -21,11 +21,12 @@ public partial class FoundationModule : ScaffoldModule {
         servicesCollection.AddFoundationModule();
     }
 
-    [RouterGen(typeof(INavigationService), "Common")]
+    [RouterGen(typeof(INavigationService), ScaffoldFoundationViewsCfg.Module)]
     public override void OnInitialized(IServiceProvider containerProvider) {
         var navigationService = containerProvider.GetRequiredService<INavigationService>();
-        navigationService.Register<Control, MainPage>("MainPage","Common","MainPage");
-        navigationService.Register<Control, ThemesSettings>("Themes","Common","ThemesSettings");
+        navigationService.Register<Control, MainPage>("MainPage", ScaffoldFoundationViewsCfg.Module, "MainPage");
+        navigationService.Register<Control, ThemesSettings>("Themes", ScaffoldFoundationViewsCfg.Module,
+            "ThemesSettings");
         var t = containerProvider.GetRequiredService<IOptions<StartupSetting>>();
     }
 

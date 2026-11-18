@@ -1,5 +1,53 @@
 # 构造函数依赖注入生成器
 
+## 模块名称常量
+
+同时标记 `[SingletonModule]` 和 `[ModuleName("Common")]` 的模块会在模块所在命名空间
+额外生成 `public static class {程序集名}Cfg`，包含 `public const string Module = "Common";`。
+程序集名称使用 `AssemblyName`（不含 `.dll`），移除字母、数字、下划线以外的字符；数字开头时添加 `_`。
+例如 `Scaffold.Foundation.Views` 生成 `ScaffoldFoundationViewsCfg.Module`，可用于
+`[FromContainer(ScaffoldFoundationViewsCfg.Module)]` 或容器查询，无需重复字符串。
+生成文件固定为 `ModuleCfg.g.cs`，使用四空格缩进；未标记 `ModuleName` 时不额外生成。
+同项目的 `RouterGen` 和 `FromContainer` 支持引用此生成常量，包括全限定名、using 别名及命名属性参数。
+这两个生成器在自己的语义分析中补入相同的模块常量声明，不依赖其他生成器的运行顺序。
+名称为空或配置类名称冲突时报 `SDI028`。`ModuleName` 的命名属性赋值优先于构造参数。
+
+## Inject 构造函数实现生成
+
+使用 C# 14 / .NET 10 编译器，并在使用特性的项目中将本生成器作为 Analyzer 引用。
+特性与 `Voluntarily<T>` 位于 `Scaffold.DependencyInjection.Attributes` 命名空间。
+
+```csharp
+public partial class Demo : IAutomaticGeneration {
+    [Inject, FromContainer("Common"), InjectKey("App")]
+    private readonly Application _app;
+
+    [Inject(Lazy = true), FromContainer("Common"), InjectKey("App")]
+    private readonly Voluntarily<Application> _lazyApp;
+
+    [FromConstructorProperty] public Application PropertyApplication { get; set; }
+    [FromConstructorField] private Application _fieldApplication;
+
+    [InjectionConstructor]
+    public partial Demo([FromKeyedServices("App")] Application propertyApplication,
+        [FromKeyedServices("App1")] Application fieldApplication);
+
+    public void ConstructionInitialization() { }
+}
+```
+
+- 类型及外层类型必须是 `partial`；目标类型必须是无主构造函数的非 static class。
+- 必须且只能有一个 `[InjectionConstructor]`，声明为 `partial` 并以分号结束；不要同时手写实现。
+- `[Inject]` 只允许以 `_` 开头的实例 `readonly` 字段，必须同时标记 `[FromContainer("模块名")]`。
+- 有 `[InjectKey("键")]` 时使用 `GetKeyedService<T>`，否则使用 `GetService<T>`；未注册时遵循这些 API 的返回语义，不改为 RequiredService。
+- `Lazy = true` 时类型必须是 `Voluntarily<T>`，生成工厂延迟解析内部 `T`，首次访问 `Value` 才获取容器及服务。
+- `[FromConstructorProperty]` 只允许大写字母开头、具有 set/init 的实例属性，将首字母转为小写后匹配构造参数。
+- `[FromConstructorField]` 只允许以 `_` 开头的实例字段，移除第一个 `_` 后匹配构造参数；允许 readonly 字段。
+- 构造参数必须存在且类型可隐式赋值给对应成员，不接受 out 参数。同一字段不能混用两种注入方式。
+- 先解析 Inject 字段，再赋值构造参数；实现（含继承实现）`IAutomaticGeneration` 时最后调用接口的 `ConstructionInitialization()`，支持显式接口实现。未实现接口则不调用。
+- 参数特性保留在原声明，不在生成实现中重复添加。`FromKeyedServices` 不改变参数与成员的名称匹配规则。
+- `SDI020`–`SDI027` 分别报告类型、构造函数、Inject 字段、属性、构造字段、容器、Lazy 包装和参数匹配错误。
+
 `Scaffold.DiProvider.Attributes` 提供特性，命名空间仍为 `Scaffold.DiProvider.Gen`。
 每个包含待注册构造函数的项目需要直接引用生成器：
 

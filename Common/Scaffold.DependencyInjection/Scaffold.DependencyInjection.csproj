@@ -7,6 +7,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\..\Gen\Scaffold.DiProvider.Gen\Scaffold.DiProvider.Gen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
       <ProjectReference Include="..\Scaffold.Common.Package\Scaffold.Common.Package.csproj" />
       <ProjectReference Include="..\Scaffold.Common.Utils\Scaffold.Common.Utils.csproj" />
       <ProjectReference Include="..\Scaffold.Exceptions\Scaffold.Exceptions.csproj" />

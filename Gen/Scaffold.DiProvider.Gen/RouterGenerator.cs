@@ -39,13 +39,20 @@ public sealed class RouterGenerator : IIncrementalGenerator {
 
     private static void Generate(SourceProductionContext context, Compilation compilation,
         ImmutableArray<ISymbol> candidates) {
+        if (candidates.IsDefaultOrEmpty) {
+            return;
+        }
+        compilation = ScaffoldConstructorGenerator.WithModuleConfiguration(compilation, context.CancellationToken);
         var generatedNames = new HashSet<string>(StringComparer.Ordinal);
         var moduleBase = compilation.GetTypeByMetadataName(ModuleBaseName);
         var index = 0;
         foreach (var candidate in candidates.Distinct(SymbolEqualityComparer.Default)
                      .OrderBy(symbol => symbol.ToDisplayString(), StringComparer.Ordinal)) {
             context.CancellationToken.ThrowIfCancellationRequested();
-            if (candidate is not IMethodSymbol method || !OverridesInitialization(method, moduleBase)) {
+            var declaration = candidate.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax(context.CancellationToken);
+            var rebound = declaration is null ? candidate : compilation.GetSemanticModel(declaration.SyntaxTree)
+                .GetDeclaredSymbol(declaration, context.CancellationToken);
+            if (rebound is not IMethodSymbol method || !OverridesInitialization(method, moduleBase)) {
                 context.ReportDiagnostic(Diagnostic.Create(InvalidTarget, candidate.Locations.FirstOrDefault(),
                     candidate.ToDisplayString()));
                 continue;
@@ -83,9 +90,9 @@ public sealed class RouterGenerator : IIncrementalGenerator {
             var routes = new SortedSet<string>(StringComparer.Ordinal);
             var invalid = false;
             foreach (var reference in method.DeclaringSyntaxReferences) {
-                var declaration = reference.GetSyntax(context.CancellationToken);
-                var semanticModel = compilation.GetSemanticModel(declaration.SyntaxTree);
-                foreach (var invocationSyntax in declaration.DescendantNodes().OfType<InvocationExpressionSyntax>()) {
+                var methodDeclaration = reference.GetSyntax(context.CancellationToken);
+                var semanticModel = compilation.GetSemanticModel(methodDeclaration.SyntaxTree);
+                foreach (var invocationSyntax in methodDeclaration.DescendantNodes().OfType<InvocationExpressionSyntax>()) {
                     if (semanticModel.GetOperation(invocationSyntax, context.CancellationToken) is not
                             IInvocationOperation invocation ||
                         invocation.TargetMethod.Name != "Register" ||

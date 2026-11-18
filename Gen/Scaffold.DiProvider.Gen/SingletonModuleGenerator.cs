@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Text;
+using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -8,6 +9,10 @@ using Microsoft.CodeAnalysis.Text;
 namespace Scaffold.DiProvider.Gen;
 
 public sealed partial class ScaffoldConstructorGenerator {
+    private static readonly DiagnosticDescriptor InvalidModuleConfiguration = new(
+        "SDI028", "无法生成模块名称常量", "模块 '{0}' 无法生成配置常量：{1}",
+        "Scaffold.DependencyInjection", DiagnosticSeverity.Error, true);
+
     private static readonly DiagnosticDescriptor MultipleModules = new(
         "SDI003", "一个项目只能声明一个单例模块",
         "项目 '{0}' 中存在多个 [SingletonModule] 模块：{1}。每个 csproj 最多允许一个，请移除其他类上的 [SingletonModule] 或将其移至独立项目",
@@ -110,6 +115,84 @@ public sealed partial class ScaffoldConstructorGenerator {
             source.AppendLine("}");
         }
         context.AddSource("SingletonModule.g.cs", SourceText.From(source.ToString(), Encoding.UTF8));
+        GenerateModuleConfiguration(compilation, moduleType, context.CancellationToken,
+            context.ReportDiagnostic, context.AddSource);
+    }
+
+    private static void GenerateModuleConfiguration(Compilation compilation, INamedTypeSymbol moduleType,
+        CancellationToken cancellationToken, Action<Diagnostic> reportDiagnostic, Action<string, SourceText> addSource) {
+        var attribute = moduleType.GetAttributes().FirstOrDefault(candidate => candidate.AttributeClass?.ToDisplayString() ==
+            "Scaffold.DiProvider.Attributes.ModuleNameAttribute");
+        if (attribute is null) {
+            return;
+        }
+        var moduleName = attribute.ConstructorArguments.FirstOrDefault().Value as string;
+        foreach (var argument in attribute.NamedArguments) {
+            if (argument.Key == "ModuleName") {
+                moduleName = argument.Value.Value as string;
+            }
+        }
+        var assemblyName = new string((compilation.AssemblyName ?? "Assembly")
+            .Where(character => char.IsLetterOrDigit(character) || character == '_').ToArray());
+        if (assemblyName.Length == 0) {
+            assemblyName = "Assembly";
+        }
+        if (!SyntaxFacts.IsIdentifierStartCharacter(assemblyName[0])) {
+            assemblyName = "_" + assemblyName;
+        }
+        var className = assemblyName + "Cfg";
+        string? reason = null;
+        if (string.IsNullOrWhiteSpace(moduleName)) {
+            reason = "ModuleName 必须是非空模块名称";
+        } else if (moduleType.ContainingNamespace.GetMembers(className).Any()) {
+            reason = "命名空间内已存在 '" + className + "'，请重命名冲突的类型或命名空间";
+        }
+        if (reason is not null) {
+            reportDiagnostic(Diagnostic.Create(InvalidModuleConfiguration,
+                attribute.ApplicationSyntaxReference?.GetSyntax(cancellationToken).GetLocation() ?? ModuleLocation(moduleType),
+                moduleType.ToDisplayString(), reason));
+            return;
+        }
+        var source = new StringBuilder("#nullable enable\n");
+        if (!moduleType.ContainingNamespace.IsGlobalNamespace) {
+            source.Append("namespace ").Append(moduleType.ContainingNamespace.ToDisplayString()).AppendLine(" {");
+        }
+        source.Append("public static class ").Append(className).AppendLine(" {");
+        source.Append("public const string Module = ").Append(SymbolDisplay.FormatLiteral(moduleName!, true)).AppendLine(";");
+        source.AppendLine("}");
+        if (!moduleType.ContainingNamespace.IsGlobalNamespace) {
+            source.AppendLine("}");
+        }
+        var formattedSource = SyntaxFactory.ParseCompilationUnit(source.ToString())
+            .NormalizeWhitespace(indentation: "    ", eol: "\n").ToFullString() + "\n";
+        addSource("ModuleCfg.g.cs", SourceText.From(formattedSource, Encoding.UTF8));
+    }
+
+    internal static Compilation WithModuleConfiguration(Compilation compilation, CancellationToken cancellationToken) {
+        var modules = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
+        foreach (var tree in compilation.SyntaxTrees) {
+            var semanticModel = compilation.GetSemanticModel(tree);
+            foreach (var declaration in tree.GetRoot(cancellationToken).DescendantNodes().OfType<TypeDeclarationSyntax>()) {
+                if (declaration.AttributeLists.Count == 0) {
+                    continue;
+                }
+                if (semanticModel.GetDeclaredSymbol(declaration, cancellationToken) is INamedTypeSymbol type &&
+                    type.GetAttributes().Any(attribute => attribute.AttributeClass?.ToDisplayString() ==
+                        "Scaffold.DiProvider.Gen.SingletonModuleAttribute")) {
+                    modules.Add(type);
+                }
+            }
+        }
+        if (modules.Count != 1) {
+            return compilation;
+        }
+        var module = modules.Single();
+        var options = module.DeclaringSyntaxReferences.First().SyntaxTree.Options as CSharpParseOptions;
+        var result = compilation;
+        GenerateModuleConfiguration(compilation, module, cancellationToken, static _ => { },
+            (hintName, source) => result = compilation.AddSyntaxTrees(CSharpSyntaxTree.ParseText(source, options,
+                cancellationToken: cancellationToken)));
+        return result;
     }
 
     private static Location? ModuleLocation(INamedTypeSymbol module) {

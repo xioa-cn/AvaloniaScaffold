@@ -1,8 +1,8 @@
 ﻿namespace Scaffold.DependencyInjection.Attributes;
 
 [AttributeUsage(AttributeTargets.Field, AllowMultiple = false, Inherited = false)]
-public class ContainerFromAttributes : Attribute {
-    public ContainerFromAttributes(string containerName) {
+public class FromContainerAttribute : Attribute {
+    public FromContainerAttribute(string containerName = "") {
         ContainerName = containerName;
     }
 
