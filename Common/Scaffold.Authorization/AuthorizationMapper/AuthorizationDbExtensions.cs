@@ -1,5 +1,4 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using Scaffold.Common.Utils.Repository;
 
 namespace Scaffold.Authorization.AuthorizationMapper;
 

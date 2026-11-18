@@ -13,11 +13,16 @@ namespace Scaffold.Foundation.Views.ViewModels;
 [Properties]
 public partial class MainViewModel : ViewModelBase, IAutomaticGeneration {
     [FromConstructorField] private readonly IRegionManager _regionManager;
-    [FromConstructorField] private readonly ILogger<MainViewModel> _logger;
+    
+    [Inject]
+    [FromContainer(ScaffoldFoundationViewsCfg.Module)]
+    private readonly ILogger<MainViewModel> _logger;
+    
+   
 
     [InjectionConstructor]
     [ScaffoldConstructor(ServiceLifetime = ServiceLifetime.Singleton, ServiceKeyed = "Main")]
-    public partial MainViewModel(IRegionManager regionManager, ILogger<MainViewModel> logger);
+    public partial MainViewModel(IRegionManager regionManager);
 
     public void ConstructionInitialization() {
         _logger.LogInformation("MainViewModel LogInformation");

@@ -5,7 +5,7 @@ using Scaffold.Common.Utils.Repository.Infrastructure;
 
 namespace Scaffold.Authorization.AuthorizationMapper;
 
-[DbSetMapper(typeof(AuthorizationMapperBase))]
+[DbSetMapper(typeof(AuthorizationMapperBase), Entity = DbEntityEnum.EntityBuilder)]
 public partial class AuthorizationDbContext : AppDbContext {
     public string ConnectString { get; set; }
 
@@ -16,5 +16,9 @@ public partial class AuthorizationDbContext : AppDbContext {
         optionsBuilder.UseSqlite(ConnectString);
         base.OnConfiguring(optionsBuilder);
         optionsBuilder.UseLoggerFactory(DiILoggerFactory.LoggerFactory);
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder) {
+        this.EntityBuilder(modelBuilder);
     }
 }
