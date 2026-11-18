@@ -7,6 +7,7 @@ using Scaffold.Foundation.Views.ViewModels;
 
 namespace Scaffold.Foundation.Views.Windows;
 
+[Component]
 [ScaffoldView<ThemesViewModel>("ThemesViewModel")]
 public partial class ThemesSettings : UserControl {
     [ScaffoldConstructor(ServiceKeyed = nameof(ThemesSettings), ServiceType = typeof(Control))]

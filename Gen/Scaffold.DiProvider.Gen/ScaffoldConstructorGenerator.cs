@@ -10,6 +10,7 @@ namespace Scaffold.DiProvider.Gen;
 [Generator(LanguageNames.CSharp)]
 public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator {
     private const string AttributeName = "Scaffold.DiProvider.Gen.ScaffoldConstructorAttribute";
+    private const string ComponentAttributeName = "Scaffold.DiProvider.Attributes.ComponentAttribute";
     private const string DiNamespace = "global::Microsoft.Extensions.DependencyInjection.";
 
     private static readonly DiagnosticDescriptor InvalidConstructor = new(
@@ -24,6 +25,14 @@ public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator
         "SDI006", "重复的服务注册方法名", "类型 '{0}' 与其他类型生成了相同的注册方法名 'Add{1}'",
         "Scaffold.DependencyInjection", DiagnosticSeverity.Error, true);
 
+    private static readonly DiagnosticDescriptor MissingComponent = new(
+        "SDI029", "注入构造函数缺少组件标记", "类型 '{0}' 的构造函数使用了 [ScaffoldConstructor]，必须在该类型上标记 [Component]",
+        "Scaffold.DependencyInjection", DiagnosticSeverity.Error, true);
+
+    private static readonly DiagnosticDescriptor MissingComponentConstructor = new(
+        "SDI030", "组件缺少注入构造函数", "类型 '{0}' 使用了 [Component]，必须在该类型的一个构造函数上标记 [ScaffoldConstructor]",
+        "Scaffold.DependencyInjection", DiagnosticSeverity.Error, true);
+
     public void Initialize(IncrementalGeneratorInitializationContext context) {
         var constructors = context.SyntaxProvider.ForAttributeWithMetadataName(
             AttributeName,
@@ -33,13 +42,29 @@ public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator
             "Scaffold.DiProvider.Gen.SingletonModuleAttribute",
             static (node, _) => node is TypeDeclarationSyntax,
             static (attributeContext, _) => (INamedTypeSymbol)attributeContext.TargetSymbol);
-        context.RegisterSourceOutput(context.CompilationProvider.Combine(constructors.Collect()).Combine(modules.Collect()),
-            static (sourceContext, input) => Generate(sourceContext, input.Left.Left, input.Left.Right, input.Right));
+        var components = context.SyntaxProvider.ForAttributeWithMetadataName(
+            ComponentAttributeName,
+            static (node, _) => node is TypeDeclarationSyntax,
+            static (attributeContext, _) => (INamedTypeSymbol)attributeContext.TargetSymbol);
+        context.RegisterSourceOutput(context.CompilationProvider.Combine(constructors.Collect()).Combine(modules.Collect())
+                .Combine(components.Collect()),
+            static (sourceContext, input) => Generate(sourceContext, input.Left.Left.Left, input.Left.Left.Right,
+                input.Left.Right, input.Right));
     }
 
     private static void Generate(SourceProductionContext context, Compilation compilation,
-        ImmutableArray<IMethodSymbol> constructors, ImmutableArray<INamedTypeSymbol> modules) {
+        ImmutableArray<IMethodSymbol> constructors, ImmutableArray<INamedTypeSymbol> modules,
+        ImmutableArray<INamedTypeSymbol> components) {
         GenerateModuleSingleton(context, compilation, modules);
+        foreach (var component in components.Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default)) {
+            context.CancellationToken.ThrowIfCancellationRequested();
+            if (!constructors.Any(constructor => SymbolEqualityComparer.Default.Equals(constructor.ContainingType, component))) {
+                var attribute = component.GetAttributes().First(item => item.AttributeClass?.ToDisplayString() == ComponentAttributeName);
+                context.ReportDiagnostic(Diagnostic.Create(MissingComponentConstructor,
+                    attribute.ApplicationSyntaxReference?.GetSyntax(context.CancellationToken).GetLocation() ?? component.Locations.FirstOrDefault(),
+                    component.ToDisplayString()));
+            }
+        }
         var assemblyName = compilation.AssemblyName ?? "Assembly";
         var projectName = new string(assemblyName.Where(char.IsLetterOrDigit).ToArray());
         if (projectName.Length == 0) {
@@ -52,6 +77,10 @@ public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator
             context.CancellationToken.ThrowIfCancellationRequested();
             var serviceType = constructor.ContainingType;
             if (!seenTypes.Add(serviceType)) {
+                continue;
+            }
+            if (!serviceType.GetAttributes().Any(attribute => attribute.AttributeClass?.ToDisplayString() == ComponentAttributeName)) {
+                context.ReportDiagnostic(Diagnostic.Create(MissingComponent, constructor.Locations.FirstOrDefault(), serviceType.ToDisplayString()));
                 continue;
             }
             if (constructors.Count(candidate => SymbolEqualityComparer.Default.Equals(candidate.ContainingType, serviceType)) > 1) {

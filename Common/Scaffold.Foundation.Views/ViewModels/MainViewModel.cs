@@ -10,6 +10,7 @@ using Scaffold.Resources.Themes;
 
 namespace Scaffold.Foundation.Views.ViewModels;
 
+[Component]
 [Properties]
 public partial class MainViewModel : ViewModelBase, IAutomaticGeneration {
     [FromConstructorField] private readonly IRegionManager _regionManager;

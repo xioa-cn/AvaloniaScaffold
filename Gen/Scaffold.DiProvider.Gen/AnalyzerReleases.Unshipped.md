@@ -30,3 +30,5 @@ SDI025 | Scaffold.DependencyInjection | Error | Inject requires FromContainer
 SDI026 | Scaffold.DependencyInjection | Error | Lazy injection requires Voluntarily of T
 SDI027 | Scaffold.DependencyInjection | Error | Missing or incompatible constructor injection parameter
 SDI028 | Scaffold.DependencyInjection | Error | Invalid module name or conflicting module configuration type
+SDI029 | Scaffold.DependencyInjection | Error | ScaffoldConstructor requires Component on its declaring type
+SDI030 | Scaffold.DependencyInjection | Error | Component requires a ScaffoldConstructor on its own constructor

@@ -58,11 +58,16 @@ public partial class Demo : IAutomaticGeneration {
 ```
 
 ```csharp
+[Scaffold.DiProvider.Attributes.Component]
 public class ExampleService {
     [ScaffoldConstructor(ServiceLifetime = ServiceLifetime.Singleton)]
     public ExampleService(ILogger<ExampleService> logger) { }
 }
 ```
+
+`[Component]` 和 `[ScaffoldConstructor]` 必须成对使用：构造函数所在类缺少 Component 报 `SDI029`；
+Component 类没有自己的 ScaffoldConstructor 构造函数报 `SDI030`。基类上的标记不能代替派生类的标记。
+同一个类仍只能有一个 ScaffoldConstructor，重复标记报 `SDI002`；不符合条件的类不会生成服务注册。
 
 生成器汇总当前项目内所有标记的构造函数，并额外生成 `ModuleServiceCollectionExtensions.g.cs`。
 扩展位于 `Microsoft.Extensions.DependencyInjection` 命名空间，入口为

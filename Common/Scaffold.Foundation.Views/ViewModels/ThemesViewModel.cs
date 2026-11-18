@@ -13,6 +13,7 @@ using Scaffold.Resources.Themes;
 
 namespace Scaffold.Foundation.Views.ViewModels;
 
+[Component]
 [Properties]
 public partial class ThemesViewModel : ViewModelBase, INotifyPropertyChanged {
     private Color _seed;
