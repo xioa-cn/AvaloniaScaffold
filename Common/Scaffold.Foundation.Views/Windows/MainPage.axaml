@@ -13,19 +13,28 @@
     <UserControl.DataTemplates>
         <DataTemplate DataType="models:Route">
             <StackPanel IsVisible="{CompiledBinding Visible}">
-                <Button Classes="route" Classes.current="{CompiledBinding IsCurrent}" IsEnabled="{CompiledBinding IsEnabled}"
+                <Button Classes="route" Classes.current="{CompiledBinding IsCurrent}"
+                        IsEnabled="{CompiledBinding IsEnabled}"
                         Command="{CompiledBinding $parent[UserControl].((vm:MainPageViewModel)DataContext).NavigateCommand}"
-                        CommandParameter="{CompiledBinding}" ToolTip.Tip="{CompiledBinding Title}" AutomationProperties.Name="{CompiledBinding Title}">
+                        CommandParameter="{CompiledBinding}" ToolTip.Tip="{CompiledBinding Title}"
+                        AutomationProperties.Name="{CompiledBinding Title}">
                     <Grid ColumnDefinitions="15,*,Auto">
-                        <ContentPresenter Width="15" Height="15" IsVisible="{CompiledBinding !IsFolder}" Content="{CompiledBinding Icon}" />
+                        <ContentPresenter Width="15" Height="15" IsVisible="{CompiledBinding !IsFolder}"
+                                          Content="{CompiledBinding Icon}" />
                         <PathIcon Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                  IsVisible="{CompiledBinding IsFolder}" Data="{x:Static foundation:FoundationModule.FolderIconGeometry}" />
-                        <TextBlock Grid.Column="1" Margin="10,0,0,0" Classes="expanded" VerticalAlignment="Center" Text="{CompiledBinding Title}" />
-                        <Panel Grid.Column="2" Classes="expanded"><PathIcon Classes="disclosure" IsVisible="{CompiledBinding IsFolder}" Classes.open="{CompiledBinding ShowChildren}" /></Panel>
+                                  IsVisible="{CompiledBinding IsFolder}"
+                                  Data="{x:Static foundation:FoundationModule.FolderIconGeometry}" />
+                        <TextBlock Grid.Column="1" Margin="10,0,0,0" Classes="expanded" VerticalAlignment="Center"
+                                   FontWeight="Normal" Text="{CompiledBinding Title}" />
+                        <Panel Grid.Column="2" Classes="expanded">
+                            <PathIcon Classes="disclosure" IsVisible="{CompiledBinding IsFolder}"
+                                      Classes.open="{CompiledBinding ShowChildren}" />
+                        </Panel>
                     </Grid>
                 </Button>
                 <StackPanel Classes="expanded">
-                    <ItemsControl Margin="12,0,0,0" ItemsSource="{CompiledBinding Items}" IsVisible="{CompiledBinding ShowChildren}" />
+                    <ItemsControl Margin="12,0,0,0" ItemsSource="{CompiledBinding Items}"
+                                  IsVisible="{CompiledBinding ShowChildren}" />
                 </StackPanel>
             </StackPanel>
         </DataTemplate>
@@ -36,141 +45,202 @@
         <Grid ColumnDefinitions="Auto,*"
               RowDefinitions="44,36,*">
             <Grid x:Name="SidebarHoverArea" Grid.RowSpan="3" ZIndex="1" Margin="0,0,-17,0">
-            <Border x:Name="NavigationArea" Margin="0,0,17,0"
-                    Classes.collapsed="{CompiledBinding Collapsed}"
-                    ClipToBounds="True"
-                    ZIndex="1"
-                    Background="{DynamicResource ScaffoldSidebarSurfaceBrush}"
-                    BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}"
-                    BorderThickness="0,0,1,0"
-                    CornerRadius="8,0,0,8">
-                <Border.Transitions>
-                    <Transitions>
-                        <DoubleTransition Property="Width" Duration="0:0:0.2" Easing="CubicEaseOut" />
-                    </Transitions>
-                </Border.Transitions>
-                <Border.Styles>
-                    <Style Selector="Border#NavigationArea"><Setter Property="Width" Value="208" /></Style>
-                    <Style Selector="Border#NavigationArea.collapsed"><Setter Property="Width" Value="56" /></Style>
-                    <Style Selector="PathIcon.disclosure">
-                        <Setter Property="Width" Value="8" /><Setter Property="Height" Value="8" />
-                        <Setter Property="Data" Value="M3,1 L4,0 L9,5 L4,10 L3,9 L7,5 Z" />
-                    </Style>
-                    <Style Selector="PathIcon.open"><Setter Property="RenderTransform" Value="rotate(90deg)" /></Style>
-                    <Style Selector="Border.collapsed :is(Control).expanded"><Setter Property="IsVisible" Value="False" /></Style>
-                    <Style Selector="Border#NavigationArea:not(.collapsed) ItemsControl.groupClosed"><Setter Property="IsVisible" Value="False" /></Style>
-                    <Style Selector="Button.route">
-                        <Setter Property="HorizontalAlignment" Value="Stretch" />
-                        <Setter Property="HorizontalContentAlignment" Value="Left" />
-                        <Setter Property="Padding" Value="20,0" />
-                        <Setter Property="FontSize" Value="13" />
-                        <Setter Property="Height" Value="38" />
-                        <Setter Property="Template">
-                            <ControlTemplate>
-                                <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Padding="{TemplateBinding Padding}"
-                                                  HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" Background="{TemplateBinding Background}"
-                                                  BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}" />
-                            </ControlTemplate>
-                        </Setter>
-                        <Setter Property="BorderThickness" Value="3,0,0,0" />
-                        <Setter Property="BorderBrush" Value="Transparent" />
-                        <Setter Property="Background" Value="Transparent" />
-                        <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnSurfaceBrush}" />
-                    </Style>
-                    <Style Selector="Button.route:pointerover"><Setter Property="Background" Value="{DynamicResource ScaffoldSurfaceContainerLowBrush}" /></Style>
-                    <Style Selector="Button.route:disabled"><Setter Property="Foreground" Value="{DynamicResource ScaffoldOnSurfaceVariantBrush}" /></Style>
-                    <Style Selector="Border.collapsed Button.route"><Setter Property="Padding" Value="16,0" /></Style>
-                    <Style Selector="Button.route.current">
-                        <Setter Property="Background" Value="{DynamicResource ScaffoldPrimaryContainerBrush}" />
-                        <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
-                        <Setter Property="BorderBrush" Value="{DynamicResource ScaffoldPrimaryBrush}" />
-                    </Style>
-                </Border.Styles>
-                <Grid x:Name="NavigationHost" RowDefinitions="Auto,Auto,*,Auto,Auto">
-                    <Grid Height="60" Margin="18,0,12,0">
-                        <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
-                            <Ellipse Width="18" Height="18" Fill="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
-                            <TextBlock Classes="expanded" Text="{CompiledBinding Brand}" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Grid>
-                    <Grid Grid.Row="1" Classes="expanded" Margin="19,3,18,8">
-                        <TextBox Height="32" MinHeight="0" CornerRadius="6" FontSize="12" Padding="26,0,6,0" VerticalContentAlignment="Center"
-                                 BorderThickness="1" BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}" Background="{DynamicResource ScaffoldSurfaceBrush}"
-                                 PlaceholderText="搜索菜单" AutomationProperties.Name="搜索菜单" Text="{CompiledBinding Search, Mode=TwoWay}" />
-                        <PathIcon Width="12" Height="12" Margin="9,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False" Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}"
-                                  Data="M6,0 A6,6 0 1 0 9.6,10.8 L14.6,15.8 L15.8,14.6 L10.8,9.6 A6,6 0 0 0 6,0 Z M6,1.5 A4.5,4.5 0 1 1 6,10.5 A4.5,4.5 0 1 1 6,1.5 Z" />
-                    </Grid>
-                    <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
-                        <ItemsControl ItemsSource="{CompiledBinding VisibleGroups}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="models:RouteGroup">
-                                    <StackPanel Margin="0,10,0,0">
-                                        <Button Classes="route" Height="38" Padding="0" BorderThickness="0"
-                                                IsVisible="{CompiledBinding $parent[UserControl].((vm:MainPageViewModel)DataContext).Collapsed}"
-                                                Click="OnCompactGroupClick" ToolTip.Tip="{CompiledBinding Title}" ToolTip.Placement="Right" AutomationProperties.Name="{CompiledBinding Title}">
-                                            <Viewbox Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <Canvas Width="24" Height="24">
-                                                    <Path Data="{CompiledBinding IconPath}" Stroke="{DynamicResource ScaffoldOnSurfaceBrush}" StrokeThickness="1.8" />
-                                                </Canvas>
-                                            </Viewbox>
-                                        </Button>
-                                        <Button Classes="route expanded" Command="{CompiledBinding ToggleCommand}" AutomationProperties.Name="{CompiledBinding Title}"
-                                                Height="32" Padding="21,0,20,0" BorderThickness="0">
-                                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                                <Viewbox Width="18" Height="18" VerticalAlignment="Center">
+                <Border x:Name="NavigationArea" Margin="0,0,17,0"
+                        Classes.collapsed="{CompiledBinding Collapsed}"
+                        ClipToBounds="True"
+                        ZIndex="1"
+                        Background="{DynamicResource ScaffoldSidebarSurfaceBrush}"
+                        BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}"
+                        BorderThickness="0,0,1,0"
+                        CornerRadius="8,0,0,8">
+                    <Border.Transitions>
+                        <Transitions>
+                            <DoubleTransition Property="Width" Duration="0:0:0.2" Easing="CubicEaseOut" />
+                        </Transitions>
+                    </Border.Transitions>
+                    <Border.Styles>
+                        <Style Selector="Border#NavigationArea">
+                            <Setter Property="Width" Value="208" />
+                        </Style>
+                        <Style Selector="Border#NavigationArea.collapsed">
+                            <Setter Property="Width" Value="56" />
+                        </Style>
+                        <Style Selector="PathIcon.disclosure">
+                            <Setter Property="Width" Value="8" /><Setter Property="Height" Value="8" />
+                            <Setter Property="Data" Value="M3,1 L4,0 L9,5 L4,10 L3,9 L7,5 Z" />
+                        </Style>
+                        <Style Selector="PathIcon.open">
+                            <Setter Property="RenderTransform" Value="rotate(90deg)" />
+                        </Style>
+                        <Style Selector="Border.collapsed :is(Control).expanded">
+                            <Setter Property="IsVisible" Value="False" />
+                        </Style>
+                        <Style Selector="Border#NavigationArea:not(.collapsed) ItemsControl.groupClosed">
+                            <Setter Property="IsVisible" Value="False" />
+                        </Style>
+                        <Style Selector="Button.route">
+                            <Setter Property="HorizontalAlignment" Value="Stretch" />
+                            <Setter Property="HorizontalContentAlignment" Value="Left" />
+                            <Setter Property="Padding" Value="20,0" />
+                            <Setter Property="FontSize" Value="13" />
+                            <Setter Property="Height" Value="38" />
+                            <Setter Property="Template">
+                                <ControlTemplate>
+                                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                                      Padding="{TemplateBinding Padding}"
+                                                      HorizontalContentAlignment="Stretch"
+                                                      VerticalContentAlignment="Center"
+                                                      Background="{TemplateBinding Background}"
+                                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                                      BorderBrush="{TemplateBinding BorderBrush}" />
+                                </ControlTemplate>
+                            </Setter>
+                            <Setter Property="BorderThickness" Value="3,0,0,0" />
+                            <Setter Property="BorderBrush" Value="Transparent" />
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnSurfaceBrush}" />
+                        </Style>
+                        <Style Selector="Button.route:pointerover">
+                            <Setter Property="Background" Value="{DynamicResource ScaffoldSurfaceContainerLowBrush}" />
+                        </Style>
+                        <Style Selector="Button.route:disabled">
+                            <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnSurfaceVariantBrush}" />
+                        </Style>
+                        <Style Selector="Border.collapsed Button.route">
+                            <Setter Property="Padding" Value="16,0" />
+                        </Style>
+                        <Style Selector="Button.route.current">
+                            <Setter Property="Background" Value="{DynamicResource ScaffoldPrimaryContainerBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource ScaffoldPrimaryBrush}" />
+                        </Style>
+                    </Border.Styles>
+                    <Grid x:Name="NavigationHost" RowDefinitions="Auto,Auto,*,Auto,Auto">
+                        <Grid Height="60" Margin="18,0,12,0">
+                            <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                                <Ellipse Width="18" Height="18"
+                                         Fill="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
+                                <TextBlock Classes="expanded" Text="{CompiledBinding Brand}" FontSize="17"
+                                           FontWeight="Medium" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid Grid.Row="1" Classes="expanded" Margin="19,3,18,8">
+                            <TextBox Height="32" MinHeight="0" CornerRadius="6" FontSize="12" Padding="26,0,6,0"
+                                     VerticalContentAlignment="Center"
+                                     BorderThickness="1" BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}"
+                                     Background="{DynamicResource ScaffoldSurfaceBrush}"
+                                     PlaceholderText="搜索菜单" AutomationProperties.Name="搜索菜单"
+                                     Text="{CompiledBinding Search, Mode=TwoWay}" />
+                            <PathIcon Width="12" Height="12" Margin="9,0,0,0" HorizontalAlignment="Left"
+                                      IsHitTestVisible="False"
+                                      Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}"
+                                      Data="M6,0 A6,6 0 1 0 9.6,10.8 L14.6,15.8 L15.8,14.6 L10.8,9.6 A6,6 0 0 0 6,0 Z M6,1.5 A4.5,4.5 0 1 1 6,10.5 A4.5,4.5 0 1 1 6,1.5 Z" />
+                        </Grid>
+                        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled"
+                                      VerticalScrollBarVisibility="Hidden">
+                            <ItemsControl ItemsSource="{CompiledBinding VisibleGroups}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:RouteGroup">
+                                        <StackPanel Margin="0,10,0,0">
+                                            <Button Classes="route" Height="38" Padding="0" BorderThickness="0"
+                                                    IsVisible="{CompiledBinding $parent[UserControl].((vm:MainPageViewModel)DataContext).Collapsed}"
+                                                    Click="OnCompactGroupClick" ToolTip.Tip="{CompiledBinding Title}"
+                                                    ToolTip.Placement="Right"
+                                                    AutomationProperties.Name="{CompiledBinding Title}">
+                                                <Viewbox Width="20" Height="20" HorizontalAlignment="Center"
+                                                         VerticalAlignment="Center">
                                                     <Canvas Width="24" Height="24">
-                                                        <Path Data="{CompiledBinding IconPath}" Stroke="{DynamicResource ScaffoldOnSurfaceBrush}" StrokeThickness="1.8" />
+                                                        <Path Data="{CompiledBinding IconPath}"
+                                                              Stroke="{DynamicResource ScaffoldOnSurfaceBrush}"
+                                                              StrokeThickness="1.8" />
                                                     </Canvas>
                                                 </Viewbox>
-                                                <TextBlock Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" Text="{CompiledBinding Title}" FontSize="12" Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" />
-                                                <PathIcon Grid.Column="2" Classes="disclosure" Classes.open="{CompiledBinding IsExpanded}" Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" />
-                                            </Grid>
-                                        </Button>
-                                        <ItemsControl Classes="expanded" Classes.groupClosed="{CompiledBinding !IsExpanded}" ItemsSource="{CompiledBinding Items}" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
-                    <TextBlock Grid.Row="3" Classes="expanded" Margin="8,0" Text="{CompiledBinding Notice}" TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldErrorBrush}" />
-                    <StackPanel Grid.Row="4">
-                        <Border Classes="expanded" Height="48" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}" Padding="20,0">
-                            <TextBlock Text="{CompiledBinding VersionLabel}" VerticalAlignment="Center" FontSize="13" />
-                        </Border>
-                        <Border Height="52" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}" Padding="14,0">
-                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                <TextBlock Grid.Column="1" Classes="expanded" VerticalAlignment="Center" Margin="6,0" FontSize="13" Text="管理工作台" />
-                                <Border Grid.Column="2" Width="26" Height="26" CornerRadius="13" Background="{DynamicResource ScaffoldSurfaceVariantBrush}">
-                                    <PathIcon Width="16" Height="16" Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}" Data="M8,1 A3,3 0 1 0 8,7 A3,3 0 1 0 8,1 Z M1,15 C1,7 15,7 15,15 Z" />
-                                </Border>
-                            </Grid>
-                        </Border>
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <Border x:Name="CollapseHandle" ZIndex="2" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,104,0,0"
-                    IsVisible="{CompiledBinding #SidebarHoverArea.IsPointerOver}"
-                    Width="34" Height="34" CornerRadius="17" BoxShadow="0 2 7 0 #25000000" Background="{DynamicResource ScaffoldSurfaceContainerLowestBrush}">
-                <ToggleButton Width="34" Height="34" Padding="0" CornerRadius="17" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                              BorderThickness="1" BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}" Background="Transparent"
-                              ToolTip.Tip="折叠或展开导航" AutomationProperties.Name="折叠或展开导航" IsChecked="{CompiledBinding Collapsed, Mode=TwoWay}">
-                    <ToggleButton.Template>
-                        <ControlTemplate>
-                            <Border Background="{DynamicResource ScaffoldSurfaceContainerLowestBrush}" CornerRadius="17"
-                                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
-                                <PathIcon Width="10" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                          Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" Data="M8,0 L10,2 L4,8 L10,14 L8,16 L0,8 Z" />
+                                            </Button>
+                                            <Button Classes="route expanded" Command="{CompiledBinding ToggleCommand}"
+                                                    AutomationProperties.Name="{CompiledBinding Title}"
+                                                    Height="32" Padding="21,0,20,0" BorderThickness="0">
+                                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                                    <Viewbox Width="18" Height="18" VerticalAlignment="Center">
+                                                        <Canvas Width="24" Height="24">
+                                                            <Path Data="{CompiledBinding IconPath}"
+                                                                  Stroke="{DynamicResource ScaffoldOnSurfaceBrush}"
+                                                                  StrokeThickness="1.8" />
+                                                        </Canvas>
+                                                    </Viewbox>
+                                                    <TextBlock Grid.Column="1" Margin="8,0,0,0"
+                                                               VerticalAlignment="Center"
+                                                               Text="{CompiledBinding Title}" FontSize="12"
+                                                               FontWeight="Medium"
+                                                               Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" />
+                                                    <PathIcon Grid.Column="2" Classes="disclosure"
+                                                              Classes.open="{CompiledBinding IsExpanded}"
+                                                              Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" />
+                                                </Grid>
+                                            </Button>
+                                            <ItemsControl Classes="expanded"
+                                                          Classes.groupClosed="{CompiledBinding !IsExpanded}"
+                                                          ItemsSource="{CompiledBinding Items}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <TextBlock Grid.Row="3" Classes="expanded" Margin="8,0" Text="{CompiledBinding Notice}"
+                                   TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldErrorBrush}" />
+                        <StackPanel Grid.Row="4">
+                            <Border Classes="expanded" Height="48" BorderThickness="0,1,0,0"
+                                    BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}" Padding="20,0">
+                                <TextBlock Text="{CompiledBinding VersionLabel}" VerticalAlignment="Center"
+                                           FontSize="13" />
                             </Border>
-                        </ControlTemplate>
-                    </ToggleButton.Template>
-                    <ToggleButton.Styles>
-                        <Style Selector="ToggleButton:checked /template/ PathIcon">
-                            <Setter Property="RenderTransform" Value="rotate(180deg)" />
-                        </Style>
-                    </ToggleButton.Styles>
-                </ToggleButton>
-            </Border>
+                            <Border Height="52" BorderThickness="0,1,0,0"
+                                    BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}" Padding="14,0">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <TextBlock Grid.Column="1" Classes="expanded" VerticalAlignment="Center"
+                                               Margin="6,0" FontSize="13" Text="管理工作台" />
+                                    <Border Grid.Column="2" Width="26" Height="26" CornerRadius="13"
+                                            Background="{DynamicResource ScaffoldSurfaceVariantBrush}">
+                                        <PathIcon Width="16" Height="16"
+                                                  Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}"
+                                                  Data="M8,1 A3,3 0 1 0 8,7 A3,3 0 1 0 8,1 Z M1,15 C1,7 15,7 15,15 Z" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="CollapseHandle" ZIndex="2" VerticalAlignment="Top" HorizontalAlignment="Right"
+                        Margin="0,104,0,0"
+                        IsVisible="{CompiledBinding #SidebarHoverArea.IsPointerOver}"
+                        Width="34" Height="34" CornerRadius="17" BoxShadow="0 2 7 0 #25000000"
+                        Background="{DynamicResource ScaffoldSurfaceContainerLowestBrush}">
+                    <ToggleButton Width="34" Height="34" Padding="0" CornerRadius="17"
+                                  HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                  BorderThickness="1" BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}"
+                                  Background="Transparent"
+                                  ToolTip.Tip="折叠或展开导航" AutomationProperties.Name="折叠或展开导航"
+                                  IsChecked="{CompiledBinding Collapsed, Mode=TwoWay}">
+                        <ToggleButton.Template>
+                            <ControlTemplate>
+                                <Border Background="{DynamicResource ScaffoldSurfaceContainerLowestBrush}"
+                                        CornerRadius="17"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}">
+                                    <PathIcon Width="10" Height="14" HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Foreground="{DynamicResource ScaffoldOnSurfaceBrush}"
+                                              Data="M8,0 L10,2 L4,8 L10,14 L8,16 L0,8 Z" />
+                                </Border>
+                            </ControlTemplate>
+                        </ToggleButton.Template>
+                        <ToggleButton.Styles>
+                            <Style Selector="ToggleButton:checked /template/ PathIcon">
+                                <Setter Property="RenderTransform" Value="rotate(180deg)" />
+                            </Style>
+                        </ToggleButton.Styles>
+                    </ToggleButton>
+                </Border>
             </Grid>
             <Border x:Name="HeaderArea"
                     PointerPressed="OnHeaderPointerPressed"
@@ -191,10 +261,12 @@
                                 <Setter Property="Background" Value="Transparent" />
                                 <Setter Property="Template">
                                     <ControlTemplate>
-                                        <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                        <ContentPresenter Name="PART_ContentPresenter"
+                                                          Content="{TemplateBinding Content}"
                                                           Background="{TemplateBinding Background}"
                                                           Foreground="{TemplateBinding Foreground}"
-                                                          HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                                                          HorizontalContentAlignment="Center"
+                                                          VerticalContentAlignment="Center" />
                                     </ControlTemplate>
                                 </Setter>
                                 <Setter Property="Padding" Value="0" />
@@ -215,7 +287,8 @@
                                 <Setter Property="Background" Value="{DynamicResource ScaffoldPrimaryBrush}" />
                                 <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnPrimaryBrush}" />
                             </Style>
-                            <Style Selector="Button.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                            <Style
+                                Selector="Button.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
                                 <Setter Property="Background" Value="#C42B1C" />
                             </Style>
                             <Style Selector="Button.close:pressed /template/ ContentPresenter#PART_ContentPresenter">
@@ -235,7 +308,8 @@
                                       Data="M4,1 H12 V3 H11 V7 L13,9 V10 H9 V14 L8,16 L7,14 V10 H3 V9 L5,7 V3 H4 Z" />
                         </ToggleButton>
                         <Button AutomationProperties.Name="进入或退出全屏" ToolTip.Tip="进入或退出全屏" Click="OnFullScreenClick">
-                            <PathIcon Data="M0,0 H5 V1.5 H1.5 V5 H0 Z M9,0 H14 V5 H12.5 V1.5 H9 Z M14,9 V14 H9 V12.5 H12.5 V9 Z M5,14 H0 V9 H1.5 V12.5 H5 Z" />
+                            <PathIcon
+                                Data="M0,0 H5 V1.5 H1.5 V5 H0 Z M9,0 H14 V5 H12.5 V1.5 H9 Z M14,9 V14 H9 V12.5 H12.5 V9 Z M5,14 H0 V9 H1.5 V12.5 H5 Z" />
                         </Button>
                         <Button AutomationProperties.Name="最小化" ToolTip.Tip="最小化" Click="OnMinimizeClick">
                             <PathIcon Height="1.5" Data="M0,0 H14 V1.5 H0 Z" />
@@ -254,7 +328,8 @@
                                     <Setter Property="Data" Value="M0,0 H14 V14 H0 Z M1.5,1.5 V12.5 H12.5 V1.5 Z" />
                                 </Style>
                                 <Style Selector=":is(Window)[WindowState=Maximized] PathIcon">
-                                    <Setter Property="Data" Value="M3,0 H14 V11 H12.5 V1.5 H3 Z M0,3 H11 V14 H0 Z M1.5,4.5 V12.5 H9.5 V4.5 Z" />
+                                    <Setter Property="Data"
+                                            Value="M3,0 H14 V11 H12.5 V1.5 H3 Z M0,3 H11 V14 H0 Z M1.5,4.5 V12.5 H9.5 V4.5 Z" />
                                 </Style>
                             </Button.Styles>
                             <PathIcon />
@@ -282,10 +357,10 @@
                     Background="{DynamicResource ScaffoldSurfaceBrush}"
                     CornerRadius="0,0,8,0">
                 <ContentControl Padding="24" ClipToBounds="True" HorizontalContentAlignment="Stretch"
-                                    VerticalContentAlignment="Stretch" regions:RegionManager.RegionName="MainContent">
+                                VerticalContentAlignment="Stretch" regions:RegionManager.RegionName="MainContent">
                     <regions:RegionManager.RegionAnimation>
                         <local:NavigationMask Background="{DynamicResource ScaffoldSurfaceBrush}"
-                                          AutomationProperties.Name="正在切换页面">
+                                              AutomationProperties.Name="正在切换页面">
                             <Viewbox MaxWidth="240" MaxHeight="120" Stretch="Uniform"
                                      HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
                                 <Canvas Width="340" Height="168">
@@ -293,10 +368,14 @@
                                         <Style Selector="Path.edgeLight">
                                             <Setter Property="Stroke">
                                                 <LinearGradientBrush StartPoint="0%,100%" EndPoint="100%,0%">
-                                                    <GradientStop Offset="0" Color="{DynamicResource ScaffoldPrimaryColor}" />
-                                                    <GradientStop Offset="0.44" Color="{DynamicResource ScaffoldNavLogoEdgeCoreColor}" />
-                                                    <GradientStop Offset="0.66" Color="{DynamicResource ScaffoldNavLogoSheenColor}" />
-                                                    <GradientStop Offset="1" Color="{DynamicResource ScaffoldPrimaryColor}" />
+                                                    <GradientStop Offset="0"
+                                                                  Color="{DynamicResource ScaffoldPrimaryColor}" />
+                                                    <GradientStop Offset="0.44"
+                                                                  Color="{DynamicResource ScaffoldNavLogoEdgeCoreColor}" />
+                                                    <GradientStop Offset="0.66"
+                                                                  Color="{DynamicResource ScaffoldNavLogoSheenColor}" />
+                                                    <GradientStop Offset="1"
+                                                                  Color="{DynamicResource ScaffoldPrimaryColor}" />
                                                 </LinearGradientBrush>
                                             </Setter>
                                             <Setter Property="StrokeThickness" Value="3" />
@@ -304,8 +383,12 @@
                                             <Setter Property="StrokeDashArray" Value="12,2,1,45" />
                                             <Style.Animations>
                                                 <Animation Duration="0:0:1" IterationCount="INFINITE">
-                                                    <KeyFrame Cue="0%"><Setter Property="StrokeDashOffset" Value="0" /></KeyFrame>
-                                                    <KeyFrame Cue="100%"><Setter Property="StrokeDashOffset" Value="-60" /></KeyFrame>
+                                                    <KeyFrame Cue="0%">
+                                                        <Setter Property="StrokeDashOffset" Value="0" />
+                                                    </KeyFrame>
+                                                    <KeyFrame Cue="100%">
+                                                        <Setter Property="StrokeDashOffset" Value="-60" />
+                                                    </KeyFrame>
                                                 </Animation>
                                             </Style.Animations>
                                         </Style>
@@ -316,43 +399,62 @@
                                             <Setter Property="StrokeDashArray" Value="0.5,1.5,3,25" />
                                             <Style.Animations>
                                                 <Animation Duration="0:0:1" IterationCount="INFINITE">
-                                                    <KeyFrame Cue="0%"><Setter Property="StrokeDashOffset" Value="6" /></KeyFrame>
-                                                    <KeyFrame Cue="100%"><Setter Property="StrokeDashOffset" Value="-24" /></KeyFrame>
+                                                    <KeyFrame Cue="0%">
+                                                        <Setter Property="StrokeDashOffset" Value="6" />
+                                                    </KeyFrame>
+                                                    <KeyFrame Cue="100%">
+                                                        <Setter Property="StrokeDashOffset" Value="-24" />
+                                                    </KeyFrame>
                                                 </Animation>
                                             </Style.Animations>
                                         </Style>
                                     </Canvas.Styles>
-                                    <Path Stroke="{DynamicResource ScaffoldOnSurfaceVariantBrush}" Opacity="0.42" StrokeThickness="1.6"
+                                    <Path Stroke="{DynamicResource ScaffoldOnSurfaceVariantBrush}" Opacity="0.42"
+                                          StrokeThickness="1.6"
                                           Data="M12,84 H48 M24,72 H58 M18,155 H70 L75,150 V136 L90,119 M180,40 L191,30 H231 L249,13 M210,29 V11 M249,36 H327 M185,136 H327 M187,144 H242 L258,160 H274 M253,22 H286 L292,16" />
-                                    <Path Classes="signal" Data="M90,119 L75,136 V150 L70,155 H18 M327,36 H249 M185,136 H327" />
-                                    <Path Stroke="{DynamicResource ScaffoldOnSurfaceVariantBrush}" Opacity="0.60" StrokeThickness="2.1"
+                                    <Path Classes="signal"
+                                          Data="M90,119 L75,136 V150 L70,155 H18 M327,36 H249 M185,136 H327" />
+                                    <Path Stroke="{DynamicResource ScaffoldOnSurfaceVariantBrush}" Opacity="0.60"
+                                          StrokeThickness="2.1"
                                           Data="M12,84 A4.5,4.5 0 1 1 3,84 A4.5,4.5 0 1 1 12,84 Z M18,155 A4.5,4.5 0 1 1 9,155 A4.5,4.5 0 1 1 18,155 Z M78,134 A3,3 0 1 1 72,134 A3,3 0 1 1 78,134 Z M215,6 A5,5 0 1 1 205,6 A5,5 0 1 1 215,6 Z M298,14 A3,3 0 1 1 292,14 A3,3 0 1 1 298,14 Z M337,36 A5,5 0 1 1 327,36 A5,5 0 1 1 337,36 Z M337,136 A5,5 0 1 1 327,136 A5,5 0 1 1 337,136 Z M284,160 A5,5 0 1 1 274,160 A5,5 0 1 1 284,160 Z" />
-                                    <Path Classes="edgeLight" Data="M22,134 C35,121 75,70 120,18 C131,5 146,5 181,5 C167,8 155,19 142,35 L65,125 Q61,131 52,132 Z">
+                                    <Path Classes="edgeLight"
+                                          Data="M22,134 C35,121 75,70 120,18 C131,5 146,5 181,5 C167,8 155,19 142,35 L65,125 Q61,131 52,132 Z">
                                         <Path.Fill>
                                             <LinearGradientBrush StartPoint="0%,100%" EndPoint="100%,0%">
                                                 <GradientStop Offset="0" Color="{DynamicResource ScaffoldPrimaryColor}" />
-                                                <GradientStop Offset="0.46" Color="{DynamicResource ScaffoldNavLogoFoldColor}" />
-                                                <GradientStop Offset="0.76" Color="{DynamicResource ScaffoldNavLogoSheenColor}" />
-                                                <GradientStop Offset="1" Color="{DynamicResource ScaffoldOnSurfaceVariantColor}" />
+                                                <GradientStop Offset="0.46"
+                                                              Color="{DynamicResource ScaffoldNavLogoFoldColor}" />
+                                                <GradientStop Offset="0.76"
+                                                              Color="{DynamicResource ScaffoldNavLogoSheenColor}" />
+                                                <GradientStop Offset="1"
+                                                              Color="{DynamicResource ScaffoldOnSurfaceVariantColor}" />
                                             </LinearGradientBrush>
                                         </Path.Fill>
                                     </Path>
-                                    <Path Classes="edgeLight" Data="M22,17 L61,18 Q65,18 69,23 L157,129 Q178,154 201,160 L165,159 Q145,158 132,143 L46,39 Q32,21 22,17 Z">
+                                    <Path Classes="edgeLight"
+                                          Data="M22,17 L61,18 Q65,18 69,23 L157,129 Q178,154 201,160 L165,159 Q145,158 132,143 L46,39 Q32,21 22,17 Z">
                                         <Path.Fill>
                                             <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                                                <GradientStop Offset="0" Color="{DynamicResource ScaffoldNavLogoFoldColor}" />
-                                                <GradientStop Offset="0.38" Color="{DynamicResource ScaffoldPrimaryColor}" />
-                                                <GradientStop Offset="0.57" Color="{DynamicResource ScaffoldNavLogoSheenColor}" />
-                                                <GradientStop Offset="0.83" Color="{DynamicResource ScaffoldOnSurfaceVariantColor}" />
+                                                <GradientStop Offset="0"
+                                                              Color="{DynamicResource ScaffoldNavLogoFoldColor}" />
+                                                <GradientStop Offset="0.38"
+                                                              Color="{DynamicResource ScaffoldPrimaryColor}" />
+                                                <GradientStop Offset="0.57"
+                                                              Color="{DynamicResource ScaffoldNavLogoSheenColor}" />
+                                                <GradientStop Offset="0.83"
+                                                              Color="{DynamicResource ScaffoldOnSurfaceVariantColor}" />
                                                 <GradientStop Offset="1" Color="{DynamicResource ScaffoldPrimaryColor}" />
                                             </LinearGradientBrush>
                                         </Path.Fill>
                                     </Path>
-                                    <Path Classes="edgeLight" Data="M151,41 A9.5,9.5 0 1 1 170,41 A9.5,9.5 0 1 1 151,41 Z M152,57 H170 V118 H160 Q152,118 152,108 Z M215,55 C237,55 251,67 251,87 C251,107 237,119 215,119 C193,119 179,107 179,87 C179,67 193,55 215,55 Z M215,68 C202,68 196,75 196,87 C196,100 203,106 215,106 C227,106 234,100 234,87 C234,75 228,68 215,68 Z M293,55 C316,55 328,68 328,88 V118 H318 Q311,118 311,108 C305,116 298,119 288,119 C270,119 257,106 257,87 C257,68 270,55 293,55 Z M293,68 C281,68 274,75 274,87 C274,99 281,106 293,106 C305,106 311,99 311,87 C311,75 305,68 293,68 Z">
+                                    <Path Classes="edgeLight"
+                                          Data="M151,41 A9.5,9.5 0 1 1 170,41 A9.5,9.5 0 1 1 151,41 Z M152,57 H170 V118 H160 Q152,118 152,108 Z M215,55 C237,55 251,67 251,87 C251,107 237,119 215,119 C193,119 179,107 179,87 C179,67 193,55 215,55 Z M215,68 C202,68 196,75 196,87 C196,100 203,106 215,106 C227,106 234,100 234,87 C234,75 228,68 215,68 Z M293,55 C316,55 328,68 328,88 V118 H318 Q311,118 311,108 C305,116 298,119 288,119 C270,119 257,106 257,87 C257,68 270,55 293,55 Z M293,68 C281,68 274,75 274,87 C274,99 281,106 293,106 C305,106 311,99 311,87 C311,75 305,68 293,68 Z">
                                         <Path.Fill>
                                             <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
-                                                <GradientStop Offset="0.15" Color="{DynamicResource ScaffoldPrimaryColor}" />
-                                                <GradientStop Offset="1" Color="{DynamicResource ScaffoldNavLogoInkColor}" />
+                                                <GradientStop Offset="0.15"
+                                                              Color="{DynamicResource ScaffoldPrimaryColor}" />
+                                                <GradientStop Offset="1"
+                                                              Color="{DynamicResource ScaffoldNavLogoInkColor}" />
                                             </LinearGradientBrush>
                                         </Path.Fill>
                                     </Path>
