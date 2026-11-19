@@ -60,17 +60,15 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
             .Where(group => group.Items.Length != 0);
 
     [RelayCommand]
-    private void Navigate(Route item) {
+    private async Task NavigateAsync(Route item) {
         if (!item.CanNavigate) return;
-        if (!_regions.RequestNavigate("MainContent", item.Target, result => {
-                if (result.Result == true) {
-                    if (_current != null) _current.IsCurrent = false;
-                    _current = item;
-                    item.IsCurrent = true;
-                    Notice = null;
-                }
-                else Notice = result.Error?.Message;
-            })) Notice = "内容区域尚未就绪。";
+        var result = await _regions.RequestNavigateAsync("MainContent", item.Target);
+        if (result.Result == true) {
+            if (_current != null) _current.IsCurrent = false;
+            _current = item;
+            item.IsCurrent = true;
+            Notice = null;
+        } else Notice = result.Error?.Message;
     }
 
     public static bool IsDesktop => Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime;

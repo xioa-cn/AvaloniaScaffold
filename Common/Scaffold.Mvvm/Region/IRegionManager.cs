@@ -44,6 +44,11 @@ public interface IRegionManager
     /// <returns>是否找到目标区域，不表示导航完成状态。</returns>
     bool RequestNavigate(string regionName, string target, Action<NavigationResult> navigationCallback, NavigationParameters? parameters = null);
 
+    /// <summary>将导航排入 UI 队列，异步等待确认及最终结果。页面构造和激活仍在 UI 线程执行。</summary>
+    Task<NavigationResult> RequestNavigateAsync(string regionName, Uri target, NavigationParameters? parameters = null);
+    /// <summary>使用路由字符串异步导航，可携带查询参数。</summary>
+    Task<NavigationResult> RequestNavigateAsync(string regionName, string target, NavigationParameters? parameters = null);
+
     /// <summary>使用指定模块容器初始化视图的生成式 DataContext，并添加到已注册区域。</summary>
     /// <param name="regionName">页面将加入的已注册区域名称。</param>
     /// <param name="view">已创建的页面对象；实现 IScaffoldDataContext 时通过该接口初始化上下文。</param>

@@ -98,6 +98,17 @@ public sealed partial class RegionManager : IRegionManager {
     public bool RequestNavigate(string regionName, string target, Action<NavigationResult> navigationCallback, NavigationParameters? parameters = null) =>
         RequestNavigate(regionName, new Uri(target, UriKind.RelativeOrAbsolute), navigationCallback, parameters);
 
+    public Task<NavigationResult> RequestNavigateAsync(string regionName, string target, NavigationParameters? parameters = null) =>
+        RequestNavigateAsync(regionName, new Uri(target, UriKind.RelativeOrAbsolute), parameters);
+
+    public async Task<NavigationResult> RequestNavigateAsync(string regionName, Uri target, NavigationParameters? parameters = null) {
+        var completion = new TaskCompletionSource<NavigationResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        await Dispatcher.UIThread.InvokeAsync(() => {
+            RequestNavigate(regionName, target, result => completion.TrySetResult(result), parameters);
+        }, DispatcherPriority.Background);
+        return await completion.Task.ConfigureAwait(false);
+    }
+
     /// <summary>使用指定模块容器初始化视图的生成式 DataContext 后加入区域，不创建新容器。</summary>
     /// <param name="regionName">页面将加入的已注册区域名称。</param>
     /// <param name="view">已创建的页面对象；重复添加同一实例时不再次初始化。</param>
