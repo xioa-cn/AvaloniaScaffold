@@ -30,7 +30,7 @@ public sealed class NavigationRegistry : INavigationService {
         if (!registeredType.IsAssignableFrom(viewType)) {
             throw new ArgumentException($"页面类型 '{viewType}' 不能赋值给服务类型 '{registeredType}'。", nameof(serviceType));
         }
-        Register(target, provider => {
+        RegisterCore(target, provider => {
             var view = serviceKey is null
                 ? provider.GetRequiredService(registeredType)
                 : provider.GetRequiredKeyedService(registeredType, serviceKey);
@@ -38,7 +38,7 @@ public sealed class NavigationRegistry : INavigationService {
                 throw new InvalidOperationException($"导航目标 '{target}' 通过服务类型 '{registeredType}' 和键 '{serviceKey}' 解析到 '{view.GetType()}'，但需要页面类型 '{viewType}'。");
             }
             return view;
-        }, containerName, viewType);
+        }, containerName, viewType, serviceKey);
     }
 
     /// <summary>注册显式工厂；执行时通过 ScaffoldDiCollection 获取指定模块容器。</summary>
@@ -47,12 +47,22 @@ public sealed class NavigationRegistry : INavigationService {
     /// <param name="containerName">页面所属子容器的 ContainerName；null 按 ServiceProvider(null) 获取父容器。</param>
     /// <param name="viewType">可选的页面类型提示，用于寻找可复用页面；null 时仅按注册记录身份复用。</param>
     public void Register(string target, Func<IServiceProvider, object> factory, string? containerName = null, Type? viewType = null) {
+        RegisterCore(target, factory, containerName, viewType, null);
+    }
+
+    public bool MatchesRegistration(string target, string containerName, string? serviceKey) {
+        lock (_sync) {
+            return _registrations.TryGetValue(target, out var registered) && registered.ContainerName == containerName && registered.ServiceKey == serviceKey;
+        }
+    }
+
+    private void RegisterCore(string target, Func<IServiceProvider, object> factory, string? containerName, Type? viewType, string? serviceKey) {
         ArgumentException.ThrowIfNullOrWhiteSpace(target);
         ArgumentNullException.ThrowIfNull(factory);
         if (containerName is not null) { ArgumentException.ThrowIfNullOrWhiteSpace(containerName); }
         if (target.IndexOfAny(['?', '#']) >= 0) { throw new ArgumentException("导航注册名不能包含查询参数或片段。", nameof(target)); }
         lock (_sync) {
-            if (!_registrations.TryAdd(target, new Registration(factory, containerName, viewType))) {
+            if (!_registrations.TryAdd(target, new Registration(factory, containerName, viewType, serviceKey))) {
                 throw new InvalidOperationException($"导航目标 '{target}' 已注册。");
             }
         }
@@ -86,7 +96,7 @@ public sealed class NavigationRegistry : INavigationService {
         }
     }
 
-    internal sealed record Registration(Func<IServiceProvider, object> Factory, string? ContainerName, Type? ViewType) {
+    internal sealed record Registration(Func<IServiceProvider, object> Factory, string? ContainerName, Type? ViewType, string? ServiceKey = null) {
         /// <summary>按现有容器规则解析视图，并通过生成的接口初始化 DataContext。</summary>
         /// <returns>已创建且已通过 IScaffoldDataContext 初始化的页面实例。</returns>
         public object Resolve() {

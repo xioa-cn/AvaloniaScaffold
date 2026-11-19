@@ -5,9 +5,11 @@ namespace Scaffold.Foundation.Views.Models;
 
 public sealed class Route : ObservableObject {
     public required string Title { get; init; }
-    public string? Target { get; init; }
-    public string Icon { get; init; } = "M2,3 H14 V13 H2 Z M3,5 V12 H13 V5 Z";
-    [JsonIgnore] public bool CanNavigate => !string.IsNullOrWhiteSpace(Target);
+    public required string Module { get; init; }
+    public required string Target { get; init; }
+    public string? ServiceKey { get; init; }
+    [JsonIgnore] public object? Icon { get; internal set; }
+    [JsonIgnore] public bool CanNavigate { get; internal set; }
     private bool _isCurrent;
     [JsonIgnore] public bool IsCurrent { get => _isCurrent; internal set => SetProperty(ref _isCurrent, value); }
 }

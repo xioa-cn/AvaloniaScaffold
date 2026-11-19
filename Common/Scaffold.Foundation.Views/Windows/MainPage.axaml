@@ -90,7 +90,7 @@
                                                             Command="{CompiledBinding $parent[UserControl].((vm:MainPageViewModel)DataContext).NavigateCommand}"
                                                             CommandParameter="{CompiledBinding}" ToolTip.Tip="{CompiledBinding Title}" AutomationProperties.Name="{CompiledBinding Title}">
                                                         <StackPanel Orientation="Horizontal" Spacing="10">
-                                                            <PathIcon Width="15" Height="15" Data="{CompiledBinding Icon}" />
+                                                            <ContentPresenter Width="15" Height="15" Content="{CompiledBinding Icon}" />
                                                             <TextBlock Classes="expanded" VerticalAlignment="Center" FontWeight="Normal" Text="{CompiledBinding Title}" />
                                                         </StackPanel>
                                                     </Button>

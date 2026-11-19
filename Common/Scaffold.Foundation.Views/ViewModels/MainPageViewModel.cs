@@ -6,6 +6,11 @@ using Scaffold.DiProvider.Attributes;
 using Scaffold.DiProvider.Gen;
 using Scaffold.Foundation.Views.Models;
 using Scaffold.Mvvm.Region;
+using Scaffold.Mvvm.Module;
+using Scaffold.Mvvm.Desktops;
+using Scaffold.Mvvm.Navigation.Services;
+using Avalonia.Controls;
+using Avalonia.Media;
 using Scaffold.Serialization.JsonExtensions;
 using CommunityToolkit.Mvvm.Input;
 using Scaffold.Mvvm.Mvvm;
@@ -15,6 +20,9 @@ namespace Scaffold.Foundation.Views.ViewModels;
 [Component]
 public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     [Inject] [FromContainer] private readonly IRegionManager _regions;
+    [Inject] [FromContainer] private readonly ProjectModule _modules;
+    [Inject] [FromContainer] private readonly UsingModuleKeys _moduleKeys;
+    [Inject] [FromContainer] private readonly NavigationRegistry _navigation;
     private RouteGroup[] _groups = [];
     private Route? _current;
     private string? _search;
@@ -36,7 +44,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     [RelayCommand]
     private void Navigate(Route item) {
         if (!item.CanNavigate) return;
-        if (!_regions.RequestNavigate("MainContent", item.Target!, result => {
+        if (!_regions.RequestNavigate("MainContent", item.Target, result => {
             if (result.Result == true) {
                 if (_current != null) _current.IsCurrent = false;
                 _current = item;
@@ -55,11 +63,18 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     public void ConstructionInitialization() {
         JsonSerialization.ReadJson<SidebarConfig>(Path.Combine(AppContext.BaseDirectory, "router.json"), RouteJsonContext.Default.Options)
             .Match(config => {
-                if (config.Groups == null || config.Groups.Any(group => group?.Title == null || group.Items == null || group.Items.Any(item => string.IsNullOrWhiteSpace(item?.Title)))) {
+                if (config.Groups == null || config.Groups.Any(group => group?.Title == null || group.Items == null || group.Items.Any(item => string.IsNullOrWhiteSpace(item?.Title) || string.IsNullOrWhiteSpace(item.Module) || string.IsNullOrWhiteSpace(item.Target)))) {
                     Notice = "router.json 中的菜单分组或条目不完整。";
                     return;
                 }
                 Brand = config.Brand ?? Brand;
+                var modules = _modules.UsingModules;
+                var containers = _moduleKeys.Containers.ToDictionary(entry => entry.ContainerName, entry => entry.ModuleName);
+                foreach (var item in config.Groups.SelectMany(group => group.Items)) {
+                    var module = containers.TryGetValue(item.Module, out var name) ? modules?.GetValueOrDefault(name) : null;
+                    item.Icon = (module as INavIcon)?.Icon(item.Target) ?? new PathIcon { Data = Geometry.Parse("M2,3 H14 V13 H2 Z M3,5 V12 H13 V5 Z") };
+                    item.CanNavigate = module != null && _navigation.MatchesRegistration(item.Target, item.Module, item.ServiceKey);
+                }
                 _groups = config.Groups;
             }, error => { Notice = $"无法读取 router.json：{error.Message}"; });
     }
