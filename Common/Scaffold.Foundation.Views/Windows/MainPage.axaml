@@ -159,7 +159,14 @@
                                             <Button Classes="route expanded" Command="{CompiledBinding ToggleCommand}"
                                                     AutomationProperties.Name="{CompiledBinding Title}"
                                                     Height="32" Padding="21,0,20,0" BorderThickness="0">
-                                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                                <Panel>
+                                                <Grid ColumnDefinitions="Auto,*" IsVisible="{CompiledBinding IsExpanded}">
+                                                    <TextBlock VerticalAlignment="Center" Text="{CompiledBinding Title}"
+                                                               FontSize="11" FontWeight="Medium" Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}" />
+                                                    <Border Grid.Column="1" Margin="8,0,0,0" Height="1" VerticalAlignment="Center"
+                                                            Background="{DynamicResource ScaffoldSurfaceVariantBrush}" />
+                                                </Grid>
+                                                <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{CompiledBinding !IsExpanded}">
                                                     <Viewbox Width="18" Height="18" VerticalAlignment="Center">
                                                         <Canvas Width="24" Height="24">
                                                             <Path Data="{CompiledBinding IconPath}"
@@ -173,9 +180,9 @@
                                                                FontWeight="Medium"
                                                                Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" />
                                                     <PathIcon Grid.Column="2" Classes="disclosure"
-                                                              Classes.open="{CompiledBinding IsExpanded}"
                                                               Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" />
                                                 </Grid>
+                                                </Panel>
                                             </Button>
                                             <ItemsControl Classes="expanded"
                                                           Classes.groupClosed="{CompiledBinding !IsExpanded}"
