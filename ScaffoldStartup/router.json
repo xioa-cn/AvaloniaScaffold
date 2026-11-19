@@ -57,6 +57,12 @@
           "serviceKey": "TeamPermissions"
         },
         {
+          "title": "权限",
+          "module": "Common",
+          "target": "AuthPage",
+          "serviceKey": "AuthPage"
+        },
+        {
           "title": "主题设置",
           "target": "Themes",
           "module": "Common",

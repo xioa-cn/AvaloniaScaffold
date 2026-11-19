@@ -5,24 +5,30 @@ using Avalonia.Media;
 namespace Scaffold.Foundation.Views;
 
 public partial class FoundationModule : INavIcon {
+    private static readonly Pen IconOutline = new(Brushes.Black, 1.35) {
+        LineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round
+    };
+
     public object? Icon(string navKeyed) {
         var path = navKeyed switch {
-            "MainPage" => "M1,7 L8,1 L15,7 V15 H10 V10 H6 V15 H1 Z",
-            "Dashboard" => "M1,1 H7 V7 H1 Z M9,1 H15 V7 H9 Z M1,9 H7 V15 H1 Z M9,9 H15 V15 H9 Z",
+            "MainPage" => "M2.5,10 L11,3 L19.5,10 M5,9 V18 Q5,19 6,19 H9 V13 H13 V19 H16 Q17,19 17,18 V9",
+            "Dashboard" => "M3,16 A8.5,8.5 0 1 1 19,16 Q18.5,17.5 17,17.5 H5 Q3.5,17.5 3,16 Z M11,13 L15.5,8.5",
             "Customers" =>
-                "M8,1 A3.5,3.5 0 1 0 8,8 A3.5,3.5 0 1 0 8,1 Z M8,2.4 A2.1,2.1 0 1 1 8,6.6 A2.1,2.1 0 1 1 8,2.4 Z M1,15 V13 C1,7 15,7 15,13 V15 H13.6 V13 C13.6,9 2.4,9 2.4,13 V15 Z",
-            "Orders" => "M1,5 H4 L7,1 H9 L12,5 H15 V15 H1 Z M2.4,6.4 V13.6 H13.6 V6.4 Z M5.7,5 H10.3 L8,2 Z",
+                "M9,3 A3.4,3.4 0 1 1 9,9.8 A3.4,3.4 0 1 1 9,3 Z M2.5,18 Q2.8,12.5 9,12.5 Q15.2,12.5 15.5,18 M15,4 Q19.5,5.5 16.5,9.5 M17,13 Q20,14 20.5,17.5",
+            "Orders" => "M4,7.5 H18 L19,17.5 Q19,19 17.5,19 H4.5 Q3,19 3,17.5 Z M7.5,9 V6 A3.5,3.5 0 0 1 14.5,6 V9",
             "Contracts" =>
-                "M2,1 H14 V15 H2 Z M3.4,2.4 V13.6 H12.6 V2.4 Z M5,5 H11 V6.2 H5 Z M5,8 H11 V9.2 H5 Z M5,11 H9 V12 H5 Z",
+                "M13,2.5 H5.5 Q4,2.5 4,4 V18 Q4,19.5 5.5,19.5 H16.5 Q18,19.5 18,18 V7.5 Z M13,3 V7.5 H17.5 M7.5,11 H14 M7.5,15 H12",
             "Invoices" =>
-                "M2,1 L4,2 L6,1 L8,2 L10,1 L12,2 L14,1 V15 L12,14 L10,15 L8,14 L6,15 L4,14 L2,15 Z M3.5,3.5 V12.5 H12.5 V3.5 Z M5,5 H11 V6.3 H5 Z M5,8 H9 V9.3 H5 Z",
+                "M4,3 H18 V19 L14.5,17 L11,19 L7.5,17 L4,19 Z M7.5,7 H14.5 M7.5,11 H12",
             "FinancialReports" =>
-                "M1,1 H2.4 V13.6 H15 V15 H1 Z M4,11 V7 H5.6 V11 Z M8,11 V3 H9.6 V11 Z M12,11 V5 H13.6 V11 Z",
+                "M3,3.5 V17.5 Q3,19 4.5,19 H19.5 M7.5,15 V11 M12.5,15 V6 M17.5,15 V9",
             "TeamPermissions" =>
-                "M8,0 L14,3 V8 Q14,12 8,16 Q2,12 2,8 V3 Z M8,1.6 L3.5,4 V8 Q3.5,11 8,14 Q12.5,11 12.5,8 V4 Z M5,8 L6,7 L7.5,8.5 L11,5 L12,6 L7.5,10.6 Z",
-            "Themes" => "M8,0 L16,8 L8,16 L0,8 Z M8,3 L3,8 L8,13 L13,8 Z",
+                "M11,2.5 Q14,4.5 18.5,5 V10.5 Q18.5,16 11,20 Q3.5,16 3.5,10.5 V5 Q8,4.5 11,2.5 Z M7.8,10.8 L10,13 L14.4,8.6",
+            "AuthPage" =>
+                "M7,9 V6.5 A4,4 0 0 1 15,6.5 V9 M6,9 H16 Q18,9 18,11 V17 Q18,19 16,19 H6 Q4,19 4,17 V11 Q4,9 6,9 Z M11,13 V15.5",
+            "Themes" => "M4.5,3.5 H14 Q15.5,3.5 15.5,5 V8 Q15.5,9.5 14,9.5 H4.5 Q3,9.5 3,8 V5 Q3,3.5 4.5,3.5 Z M15.5,6.5 H18.5 V11 L10,13.5 V15 M8.5,15 H11.5 V18.5 A1.5,1.5 0 0 1 8.5,18.5 Z",
             _ => null
         };
-        return path is null ? null : new PathIcon { Data = Geometry.Parse(path) };
+        return path is null ? null : new PathIcon { Data = Geometry.Parse(path).GetWidenedGeometry(IconOutline) };
     }
 }

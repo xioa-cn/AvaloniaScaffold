@@ -23,6 +23,7 @@ public partial class FoundationModule : ScaffoldModule {
     public override void OnInitialized(IServiceProvider containerProvider) {
         var navigationService = containerProvider.GetRequiredService<INavigationService>();
         navigationService.Register<Control, MainPage>("MainPage", ScaffoldFoundationViewsCfg.Module, "MainPage");
+        navigationService.Register<Control, AuthPage>("AuthPage", ScaffoldFoundationViewsCfg.Module, "AuthPage");
         navigationService.Register<Control, ThemesSettings>("Themes", ScaffoldFoundationViewsCfg.Module,
             "ThemesSettings");
         // var t = containerProvider.GetRequiredService<IAuthorizationPermissionService>();

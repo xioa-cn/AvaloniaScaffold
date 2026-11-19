@@ -90,6 +90,10 @@ public partial class UrsaResources : Styles {
         }
 
         SetToken(tokens, "Seed", palette.SeedColor);
+        SetToken(tokens, "NavLogoEdgeCore", dark ? palette.GetTone(ThemeColorFamily.Primary, 95) : scheme["OnPrimary"]);
+        SetToken(tokens, "NavLogoSheen", dark ? palette.GetTone(ThemeColorFamily.Primary, 85) : scheme["PrimaryContainer"]);
+        SetToken(tokens, "NavLogoFold", dark ? palette.GetTone(ThemeColorFamily.Primary, 35) : scheme["OnPrimaryContainer"]);
+        SetToken(tokens, "NavLogoInk", dark ? palette.GetTone(ThemeColorFamily.Primary, 55) : scheme["OnPrimaryContainer"]);
     }
 
     private void ApplyAccent(ThemeColorFamily family, DynamicPalette palette, ThemeVariant variant, bool dark) {

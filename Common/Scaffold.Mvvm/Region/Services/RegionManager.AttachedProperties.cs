@@ -12,6 +12,13 @@ namespace Scaffold.Mvvm.Region.Services;
 public sealed partial class RegionManager {
     private static readonly ConditionalWeakTable<Control, RegionHost> Hosts = new();
 
+    public static readonly AttachedProperty<IRegionAnimation?> RegionAnimationProperty =
+        AvaloniaProperty.RegisterAttached<Control, IRegionAnimation?>("RegionAnimation", typeof(RegionManager));
+
+    public static IRegionAnimation? GetRegionAnimation(Control host) => host.GetValue(RegionAnimationProperty);
+    public static bool IsNavigating(Control host) => Hosts.TryGetValue(host, out var state) && state.IsNavigating;
+    public static void SetRegionAnimation(Control host, IRegionAnimation? value) => host.SetValue(RegionAnimationProperty, value);
+
     /// <summary>区域挂载点名称；支持 ContentControl、ItemsControl 及其派生控件。</summary>
     public static readonly AttachedProperty<string?> RegionNameProperty =
         AvaloniaProperty.RegisterAttached<Control, string?>("RegionName", typeof(RegionManager));
@@ -22,6 +29,9 @@ public sealed partial class RegionManager {
 
     /// <summary>注册附加属性变更处理器，不创建服务容器。</summary>
     static RegionManager() {
+        RegionAnimationProperty.Changed.AddClassHandler<Control>((host, _) => {
+            if (Hosts.TryGetValue(host, out var state)) state.ResetAnimation();
+        });
         RegionNameProperty.Changed.AddClassHandler<Control>((host, _) => UpdateHost(host));
         RegionManagerProperty.Changed.AddClassHandler<Control>((host, _) => UpdateHost(host));
     }
@@ -72,6 +82,41 @@ public sealed partial class RegionManager {
         private IRegionManager? _manager;
         private IRegion? _region;
         private bool _updating;
+        private CancellationTokenSource? _playback;
+        public bool IsNavigating => _region?.NavigationService.IsNavigating == true;
+
+        public void ResetAnimation() {
+            _playback?.Cancel();
+            _playback = null;
+            if (_region?.NavigationService.IsNavigating == true) StartAnimation();
+        }
+
+        private void OnNavigating(object? sender, RegionNavigationEventArgs args) => StartAnimation();
+
+        private void StartAnimation() {
+            if (_region is not { } region || GetRegionAnimation(_host) is not { } animation) return;
+            _playback?.Cancel();
+            var playback = new CancellationTokenSource();
+            _playback = playback;
+            _ = PlayAsync();
+
+            async Task PlayAsync() {
+                try {
+                    do {
+                        var cycle = animation.PlayOnceAsync(_host, playback.Token);
+                        var synchronous = cycle.IsCompleted;
+                        await cycle;
+                        if (synchronous) break;
+                    } while (!playback.IsCancellationRequested && region.NavigationService.IsNavigating);
+                } catch (OperationCanceledException) when (playback.IsCancellationRequested) {
+                } catch (Exception error) {
+                    System.Diagnostics.Trace.TraceError("Region '{0}' animation failed: {1}", region.Name, error);
+                } finally {
+                    if (ReferenceEquals(_playback, playback)) _playback = null;
+                    playback.Dispose();
+                }
+            }
+        }
 
         /// <summary>订阅逻辑树生命周期，支持视图离开和重新进入页面。</summary>
         /// <param name="host">此状态对象唯一管理的宿主控件。</param>
@@ -110,6 +155,7 @@ public sealed partial class RegionManager {
             _manager = manager;
             try {
                 _region = manager.CreateRegion(name);
+                _region.NavigationService.Navigating += OnNavigating;
                 _region.Views.CollectionChanged += OnViewsChanged;
                 _region.ActiveViews.CollectionChanged += OnActiveViewsChanged;
                 if (_host is ItemsControl itemsHost) { itemsHost.SetCurrentValue(ItemsControl.ItemsSourceProperty, _region.Views); }
@@ -164,6 +210,8 @@ public sealed partial class RegionManager {
             var region = _region;
             if (region is null) { _manager = null; return; }
             _region = null;
+            region.NavigationService.Navigating -= OnNavigating;
+            ResetAnimation();
             region.Views.CollectionChanged -= OnViewsChanged;
             region.ActiveViews.CollectionChanged -= OnActiveViewsChanged;
             if (_host is SelectingItemsControl selecting) {
