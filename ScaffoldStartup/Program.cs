@@ -10,6 +10,7 @@ using Scaffold.DependencyInjection.Extensions;
 using Scaffold.DependencyInjection.Shared;
 using Scaffold.DiProvider.Attributes;
 using Scaffold.Logger;
+using Scaffold.Mvvm.Desktops;
 using Scaffold.Resources;
 using Scaffold.Mvvm.Module;
 using Scaffold.Mvvm.Mvvm;
@@ -35,6 +36,7 @@ public static class Program {
             .BuildServiceProviderAndOpenChild()
             .BuildUsingModules()
             .UseModule()
+            .UseDesktopToplevel()
             .BuildAvaloniaApp()
             .UseStartup()
             .UsePlatformDetect()

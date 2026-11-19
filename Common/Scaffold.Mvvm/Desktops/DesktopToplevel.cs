@@ -6,24 +6,24 @@ using Avalonia.Threading;
 namespace Scaffold.Mvvm.Desktops;
 
 public class DesktopToplevel : IDesktopToplevel, IDisposable {
-    private Window? _window;
+    private Func<Window> getWindow;
+    private Window? __window;
+
+    private Window? _window {
+        get {
+            if (__window == null) {
+                __window = getWindow();
+            }
+
+            return __window;
+        }
+        set { __window = value; }
+    }
+
     private bool _disposed;
 
-    public Window Window(Window window) {
-        Dispatcher.UIThread.VerifyAccess();
-        ObjectDisposedException.ThrowIf(_disposed, this);
-        ArgumentNullException.ThrowIfNull(window);
-        if (ReferenceEquals(_window, window)) {
-            return window;
-        }
-
-        DetachWindow();
-        Volatile.Write(ref _window, window);
-        window.Closing += OnWindowClosing;
-        window.Closed += OnWindowClosed;
-        window.Resized += OnWindowResized;
-        window.PropertyChanged += OnWindowPropertyChanged;
-        return window;
+    public void Window(Func<Window> func) {
+        getWindow = func;
     }
 
     public void ChangeSize(Size size) {
@@ -110,7 +110,7 @@ public class DesktopToplevel : IDesktopToplevel, IDisposable {
     }
 
     private async Task InvokeAsync(Action<Window> action) {
-        var target = Volatile.Read(ref _window)
+        var target = _window
                      ?? throw new InvalidOperationException("请先调用 Window(window) 指定目标窗口。");
         await Dispatcher.UIThread.InvokeAsync(() => {
             var current = GetWindow();
@@ -150,7 +150,8 @@ public class DesktopToplevel : IDesktopToplevel, IDisposable {
         window.Resized -= OnWindowResized;
         window.PropertyChanged -= OnWindowPropertyChanged;
         window.PointerPressed -= OnWindowPointerPressed;
-        Volatile.Write(ref _window, null);
+        _window = null;
+        // Volatile.Write(ref _window, null);
     }
 
     private void OnWindowClosing(object? sender, WindowClosingEventArgs args) {

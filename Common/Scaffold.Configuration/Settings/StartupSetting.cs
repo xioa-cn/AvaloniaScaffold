@@ -13,6 +13,7 @@ public class StartupSetting {
     public AppLifetime Lifetime { get; set; }
     public required string Module { get; set; }
     public required string ViewKeyed { get; set; }
+    public string? WindowKeyed { get; set; }
 }
 
 public static class StartupSettingHelper {

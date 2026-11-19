@@ -1,5 +1,8 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Avalonia.Controls;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Scaffold.Common.Package.Startup;
+using Scaffold.Configuration.Settings;
 using Scaffold.DiProvider.Attributes;
 using Scaffold.DiProvider.Gen;
 using Scaffold.DependencyInjection.Shared;
@@ -30,7 +33,10 @@ public partial class MvvmModule : Module.ScaffoldModule {
     /// <summary>在 AddSharedService 封存注册表之前登记共享单例，所有实例由父容器工厂创建。</summary>
     static MvvmModule() {
         SharedServiceCollection.Instance
-            .Register<IDesktopToplevel>(_ => new DesktopToplevel())
+            .Register<IDesktopToplevel>(sp => {
+                var desktopToplevel = new DesktopToplevel();
+                return desktopToplevel;
+            })
             .Register<NavigationRegistry>(_ => new NavigationRegistry())
             .Register<INavigationService>(provider => provider.GetRequiredService<NavigationRegistry>())
             .Register<RegionManager>(provider => new RegionManager(provider.GetRequiredService<NavigationRegistry>()))

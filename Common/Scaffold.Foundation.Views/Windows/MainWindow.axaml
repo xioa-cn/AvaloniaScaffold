@@ -14,5 +14,5 @@
         Background="Transparent"
         TransparencyLevelHint="Transparent"
         Title="MainWindow">
-    <windows:MainPage />
+    <!-- <windows:MainPage /> -->
 </Window>

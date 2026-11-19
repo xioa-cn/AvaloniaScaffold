@@ -16,7 +16,7 @@ public static class ApplicationExtensions {
     public static AppBuilder UseStartup(this AppBuilder appBuilder) {
         var serviceProvider = ScaffoldDiCollection.ServiceProvider()!;
         var startupSetting = serviceProvider.GetRequiredService<IOptions<StartupSetting>>().Value;
-        appBuilder.StartupView(startupSetting.Module, startupSetting.ViewKeyed);
+        appBuilder.StartupView(startupSetting.Module, startupSetting.ViewKeyed, startupSetting.WindowKeyed);
         return appBuilder;
     }
 }

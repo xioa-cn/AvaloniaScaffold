@@ -17,7 +17,7 @@ public interface IDesktopToplevel {
     /// </summary>
     /// <param name="window">要操作的窗口实例，不能为 null。</param>
     /// <returns>传入的目标窗口实例。</returns>
-    Window Window(Window window);
+    void Window(Func<Window> func);
     
 
     /// <summary>

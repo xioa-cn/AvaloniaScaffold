@@ -32,7 +32,8 @@ public partial class MainPage : UserControl {
 
     private void OnMaximizeClick(object? sender, RoutedEventArgs args) {
         if (TopLevel.GetTopLevel(this) is Window window) {
-            window.WindowState = window.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+            window.WindowState =
+                window.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
         }
     }
 
@@ -40,7 +41,8 @@ public partial class MainPage : UserControl {
         if (TopLevel.GetTopLevel(this) is not Window window) return;
         if (window.WindowState == WindowState.FullScreen) {
             window.WindowState = _stateBeforeFullScreen;
-        } else {
+        }
+        else {
             _stateBeforeFullScreen = window.WindowState;
             window.WindowState = WindowState.FullScreen;
         }

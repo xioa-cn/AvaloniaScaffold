@@ -12,7 +12,7 @@ public static class ScaffoldDiCollection {
     private static ConcurrentDictionary<string, IServiceProvider>? _childProviders;
 
     public static IServiceProvider? ServiceProvider(string? providerKeyed = null) {
-        if (providerKeyed == null) {
+        if (string.IsNullOrEmpty(providerKeyed)) {
             return _parentProvider;
         }
 

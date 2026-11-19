@@ -9,28 +9,37 @@ namespace Scaffold.DependencyInjection.Build;
 
 public static class AvaloniaStartup {
     public static AppBuilder StartupView(this AppBuilder appBuilder, string moduleName,
-        string viewName) {
+        string viewName, string? windowName) {
         return appBuilder.AfterSetup(builder => {
-            var serviceProvider = ScaffoldDiCollection.ServiceProvider(moduleName);
+            var serviceProvider = ScaffoldDiCollection.ServiceProvider(moduleName)
+                ?? throw new InvalidOperationException("Not Found KeyedServiceProvider " + moduleName);
 
-            if (serviceProvider is null) {
-                throw new InvalidOperationException("Not Found KeyedServiceProvider " + moduleName);
-            }
-
-            var view = serviceProvider.GetRequiredKeyedService<Window>(viewName);
-
-
-            if (view is IScaffoldDataContext scaffoldDataContext) {
-                scaffoldDataContext.SetDataContext(serviceProvider);
+            Control CreateView() {
+                var view = serviceProvider.GetRequiredKeyedService<Control>(viewName);
+                if (view is IScaffoldDataContext scaffoldDataContext) {
+                    scaffoldDataContext.SetDataContext(serviceProvider);
+                }
+                return view;
             }
 
             switch (builder.Instance?.ApplicationLifetime) {
                 case IClassicDesktopStyleApplicationLifetime desktop: {
-                    desktop.MainWindow = view;
+                    var window = serviceProvider.GetRequiredKeyedService<Window>(windowName);
+                    desktop.MainWindow = window;
+                    if (window is IScaffoldDataContext windowScaffoldDataContext) {
+                        windowScaffoldDataContext.SetDataContext(serviceProvider);
+                    }
+                    try {
+                        window.Content = CreateView();
+                    }
+                    catch {
+                        // ignored
+                    }
+
                     break;
                 }
                 case ISingleViewApplicationLifetime singleViewApp: {
-                    singleViewApp.MainView = view;
+                    singleViewApp.MainView = CreateView();
                     break;
                 }
 
