@@ -13,6 +13,7 @@
       <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
       <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
       <PackageReference Include="Colorful.Console" Version="1.2.15" />
+      <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
       <PackageReference Include="HotAvalonia" Version="3.1.5" PrivateAssets="All" Publish="True"/>
       <PackageReference Include="Irihi.Ursa.Themes.Semi" Version="2.3.1" />
       <PackageReference Include="SqlSugarCore" Version="5.1.4.221" />

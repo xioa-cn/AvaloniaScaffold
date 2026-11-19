@@ -1,5 +1,5 @@
-﻿namespace Scaffold.Mvvm.Mvvm;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 
-public abstract class ViewModelBase {
-    
-}
+namespace Scaffold.Mvvm.Mvvm;
+
+public abstract class ViewModelBase : ObservableObject { }

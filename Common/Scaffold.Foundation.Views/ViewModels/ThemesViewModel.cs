@@ -1,5 +1,4 @@
 ﻿using System.ComponentModel;
-using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -15,7 +14,7 @@ namespace Scaffold.Foundation.Views.ViewModels;
 
 [Component]
 [PropertiesSource]
-public partial class ThemesViewModel : ViewModelBase, INotifyPropertyChanged {
+public partial class ThemesViewModel : ViewModelBase {
     private Color _seed;
     private readonly SolidColorBrush _seedBrush = new();
     private readonly DispatcherTimer _sliderTimer = new() { Interval = TimeSpan.FromMilliseconds(80) };
@@ -40,7 +39,6 @@ public partial class ThemesViewModel : ViewModelBase, INotifyPropertyChanged {
         Refresh(Design.IsDesignMode ? DynamicPalette.Create(_seed) : ThemeManager.CurrentColors);
     }
 
-    public event PropertyChangedEventHandler? PropertyChanged;
     public ICommand ApplySeedCommand { get; }
     public ICommand ResetCommand { get; }
     public IReadOnlyList<ThemePaletteInfo> Presets => ThemePalettes.All;
@@ -59,7 +57,7 @@ public partial class ThemesViewModel : ViewModelBase, INotifyPropertyChanged {
             FlushPendingColor();
             _seedText = value;
             SetError(string.Empty);
-            Notify();
+            OnPropertyChanged();
         }
     }
 
@@ -81,7 +79,7 @@ public partial class ThemesViewModel : ViewModelBase, INotifyPropertyChanged {
             }
 
             _selectedMode = value;
-            Notify();
+            OnPropertyChanged();
         }
     }
 
@@ -139,8 +137,8 @@ public partial class ThemesViewModel : ViewModelBase, INotifyPropertyChanged {
         if (_lightSwatches.Count == 0) {
             _lightSwatches = CreateSwatches(colors.Light);
             _darkSwatches = CreateSwatches(colors.Dark);
-            Notify(nameof(LightSwatches));
-            Notify(nameof(DarkSwatches));
+            OnPropertyChanged(nameof(LightSwatches));
+            OnPropertyChanged(nameof(DarkSwatches));
         } else {
             foreach (var swatch in _lightSwatches) swatch.Update(colors.Light[swatch.Name], colors.Light["On" + swatch.Name]);
             foreach (var swatch in _darkSwatches) swatch.Update(colors.Dark[swatch.Name], colors.Dark["On" + swatch.Name]);
@@ -152,10 +150,12 @@ public partial class ThemesViewModel : ViewModelBase, INotifyPropertyChanged {
         _seedText = CurrentHex;
         _selectedPreset = Presets.FirstOrDefault(preset => preset.SeedColor == _seed);
         SetError(string.Empty);
-        foreach (var property in new[] {
-                     nameof(SeedText), nameof(CurrentHex), nameof(SelectedPreset),
-                     nameof(Red), nameof(Green), nameof(Blue)
-                 }) Notify(property);
+        OnPropertyChanged(nameof(SeedText));
+        OnPropertyChanged(nameof(CurrentHex));
+        OnPropertyChanged(nameof(SelectedPreset));
+        OnPropertyChanged(nameof(Red));
+        OnPropertyChanged(nameof(Green));
+        OnPropertyChanged(nameof(Blue));
     }
 
     private static IReadOnlyList<ThemeSwatch> CreateSwatches(IReadOnlyDictionary<string, Color> colors) =>
@@ -163,13 +163,10 @@ public partial class ThemesViewModel : ViewModelBase, INotifyPropertyChanged {
             .Select(role => new ThemeSwatch(role, colors[role], colors["On" + role])).ToArray();
 
     private void SetError(string message) {
-        _errorMessage = message;
-        Notify(nameof(ErrorMessage));
-        Notify(nameof(HasError));
+        var hadError = HasError;
+        if (SetProperty(ref _errorMessage, message, nameof(ErrorMessage)) && hadError != HasError)
+            OnPropertyChanged(nameof(HasError));
     }
-
-    private void Notify([CallerMemberName] string? propertyName = null) =>
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 
     private sealed class ThemeCommand(Action execute) : ICommand {
         public event EventHandler? CanExecuteChanged {
