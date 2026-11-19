@@ -3,5 +3,6 @@
         x:Class="Scaffold.Resources.Themes.UrsaResources"
         xmlns:semi="https://irihi.tech/semi">
     <semi:SemiTheme Locale="zh-CN" />
+    <semi:ColorPickerSemiTheme />
     <semi:UrsaSemiTheme Locale="zh-CN" />
 </Styles>

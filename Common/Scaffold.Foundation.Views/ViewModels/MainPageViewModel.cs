@@ -30,27 +30,46 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     private string? _notice;
     public string Brand { get; private set; } = "Admin Portal";
     public string VersionLabel => $"V {typeof(MainPageViewModel).Assembly.GetName().Version?.ToString(3)}";
-    public string? Notice { get => _notice; private set => SetProperty(ref _notice, value); }
-    public bool Collapsed { get => _collapsed; set => SetProperty(ref _collapsed, value); }
+
+    public string? Notice {
+        get => _notice;
+        private set => SetProperty(ref _notice, value);
+    }
+
+    public bool Collapsed {
+        get => _collapsed;
+        set => SetProperty(ref _collapsed, value);
+    }
+
     public string? Search {
         get => _search;
-        set { if (SetProperty(ref _search, value)) OnPropertyChanged(nameof(VisibleGroups)); }
+        set {
+            if (SetProperty(ref _search, value)) OnPropertyChanged(nameof(VisibleGroups));
+        }
     }
-    public IEnumerable<RouteGroup> VisibleGroups => string.IsNullOrWhiteSpace(Search) ? _groups :
-        _groups.Select(group => group.Title.Contains(Search.Trim(), StringComparison.OrdinalIgnoreCase) ? group :
-            group with { Items = group.Items.Where(item => item.Title.Contains(Search.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray() })
+
+    public IEnumerable<RouteGroup> VisibleGroups => string.IsNullOrWhiteSpace(Search)
+        ? _groups
+        : _groups.Select(group =>
+                group.Title.Contains(Search.Trim(), StringComparison.OrdinalIgnoreCase)
+                    ? group
+                    : group with {
+                        Items = group.Items.Where(item =>
+                            item.Title.Contains(Search.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray()
+                    })
             .Where(group => group.Items.Length != 0);
 
     [RelayCommand]
     private void Navigate(Route item) {
         if (!item.CanNavigate) return;
         if (!_regions.RequestNavigate("MainContent", item.Target, result => {
-            if (result.Result == true) {
-                if (_current != null) _current.IsCurrent = false;
-                _current = item;
-                item.IsCurrent = true;
-                Notice = null;
-            } else Notice = result.Error?.Message;
+                if (result.Result == true) {
+                    if (_current != null) _current.IsCurrent = false;
+                    _current = item;
+                    item.IsCurrent = true;
+                    Notice = null;
+                }
+                else Notice = result.Error?.Message;
             })) Notice = "内容区域尚未就绪。";
     }
 
@@ -61,20 +80,31 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     public partial MainPageViewModel();
 
     public void ConstructionInitialization() {
-        JsonSerialization.ReadJson<SidebarConfig>(Path.Combine(AppContext.BaseDirectory, "router.json"), RouteJsonContext.Default.Options)
+        JsonSerialization.ReadJson<SidebarConfig>(Path.Combine(AppContext.BaseDirectory, "router.json"),
+                RouteJsonContext.Default.Options)
             .Match(config => {
-                if (config.Groups == null || config.Groups.Any(group => group?.Title == null || group.Items == null || group.Items.Any(item => string.IsNullOrWhiteSpace(item?.Title) || string.IsNullOrWhiteSpace(item.Module) || string.IsNullOrWhiteSpace(item.Target)))) {
+                if (config.Groups == null || config.Groups.Any(group =>
+                        group?.Title == null || group.Items == null || group.Items.Any(item =>
+                            string.IsNullOrWhiteSpace(item?.Title) || string.IsNullOrWhiteSpace(item.Module) ||
+                            string.IsNullOrWhiteSpace(item.Target)))) {
                     Notice = "router.json 中的菜单分组或条目不完整。";
                     return;
                 }
+
                 Brand = config.Brand ?? Brand;
                 var modules = _modules.UsingModules;
-                var containers = _moduleKeys.Containers.ToDictionary(entry => entry.ContainerName, entry => entry.ModuleName);
+                var containers =
+                    _moduleKeys.Containers.ToDictionary(entry => entry.ContainerName, entry => entry.ModuleName);
                 foreach (var item in config.Groups.SelectMany(group => group.Items)) {
-                    var module = containers.TryGetValue(item.Module, out var name) ? modules?.GetValueOrDefault(name) : null;
-                    item.Icon = (module as INavIcon)?.Icon(item.Target) ?? new PathIcon { Data = Geometry.Parse("M2,3 H14 V13 H2 Z M3,5 V12 H13 V5 Z") };
-                    item.CanNavigate = module != null && _navigation.MatchesRegistration(item.Target, item.Module, item.ServiceKey);
+                    var module = containers.TryGetValue(item.Module, out var name)
+                        ? modules?.GetValueOrDefault(name)
+                        : null;
+                    item.Icon = (module as INavIcon)?.Icon(item.Target) ?? new PathIcon
+                        { Data = Geometry.Parse("M2,3 H14 V13 H2 Z M3,5 V12 H13 V5 Z") };
+                    item.CanNavigate = module != null &&
+                                       _navigation.MatchesRegistration(item.Target, item.Module, item.ServiceKey);
                 }
+
                 _groups = config.Groups;
             }, error => { Notice = $"无法读取 router.json：{error.Message}"; });
     }

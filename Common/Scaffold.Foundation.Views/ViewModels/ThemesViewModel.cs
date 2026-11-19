@@ -4,7 +4,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
-using Avalonia.Threading;
 using Scaffold.DiProvider.Attributes;
 using Scaffold.DiProvider.Gen;
 using Scaffold.Mvvm.Mvvm;
@@ -17,7 +16,7 @@ namespace Scaffold.Foundation.Views.ViewModels;
 public partial class ThemesViewModel : ViewModelBase {
     private Color _seed;
     private readonly SolidColorBrush _seedBrush = new();
-    private readonly DispatcherTimer _sliderTimer = new() { Interval = TimeSpan.FromMilliseconds(80) };
+    private bool _hasPendingColor;
     private string _seedText = string.Empty;
     private string _errorMessage = string.Empty;
     private int _selectedMode;
@@ -27,7 +26,6 @@ public partial class ThemesViewModel : ViewModelBase {
 
     [ScaffoldConstructor(ServiceKeyed = "ThemesViewModel", ServiceType = typeof(ThemesViewModel))]
     public ThemesViewModel() {
-        _sliderTimer.Tick += (_, _) => FlushPendingColor();
         ApplySeedCommand = new ThemeCommand(ApplyText);
         ResetCommand = new ThemeCommand(() => {
             ApplyColor(Color.Parse("#6750A4"));
@@ -54,7 +52,6 @@ public partial class ThemesViewModel : ViewModelBase {
         get => _seedText;
         set {
             if (_seedText == value) return;
-            FlushPendingColor();
             _seedText = value;
             SetError(string.Empty);
             OnPropertyChanged();
@@ -83,19 +80,15 @@ public partial class ThemesViewModel : ViewModelBase {
         }
     }
 
-    public double Red {
-        get => _seed.R;
-        set => ApplyChannel(value, 0);
-    }
-
-    public double Green {
-        get => _seed.G;
-        set => ApplyChannel(value, 1);
-    }
-
-    public double Blue {
-        get => _seed.B;
-        set => ApplyChannel(value, 2);
+    public Color SeedColor {
+        get => _seed;
+        set {
+            var color = Color.FromRgb(value.R, value.G, value.B);
+            if (color == _seed) return;
+            _seed = color;
+            _hasPendingColor = true;
+            RefreshSeed();
+        }
     }
 
     private void ApplyText() {
@@ -108,25 +101,12 @@ public partial class ThemesViewModel : ViewModelBase {
         ApplyColor(color);
     }
 
-    private void ApplyChannel(double value, int channel) {
-        if (!double.IsFinite(value)) return;
-        var component = (byte)Math.Round(Math.Clamp(value, 0, 255));
-        var color = Color.FromRgb(channel == 0 ? component : _seed.R,
-            channel == 1 ? component : _seed.G, channel == 2 ? component : _seed.B);
-        if (color == _seed) return;
-        _seed = color;
-        RefreshSeed();
-        if (!_sliderTimer.IsEnabled) _sliderTimer.Start();
-    }
-
     public void FlushPendingColor() {
-        if (!_sliderTimer.IsEnabled) return;
-        _sliderTimer.Stop();
-        ApplyColor(_seed);
+        if (_hasPendingColor) ApplyColor(_seed);
     }
 
     private void ApplyColor(Color color) {
-        _sliderTimer.Stop();
+        _hasPendingColor = false;
         if (!Design.IsDesignMode && color != ThemeManager.CurrentSeedColor) ThemeManager.SetSeedColor(color);
         _seed = color;
         Refresh(Design.IsDesignMode ? DynamicPalette.Create(color) : ThemeManager.CurrentColors);
@@ -153,9 +133,7 @@ public partial class ThemesViewModel : ViewModelBase {
         OnPropertyChanged(nameof(SeedText));
         OnPropertyChanged(nameof(CurrentHex));
         OnPropertyChanged(nameof(SelectedPreset));
-        OnPropertyChanged(nameof(Red));
-        OnPropertyChanged(nameof(Green));
-        OnPropertyChanged(nameof(Blue));
+        OnPropertyChanged(nameof(SeedColor));
     }
 
     private static IReadOnlyList<ThemeSwatch> CreateSwatches(IReadOnlyDictionary<string, Color> colors) =>

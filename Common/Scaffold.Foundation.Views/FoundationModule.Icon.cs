@@ -1,9 +1,8 @@
 ﻿using Scaffold.Mvvm.Desktops;
-
-namespace Scaffold.Foundation.Views;
-
 using Avalonia.Controls;
 using Avalonia.Media;
+
+namespace Scaffold.Foundation.Views;
 
 public partial class FoundationModule : INavIcon {
     public object? Icon(string navKeyed) {

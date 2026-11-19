@@ -58,7 +58,7 @@
                                 Margin="0,0,16,8"
                                 BorderBrush="{DynamicResource ScaffoldOutlineBrush}" BorderThickness="1" />
                         <StackPanel Spacing="4" Margin="0,0,24,8" VerticalAlignment="Center">
-                            <TextBlock Classes="note" Text="当前应用" />
+                            <TextBlock Classes="note" Text="颜色预览" />
                             <TextBlock Text="{Binding CurrentHex}" FontSize="22" FontWeight="SemiBold" />
                         </StackPanel>
                         <TextBox Width="150" Text="{Binding SeedText, Mode=TwoWay}" PlaceholderText="#RRGGBB"
@@ -76,25 +76,9 @@
                     </WrapPanel>
                     <TextBlock Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" TextWrapping="Wrap"
                                Foreground="{DynamicResource ScaffoldErrorBrush}" />
-                    <Grid ColumnDefinitions="32,*,40" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
-                        <TextBlock Text="R" VerticalAlignment="Center" />
-                        <Slider Grid.Column="1" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True"
-                                Value="{Binding Red, Mode=TwoWay}" AutomationProperties.Name="红色分量" />
-                        <TextBlock Grid.Column="2" Text="{Binding Red, StringFormat='{}{0:0}'}"
-                                   VerticalAlignment="Center" />
-                        <TextBlock Grid.Row="1" Text="G" VerticalAlignment="Center" />
-                        <Slider Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="255" TickFrequency="1"
-                                IsSnapToTickEnabled="True"
-                                Value="{Binding Green, Mode=TwoWay}" AutomationProperties.Name="绿色分量" />
-                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding Green, StringFormat='{}{0:0}'}"
-                                   VerticalAlignment="Center" />
-                        <TextBlock Grid.Row="2" Text="B" VerticalAlignment="Center" />
-                        <Slider Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="255" TickFrequency="1"
-                                IsSnapToTickEnabled="True"
-                                Value="{Binding Blue, Mode=TwoWay}" AutomationProperties.Name="蓝色分量" />
-                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding Blue, StringFormat='{}{0:0}'}"
-                                   VerticalAlignment="Center" />
-                    </Grid>
+                    <ColorView x:Name="SeedPicker" Theme="{DynamicResource SimpleColorView}" HorizontalAlignment="Left"
+                               Color="{Binding SeedColor, Mode=TwoWay}" IsAlphaEnabled="False" IsAlphaVisible="False"
+                               AutomationProperties.Name="主题种子色盘" />
                     <ComboBox ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset, Mode=TwoWay}"
                               PlaceholderText="自定义种子色 · 也可选择快捷配色" HorizontalAlignment="Stretch"
                               AutomationProperties.Name="快捷种子色">
@@ -104,7 +88,7 @@
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
-                    <TextBlock Classes="note" Text="拖动 RGB 滑块实时换色；HEX 输入后按 Enter 或点击应用。只接受不透明的 #RRGGBB。" />
+                    <TextBlock Classes="note" Text="拖动色盘或色相条预览颜色，松手后应用主题。也可输入 #RRGGBB 后按 Enter 应用。" />
                 </StackPanel>
             </Border>
             <Border Classes="card">
