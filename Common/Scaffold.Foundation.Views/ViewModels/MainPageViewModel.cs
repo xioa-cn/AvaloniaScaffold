@@ -44,23 +44,24 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     public string? Search {
         get => _search;
         set {
-            if (SetProperty(ref _search, value)) OnPropertyChanged(nameof(VisibleGroups));
+            if (!SetProperty(ref _search, value)) return;
+            var query = value?.Trim() ?? "";
+            foreach (var group in _groups) group.Filter(query);
+            OnPropertyChanged(nameof(VisibleGroups));
         }
     }
 
     public IEnumerable<RouteGroup> VisibleGroups => string.IsNullOrWhiteSpace(Search)
         ? _groups
-        : _groups.Select(group =>
-                group.Title.Contains(Search.Trim(), StringComparison.OrdinalIgnoreCase)
-                    ? group
-                    : group with {
-                        Items = group.Items.Where(item =>
-                            item.Title.Contains(Search.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray()
-                    })
-            .Where(group => group.Items.Length != 0);
+        : _groups.Where(group => group.Items.Any(item => item.Visible));
 
     [RelayCommand]
     private async Task NavigateAsync(Route item) {
+        if (item.IsFolder) {
+            item.Toggle(Collapsed || !item.ShowChildren);
+            Collapsed = false;
+            return;
+        }
         if (!item.CanNavigate) return;
         var result = await _regions.RequestNavigateAsync("MainContent", item.Target);
         if (result.Result == true) {
@@ -82,9 +83,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
                 RouteJsonContext.Default.Options)
             .Match(config => {
                 if (config.Groups == null || config.Groups.Any(group =>
-                        group?.Title == null || group.Items == null || group.Items.Any(item =>
-                            string.IsNullOrWhiteSpace(item?.Title) || string.IsNullOrWhiteSpace(item.Module) ||
-                            string.IsNullOrWhiteSpace(item.Target)))) {
+                        group?.Title == null || group.Items == null || !group.Items.All(IsValid))) {
                     Notice = "router.json 中的菜单分组或条目不完整。";
                     return;
                 }
@@ -93,7 +92,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
                 var modules = _modules.UsingModules;
                 var containers =
                     _moduleKeys.Containers.ToDictionary(entry => entry.ContainerName, entry => entry.ModuleName);
-                foreach (var item in config.Groups.SelectMany(group => group.Items)) {
+                foreach (var item in Leaves(config.Groups.SelectMany(group => group.Items))) {
                     var module = containers.TryGetValue(item.Module, out var name)
                         ? modules?.GetValueOrDefault(name)
                         : null;
@@ -105,5 +104,15 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
 
                 _groups = config.Groups;
             }, error => { Notice = $"无法读取 router.json：{error.Message}"; });
+    }
+
+    private static bool IsValid(Route? item) => !string.IsNullOrWhiteSpace(item?.Title) && item.Items != null &&
+        (item.IsFolder ? item.Items.All(IsValid) : !string.IsNullOrWhiteSpace(item.Module) && !string.IsNullOrWhiteSpace(item.Target));
+
+    private static IEnumerable<Route> Leaves(IEnumerable<Route> items) {
+        foreach (var item in items) {
+            if (!item.IsFolder) yield return item;
+            else foreach (var child in Leaves(item.Items)) yield return child;
+        }
     }
 }

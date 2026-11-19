@@ -63,16 +63,21 @@
           "serviceKey": "RoutePage"
         },
         {
-          "title": "团队权限",
-          "module": "Common",
-          "target": "TeamPermissions",
-          "serviceKey": "TeamPermissions"
-        },
-        {
-          "title": "权限",
-          "module": "Common",
-          "target": "AuthPage",
-          "serviceKey": "AuthPage"
+          "title": "权限管理",
+          "items": [
+            {
+              "title": "团队权限",
+              "module": "Common",
+              "target": "TeamPermissions",
+              "serviceKey": "TeamPermissions"
+            },
+            {
+              "title": "权限",
+              "module": "Common",
+              "target": "AuthPage",
+              "serviceKey": "AuthPage"
+            }
+          ]
         },
         {
           "title": "主题设置",

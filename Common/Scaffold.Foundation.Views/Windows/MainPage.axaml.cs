@@ -1,9 +1,11 @@
 ﻿using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Scaffold.DiProvider.Attributes;
 using Scaffold.DiProvider.Gen;
 using Scaffold.Foundation.Views.ViewModels;
+using Scaffold.Foundation.Views.Models;
 
 namespace Scaffold.Foundation.Views.Windows;
 
@@ -15,6 +17,24 @@ public partial class MainPage : UserControl {
     [ScaffoldConstructor(ServiceType = typeof(Control), ServiceKeyed = nameof(MainPage))]
     public MainPage() {
         InitializeComponent();
+    }
+
+    private void OnCompactGroupClick(object? sender, RoutedEventArgs args) {
+        if (sender is not Button { DataContext: RouteGroup group } button || DataContext is not MainPageViewModel vm) return;
+        var menu = new MenuFlyout { Placement = PlacementMode.RightEdgeAlignedTop };
+        foreach (var route in group.Items.Where(route => route.Visible)) menu.Items.Add(CreateMenuItem(route, vm));
+        menu.ShowAt(button);
+    }
+
+    private static MenuItem CreateMenuItem(Route route, MainPageViewModel vm) {
+        var item = new MenuItem { Header = route.Title, IsEnabled = route.IsEnabled };
+        if (route.IsFolder) {
+            foreach (var child in route.Items.Where(child => child.Visible)) item.Items.Add(CreateMenuItem(child, vm));
+        } else {
+            item.Command = vm.NavigateCommand;
+            item.CommandParameter = route;
+        }
+        return item;
     }
 
     private void OnHeaderPointerPressed(object? sender, PointerPressedEventArgs args) {

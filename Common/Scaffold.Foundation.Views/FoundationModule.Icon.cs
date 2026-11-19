@@ -9,6 +9,16 @@ public partial class FoundationModule : INavIcon {
         LineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round
     };
 
+    public static Geometry FolderIconGeometry => field ??= Geometry.Parse(
+        "M2,5 Q2,3 4,3 H8 L10,5 H18 Q20,5 20,7 V15 Q20,17 18,17 H4 Q2,17 2,15 Z").GetWidenedGeometry(IconOutline);
+
+    internal static string GroupIconPath(string title) => title switch {
+        "工作台" => "M3,3 H10 V10 H3 Z M14,3 H21 V10 H14 Z M3,14 H10 V21 H3 Z M14,14 H21 V21 H14 Z",
+        "财务管理" => "M3,3 V21 H22 M8,17 V12 M13,17 V6 M18,17 V9",
+        "系统设置" => "M3,7 H8 M12,7 H21 M3,17 H14 M18,17 H21 M8,4 H12 V10 H8 Z M14,14 H18 V20 H14 Z",
+        _ => "M3,5 H9 L11,7 H21 V19 H3 Z"
+    };
+
     public object? Icon(string navKeyed) {
         var path = navKeyed switch {
             "MainPage" => "M2.5,10 L11,3 L19.5,10 M5,9 V18 Q5,19 6,19 H9 V13 H13 V19 H16 Q17,19 17,18 V9",

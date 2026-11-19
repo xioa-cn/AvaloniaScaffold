@@ -1,12 +1,34 @@
 ﻿using System.Text.Json.Serialization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace Scaffold.Foundation.Views.Models;
 
 public sealed class Route : ObservableObject {
     public required string Title { get; init; }
-    public required string Module { get; init; }
-    public required string Target { get; init; }
+    public string Module { get; init; } = "";
+    public string Target { get; init; } = "";
+    public Route[] Items { get; init => field = value ?? []; } = [];
+    [JsonIgnore] public bool IsFolder => Items.Length != 0;
+    [JsonIgnore] public bool IsEnabled => IsFolder || CanNavigate;
+    private bool _expanded, _searchExpanded, _visible = true;
+    [JsonIgnore] public bool ShowChildren => IsFolder && (_expanded || _searchExpanded);
+    [JsonIgnore] public bool Visible => _visible;
+
+    internal void Toggle(bool open) {
+        _expanded = open;
+        _searchExpanded = false;
+        OnPropertyChanged(nameof(ShowChildren));
+    }
+
+    internal bool Filter(string query, bool includeSubtree) {
+        var matches = includeSubtree || Title.Contains(query, StringComparison.OrdinalIgnoreCase);
+        var childMatches = false;
+        foreach (var child in Items) childMatches |= child.Filter(query, matches);
+        SetProperty(ref _searchExpanded, query.Length > 0 && childMatches, nameof(ShowChildren));
+        SetProperty(ref _visible, matches || childMatches, nameof(Visible));
+        return Visible;
+    }
     public string? ServiceKey { get; init; }
     [JsonIgnore] public object? Icon { get; internal set; }
     [JsonIgnore] public bool CanNavigate { get; internal set; }
@@ -14,7 +36,30 @@ public sealed class Route : ObservableObject {
     [JsonIgnore] public bool IsCurrent { get => _isCurrent; internal set => SetProperty(ref _isCurrent, value); }
 }
 
-public sealed record RouteGroup(string Title, Route[] Items);
+public sealed class RouteGroup(string title, Route[] items) : ObservableObject {
+    [JsonIgnore] public string IconPath => FoundationModule.GroupIconPath(Title);
+    [JsonIgnore] public IRelayCommand ToggleCommand => field ??= new RelayCommand(() => IsExpanded = !IsExpanded);
+    public string Title { get; } = title;
+    public Route[] Items { get; } = items;
+    private bool _expanded = true;
+    private bool? _searchExpanded;
+
+    [JsonIgnore] public bool IsExpanded {
+        get => _searchExpanded ?? _expanded;
+        set {
+            if (_searchExpanded.HasValue) _searchExpanded = value;
+            else _expanded = value;
+            OnPropertyChanged();
+        }
+    }
+
+    internal void Filter(string query) {
+        var matches = Title.Contains(query, StringComparison.OrdinalIgnoreCase);
+        foreach (var item in Items) item.Filter(query, matches);
+        _searchExpanded = query.Length > 0 ? true : null;
+        OnPropertyChanged(nameof(IsExpanded));
+    }
+}
 public sealed record SidebarConfig(string Brand, RouteGroup[] Groups);
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]

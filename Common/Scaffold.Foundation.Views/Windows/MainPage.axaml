@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:regions="using:Scaffold.Mvvm.Region.Services"
              xmlns:local="using:Scaffold.Foundation.Views.Windows"
+             xmlns:foundation="using:Scaffold.Foundation.Views"
              xmlns:vm="using:Scaffold.Foundation.Views.ViewModels"
              xmlns:models="using:Scaffold.Foundation.Views.Models"
              x:DataType="vm:MainPageViewModel"
@@ -9,16 +10,32 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="720"
              x:Class="Scaffold.Foundation.Views.Windows.MainPage">
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="models:Route">
+            <StackPanel IsVisible="{CompiledBinding Visible}">
+                <Button Classes="route" Classes.current="{CompiledBinding IsCurrent}" IsEnabled="{CompiledBinding IsEnabled}"
+                        Command="{CompiledBinding $parent[UserControl].((vm:MainPageViewModel)DataContext).NavigateCommand}"
+                        CommandParameter="{CompiledBinding}" ToolTip.Tip="{CompiledBinding Title}" AutomationProperties.Name="{CompiledBinding Title}">
+                    <Grid ColumnDefinitions="15,*,Auto">
+                        <ContentPresenter Width="15" Height="15" IsVisible="{CompiledBinding !IsFolder}" Content="{CompiledBinding Icon}" />
+                        <PathIcon Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  IsVisible="{CompiledBinding IsFolder}" Data="{x:Static foundation:FoundationModule.FolderIconGeometry}" />
+                        <TextBlock Grid.Column="1" Margin="10,0,0,0" Classes="expanded" VerticalAlignment="Center" Text="{CompiledBinding Title}" />
+                        <Panel Grid.Column="2" Classes="expanded"><PathIcon Classes="disclosure" IsVisible="{CompiledBinding IsFolder}" Classes.open="{CompiledBinding ShowChildren}" /></Panel>
+                    </Grid>
+                </Button>
+                <StackPanel Classes="expanded">
+                    <ItemsControl Margin="12,0,0,0" ItemsSource="{CompiledBinding Items}" IsVisible="{CompiledBinding ShowChildren}" />
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.DataTemplates>
     <Border Background="{DynamicResource ScaffoldBackgroundBrush}"
             CornerRadius="8"
             ClipToBounds="True">
         <Grid ColumnDefinitions="Auto,*"
               RowDefinitions="44,36,*">
             <Grid x:Name="SidebarHoverArea" Grid.RowSpan="3" ZIndex="1" Margin="0,0,-17,0">
-                <Grid.Styles>
-                    <Style Selector="Border#CollapseHandle"><Setter Property="IsVisible" Value="False" /></Style>
-                    <Style Selector="Grid#SidebarHoverArea:pointerover Border#CollapseHandle"><Setter Property="IsVisible" Value="True" /></Style>
-                </Grid.Styles>
             <Border x:Name="NavigationArea" Margin="0,0,17,0"
                     Classes.collapsed="{CompiledBinding Collapsed}"
                     ClipToBounds="True"
@@ -35,7 +52,13 @@
                 <Border.Styles>
                     <Style Selector="Border#NavigationArea"><Setter Property="Width" Value="208" /></Style>
                     <Style Selector="Border#NavigationArea.collapsed"><Setter Property="Width" Value="56" /></Style>
+                    <Style Selector="PathIcon.disclosure">
+                        <Setter Property="Width" Value="8" /><Setter Property="Height" Value="8" />
+                        <Setter Property="Data" Value="M3,1 L4,0 L9,5 L4,10 L3,9 L7,5 Z" />
+                    </Style>
+                    <Style Selector="PathIcon.open"><Setter Property="RenderTransform" Value="rotate(90deg)" /></Style>
                     <Style Selector="Border.collapsed :is(Control).expanded"><Setter Property="IsVisible" Value="False" /></Style>
+                    <Style Selector="Border#NavigationArea:not(.collapsed) ItemsControl.groupClosed"><Setter Property="IsVisible" Value="False" /></Style>
                     <Style Selector="Button.route">
                         <Setter Property="HorizontalAlignment" Value="Stretch" />
                         <Setter Property="HorizontalContentAlignment" Value="Left" />
@@ -45,7 +68,7 @@
                         <Setter Property="Template">
                             <ControlTemplate>
                                 <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Padding="{TemplateBinding Padding}"
-                                                  HorizontalContentAlignment="Left" VerticalContentAlignment="Center" Background="{TemplateBinding Background}"
+                                                  HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" Background="{TemplateBinding Background}"
                                                   BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}" />
                             </ControlTemplate>
                         </Setter>
@@ -82,22 +105,28 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="models:RouteGroup">
                                     <StackPanel Margin="0,10,0,0">
-                                        <TextBlock Classes="expanded" Text="{CompiledBinding Title}" Margin="21,5,0,5" FontSize="12" Opacity="0.75"
-                                                   Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}" />
-                                        <ItemsControl ItemsSource="{CompiledBinding Items}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate x:DataType="models:Route">
-                                                    <Button Classes="route" Classes.current="{CompiledBinding IsCurrent}" IsEnabled="{CompiledBinding CanNavigate}"
-                                                            Command="{CompiledBinding $parent[UserControl].((vm:MainPageViewModel)DataContext).NavigateCommand}"
-                                                            CommandParameter="{CompiledBinding}" ToolTip.Tip="{CompiledBinding Title}" AutomationProperties.Name="{CompiledBinding Title}">
-                                                        <StackPanel Orientation="Horizontal" Spacing="10">
-                                                            <ContentPresenter Width="15" Height="15" Content="{CompiledBinding Icon}" />
-                                                            <TextBlock Classes="expanded" VerticalAlignment="Center" FontWeight="Normal" Text="{CompiledBinding Title}" />
-                                                        </StackPanel>
-                                                    </Button>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
+                                        <Button Classes="route" Height="38" Padding="0" BorderThickness="0"
+                                                IsVisible="{CompiledBinding $parent[UserControl].((vm:MainPageViewModel)DataContext).Collapsed}"
+                                                Click="OnCompactGroupClick" ToolTip.Tip="{CompiledBinding Title}" ToolTip.Placement="Right" AutomationProperties.Name="{CompiledBinding Title}">
+                                            <Viewbox Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <Canvas Width="24" Height="24">
+                                                    <Path Data="{CompiledBinding IconPath}" Stroke="{DynamicResource ScaffoldOnSurfaceBrush}" StrokeThickness="1.8" />
+                                                </Canvas>
+                                            </Viewbox>
+                                        </Button>
+                                        <Button Classes="route expanded" Command="{CompiledBinding ToggleCommand}" AutomationProperties.Name="{CompiledBinding Title}"
+                                                Height="32" Padding="21,0,20,0" BorderThickness="0">
+                                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                                <Viewbox Width="18" Height="18" VerticalAlignment="Center">
+                                                    <Canvas Width="24" Height="24">
+                                                        <Path Data="{CompiledBinding IconPath}" Stroke="{DynamicResource ScaffoldOnSurfaceBrush}" StrokeThickness="1.8" />
+                                                    </Canvas>
+                                                </Viewbox>
+                                                <TextBlock Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" Text="{CompiledBinding Title}" FontSize="12" Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" />
+                                                <PathIcon Grid.Column="2" Classes="disclosure" Classes.open="{CompiledBinding IsExpanded}" Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" />
+                                            </Grid>
+                                        </Button>
+                                        <ItemsControl Classes="expanded" Classes.groupClosed="{CompiledBinding !IsExpanded}" ItemsSource="{CompiledBinding Items}" />
                                     </StackPanel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -121,6 +150,7 @@
             </Border>
 
             <Border x:Name="CollapseHandle" ZIndex="2" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,104,0,0"
+                    IsVisible="{CompiledBinding #SidebarHoverArea.IsPointerOver}"
                     Width="34" Height="34" CornerRadius="17" BoxShadow="0 2 7 0 #25000000" Background="{DynamicResource ScaffoldSurfaceContainerLowestBrush}">
                 <ToggleButton Width="34" Height="34" Padding="0" CornerRadius="17" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                               BorderThickness="1" BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}" Background="Transparent"
