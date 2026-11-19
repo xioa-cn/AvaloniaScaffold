@@ -10,6 +10,17 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="720"
              x:Class="Scaffold.Foundation.Views.Windows.MainPage">
+    <UserControl.Styles>
+        <Style Selector="local|MenuReveal">
+            <Setter Property="ClipToBounds" Value="True" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="local:MenuReveal.Progress" Duration="0:0:0.18" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="local|MenuReveal.open"><Setter Property="Progress" Value="1" /></Style>
+    </UserControl.Styles>
     <UserControl.DataTemplates>
         <DataTemplate DataType="models:Route">
             <StackPanel IsVisible="{CompiledBinding Visible}">
@@ -32,10 +43,9 @@
                         </Panel>
                     </Grid>
                 </Button>
-                <StackPanel Classes="expanded">
-                    <ItemsControl Margin="12,0,0,0" ItemsSource="{CompiledBinding Items}"
-                                  IsVisible="{CompiledBinding ShowChildren}" />
-                </StackPanel>
+                <local:MenuReveal Classes="expanded" Classes.open="{CompiledBinding ShowChildren}" IsEnabled="{CompiledBinding ShowChildren}">
+                    <ItemsControl Margin="12,0,0,0" ItemsSource="{CompiledBinding Items}" />
+                </local:MenuReveal>
             </StackPanel>
         </DataTemplate>
     </UserControl.DataTemplates>
@@ -73,9 +83,6 @@
                             <Setter Property="RenderTransform" Value="rotate(90deg)" />
                         </Style>
                         <Style Selector="Border.collapsed :is(Control).expanded">
-                            <Setter Property="IsVisible" Value="False" />
-                        </Style>
-                        <Style Selector="Border#NavigationArea:not(.collapsed) ItemsControl.groupClosed">
                             <Setter Property="IsVisible" Value="False" />
                         </Style>
                         <Style Selector="Button.route">
@@ -158,7 +165,7 @@
                                             </Button>
                                             <Button Classes="route expanded" Command="{CompiledBinding ToggleCommand}"
                                                     AutomationProperties.Name="{CompiledBinding Title}"
-                                                    Height="32" Padding="21,0,20,0" BorderThickness="0">
+                                                    Height="32" Padding="13,0,20,0" BorderThickness="0">
                                                 <Panel>
                                                 <Grid ColumnDefinitions="Auto,*" IsVisible="{CompiledBinding IsExpanded}">
                                                     <TextBlock VerticalAlignment="Center" Text="{CompiledBinding Title}"
@@ -166,7 +173,7 @@
                                                     <Border Grid.Column="1" Margin="8,0,0,0" Height="1" VerticalAlignment="Center"
                                                             Background="{DynamicResource ScaffoldSurfaceVariantBrush}" />
                                                 </Grid>
-                                                <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{CompiledBinding !IsExpanded}">
+                                                <Grid ColumnDefinitions="Auto,*,Auto" Margin="8,0,0,0" IsVisible="{CompiledBinding !IsExpanded}">
                                                     <Viewbox Width="18" Height="18" VerticalAlignment="Center">
                                                         <Canvas Width="24" Height="24">
                                                             <Path Data="{CompiledBinding IconPath}"
@@ -184,9 +191,9 @@
                                                 </Grid>
                                                 </Panel>
                                             </Button>
-                                            <ItemsControl Classes="expanded"
-                                                          Classes.groupClosed="{CompiledBinding !IsExpanded}"
-                                                          ItemsSource="{CompiledBinding Items}" />
+                                            <local:MenuReveal Classes="expanded" Classes.open="{CompiledBinding IsExpanded}" IsEnabled="{CompiledBinding IsExpanded}">
+                                                <ItemsControl ItemsSource="{CompiledBinding Items}" />
+                                            </local:MenuReveal>
                                         </StackPanel>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
