@@ -5,11 +5,19 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              xmlns:region="clr-namespace:Scaffold.Mvvm.Region.Services;assembly=Scaffold.Mvvm"
              xmlns:vm="clr-namespace:Scaffold.Foundation.Views.ViewModels"
+             xmlns:local="using:Scaffold.Foundation.Views.Windows"
              xmlns:themes="clr-namespace:Scaffold.Resources.Themes;assembly=Scaffold.Resources"
              x:Class="Scaffold.Foundation.Views.Windows.ThemesSettings"
              x:DataType="vm:ThemesViewModel" x:CompileBindings="True"
              Background="{DynamicResource ScaffoldSurfaceBrush}">
     <UserControl.Styles>
+        <Style Selector="ColorView#SeedPicker /template/ ColorSpectrum">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <local:SeedColorPlane HsvColor="{TemplateBinding HsvColor, Mode=TwoWay}" />
+                </ControlTemplate>
+            </Setter>
+        </Style>
         <Style Selector="Border.card">
             <Setter Property="Background" Value="{DynamicResource ScaffoldSurfaceContainerLowBrush}" />
             <Setter Property="CornerRadius" Value="16" />
