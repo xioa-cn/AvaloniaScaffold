@@ -24,6 +24,8 @@ public partial class FoundationModule : ScaffoldModule {
         var navigationService = containerProvider.GetRequiredService<INavigationService>();
         navigationService.Register<Control, MainPage>("MainPage", ScaffoldFoundationViewsCfg.Module, "MainPage");
         navigationService.Register<Control, AuthPage>("AuthPage", ScaffoldFoundationViewsCfg.Module, "AuthPage");
+        navigationService.Register<Control, UserPage>("UserPage", ScaffoldFoundationViewsCfg.Module, "UserPage");
+        navigationService.Register<Control, RoutePage>("RoutePage", ScaffoldFoundationViewsCfg.Module, "RoutePage");
         navigationService.Register<Control, ThemesSettings>("Themes", ScaffoldFoundationViewsCfg.Module,
             "ThemesSettings");
         // var t = containerProvider.GetRequiredService<IAuthorizationPermissionService>();
