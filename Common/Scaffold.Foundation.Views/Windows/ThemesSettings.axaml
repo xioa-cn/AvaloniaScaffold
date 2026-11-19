@@ -39,7 +39,7 @@
             <StackPanel Spacing="8">
                 <TextBlock Text="主题实验室" FontSize="30" FontWeight="Bold"
                            Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" />
-                <TextBlock Classes="note" Text="选一个种子色，让 HCT 为整个界面生成配色。更改即时生效，无需重启。" />
+                <TextBlock Classes="note" Text="种子色用于按钮、选中项和交互提示。页面保持中性底色，更改即时生效。" />
             </StackPanel>
             <Border Classes="card">
                 <StackPanel Spacing="16">

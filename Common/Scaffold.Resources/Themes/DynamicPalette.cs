@@ -18,6 +18,7 @@ public sealed class DynamicPalette {
     private readonly IReadOnlyDictionary<ThemeColorFamily, TonalPalette> _families;
     private readonly Dictionary<(ThemeColorFamily Family, int Tone), Color> _tones = new();
     private readonly object _syncRoot = new();
+    private static readonly TonalPalette Gray = TonalPalette.FromHueAndChroma(0, 0);
 
     private DynamicPalette(Color seedColor) {
         SeedColor = seedColor;
@@ -26,8 +27,8 @@ public sealed class DynamicPalette {
             [ThemeColorFamily.Primary] = TonalPalette.FromHueAndChroma(seed.Hue, 36),
             [ThemeColorFamily.Secondary] = TonalPalette.FromHueAndChroma(seed.Hue, 16),
             [ThemeColorFamily.Tertiary] = TonalPalette.FromHueAndChroma((seed.Hue + 60) % 360, 24),
-            [ThemeColorFamily.Neutral] = TonalPalette.FromHueAndChroma(seed.Hue, 6),
-            [ThemeColorFamily.NeutralVariant] = TonalPalette.FromHueAndChroma(seed.Hue, 8),
+            [ThemeColorFamily.Neutral] = Gray,
+            [ThemeColorFamily.NeutralVariant] = Gray,
             [ThemeColorFamily.Error] = TonalPalette.FromHueAndChroma(25, 84)
         };
         Light = CreateScheme(false);
@@ -80,19 +81,22 @@ public sealed class DynamicPalette {
             colors["On" + name + "Solid"] = GetTone(family, 100);
         }
 
-        colors["Background"] = GetTone(ThemeColorFamily.Neutral, dark ? 6 : 98);
-        colors["OnBackground"] = GetTone(ThemeColorFamily.Neutral, dark ? 90 : 10);
+        static Color GrayLevel(byte level) => Color.FromRgb(level, level, level);
+
+        colors["Background"] = dark ? GrayLevel(0x1E) : Colors.White;
+        colors["OnBackground"] = dark ? GrayLevel(0xD4) : GetTone(ThemeColorFamily.Neutral, 10);
         colors["Surface"] = colors["Background"];
         colors["OnSurface"] = colors["OnBackground"];
         colors["SurfaceVariant"] = GetTone(ThemeColorFamily.NeutralVariant, dark ? 30 : 90);
         colors["OnSurfaceVariant"] = GetTone(ThemeColorFamily.NeutralVariant, dark ? 80 : 30);
-        colors["SurfaceDim"] = GetTone(ThemeColorFamily.Neutral, dark ? 6 : 87);
-        colors["SurfaceBright"] = GetTone(ThemeColorFamily.Neutral, dark ? 24 : 98);
-        colors["SurfaceContainerLowest"] = GetTone(ThemeColorFamily.Neutral, dark ? 4 : 100);
-        colors["SurfaceContainerLow"] = GetTone(ThemeColorFamily.Neutral, dark ? 10 : 96);
-        colors["SurfaceContainer"] = GetTone(ThemeColorFamily.Neutral, dark ? 12 : 94);
-        colors["SurfaceContainerHigh"] = GetTone(ThemeColorFamily.Neutral, dark ? 17 : 92);
-        colors["SurfaceContainerHighest"] = GetTone(ThemeColorFamily.Neutral, dark ? 22 : 90);
+        colors["SurfaceDim"] = dark ? GrayLevel(0x1B) : GetTone(ThemeColorFamily.Neutral, 87);
+        colors["SurfaceBright"] = dark ? GrayLevel(0x40) : GetTone(ThemeColorFamily.Neutral, 98);
+        colors["SurfaceContainerLowest"] = dark ? GrayLevel(0x1B) : GetTone(ThemeColorFamily.Neutral, 100);
+        colors["SurfaceContainerLow"] = dark ? Color.FromRgb(0x25, 0x25, 0x26) : GetTone(ThemeColorFamily.Neutral, 96);
+        colors["SurfaceContainer"] = dark ? GrayLevel(0x2D) : GetTone(ThemeColorFamily.Neutral, 94);
+        colors["SurfaceContainerHigh"] = dark ? GrayLevel(0x33) : GetTone(ThemeColorFamily.Neutral, 92);
+        colors["SurfaceContainerHighest"] = dark ? GrayLevel(0x3C) : GetTone(ThemeColorFamily.Neutral, 90);
+        colors["SidebarSurface"] = colors["Surface"];
         colors["Outline"] = GetTone(ThemeColorFamily.NeutralVariant, dark ? 60 : 50);
         colors["OutlineVariant"] = GetTone(ThemeColorFamily.NeutralVariant, dark ? 30 : 80);
         colors["InverseSurface"] = GetTone(ThemeColorFamily.Neutral, dark ? 90 : 20);

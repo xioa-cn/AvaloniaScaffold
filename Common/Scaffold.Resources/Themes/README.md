@@ -39,7 +39,7 @@ var primaryTone90 = colors.GetTone(ThemeColorFamily.Primary, 90);
 使用 `MaterialColorUtilities` 0.3.0 的 HCT / CAM16 实现（Google Material Color Utilities 的
 社区 C# 移植，Apache-2.0），由 NuGet 保留许可证；不是自行编造的 HSV/RGB 算法。
 采用 MD3 Tonal Spot 的色族参数：Primary C36、Secondary C16、Tertiary hue+60/C24、
-Neutral C6、NeutralVariant C8、Error hue25/C84。色域不允许的目标由 HCT 求解器处理。
+Neutral 和 NeutralVariant 共用无彩度灰阶（C0），Error hue25/C84。色域不允许的目标由 HCT 求解器处理。
 种子色用来决定色相，不保证生成的 Primary 与种子色 RGB 完全相等。
 黑、白和灰色同样可生成色板，但不能从无彩色种子中推断用户偏好的色相。
 
@@ -73,7 +73,7 @@ Neutral C6、NeutralVariant C8、Error hue25/C84。色域不允许的目标由 H
 ## Semi / Ursa 适配边界
 
 原地修改原有 SolidColorBrush，保留 StaticResource 别名、画刷身份与 Opacity。
-主色、辅助色、第三色、交互态、焦点、链接、导航、背景、正文、填充和边框随种子变化。
+主色、辅助色、第三色及使用这些角色的交互态、焦点和链接随种子变化。浅色页面背景为纯白；普通表面、正文和分隔线仅随明暗模式切换，不随种子染色。
 Semi 的实心控件共用白字资源，因此其强调色使用 HCT tone40（悬停35、按下30），对应
 `ScaffoldPrimarySolidBrush`，不直接套用深色 MD3 的 tone80，以免出现浅底白字。
 链接和焦点使用明暗语义 Primary；自定义 MD3 风格页面使用配对的 Scaffold 资源。

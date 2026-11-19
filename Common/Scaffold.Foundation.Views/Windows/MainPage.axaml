@@ -2,31 +2,152 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:regions="using:Scaffold.Mvvm.Region.Services"
              xmlns:vm="using:Scaffold.Foundation.Views.ViewModels"
+             xmlns:models="using:Scaffold.Foundation.Views.Models"
+             x:DataType="vm:MainPageViewModel"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="720"
              x:Class="Scaffold.Foundation.Views.Windows.MainPage">
     <Border Background="{DynamicResource ScaffoldBackgroundBrush}"
-            CornerRadius="16"
+            CornerRadius="8"
             ClipToBounds="True">
-        <Grid ColumnDefinitions="200,*"
+        <Grid ColumnDefinitions="Auto,*"
               RowDefinitions="44,36,*">
-            <Border x:Name="NavigationArea"
-                    Grid.RowSpan="3"
-                    Background="{DynamicResource ScaffoldPrimaryContainerBrush}"
-                    BorderBrush="{DynamicResource ScaffoldPrimaryBrush}"
-                    BorderThickness="1"
-                    CornerRadius="16,0,0,16">
-                <Grid x:Name="NavigationHost" />
+            <Grid x:Name="SidebarHoverArea" Grid.RowSpan="3" ZIndex="1" Margin="0,0,-17,0">
+                <Grid.Styles>
+                    <Style Selector="Border#CollapseHandle"><Setter Property="IsVisible" Value="False" /></Style>
+                    <Style Selector="Grid#SidebarHoverArea:pointerover Border#CollapseHandle"><Setter Property="IsVisible" Value="True" /></Style>
+                </Grid.Styles>
+            <Border x:Name="NavigationArea" Margin="0,0,17,0"
+                    Classes.collapsed="{CompiledBinding Collapsed}"
+                    ClipToBounds="True"
+                    ZIndex="1"
+                    Background="{DynamicResource ScaffoldSidebarSurfaceBrush}"
+                    BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}"
+                    BorderThickness="0,0,1,0"
+                    CornerRadius="8,0,0,8">
+                <Border.Transitions>
+                    <Transitions>
+                        <DoubleTransition Property="Width" Duration="0:0:0.2" Easing="CubicEaseOut" />
+                    </Transitions>
+                </Border.Transitions>
+                <Border.Styles>
+                    <Style Selector="Border#NavigationArea"><Setter Property="Width" Value="208" /></Style>
+                    <Style Selector="Border#NavigationArea.collapsed"><Setter Property="Width" Value="56" /></Style>
+                    <Style Selector="Border.collapsed :is(Control).expanded"><Setter Property="IsVisible" Value="False" /></Style>
+                    <Style Selector="Button.route">
+                        <Setter Property="HorizontalAlignment" Value="Stretch" />
+                        <Setter Property="HorizontalContentAlignment" Value="Left" />
+                        <Setter Property="Padding" Value="20,0" />
+                        <Setter Property="FontSize" Value="13" />
+                        <Setter Property="Height" Value="38" />
+                        <Setter Property="Template">
+                            <ControlTemplate>
+                                <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Padding="{TemplateBinding Padding}"
+                                                  HorizontalContentAlignment="Left" VerticalContentAlignment="Center" Background="{TemplateBinding Background}"
+                                                  BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}" />
+                            </ControlTemplate>
+                        </Setter>
+                        <Setter Property="BorderThickness" Value="3,0,0,0" />
+                        <Setter Property="BorderBrush" Value="Transparent" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnSurfaceBrush}" />
+                    </Style>
+                    <Style Selector="Button.route:pointerover"><Setter Property="Background" Value="{DynamicResource ScaffoldSurfaceContainerLowBrush}" /></Style>
+                    <Style Selector="Button.route:disabled"><Setter Property="Foreground" Value="{DynamicResource ScaffoldOnSurfaceVariantBrush}" /></Style>
+                    <Style Selector="Border.collapsed Button.route"><Setter Property="Padding" Value="16,0" /></Style>
+                    <Style Selector="Button.route.current">
+                        <Setter Property="Background" Value="{DynamicResource ScaffoldPrimaryContainerBrush}" />
+                        <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource ScaffoldPrimaryBrush}" />
+                    </Style>
+                </Border.Styles>
+                <Grid x:Name="NavigationHost" RowDefinitions="Auto,Auto,*,Auto,Auto">
+                    <Grid Height="60" Margin="18,0,12,0">
+                        <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                            <Ellipse Width="18" Height="18" Fill="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
+                            <TextBlock Classes="expanded" Text="{CompiledBinding Brand}" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid Grid.Row="1" Classes="expanded" Margin="19,3,18,8">
+                        <TextBox Height="32" MinHeight="0" CornerRadius="6" FontSize="12" Padding="26,0,6,0" VerticalContentAlignment="Center"
+                                 BorderThickness="1" BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}" Background="{DynamicResource ScaffoldSurfaceBrush}"
+                                 PlaceholderText="搜索菜单" AutomationProperties.Name="搜索菜单" Text="{CompiledBinding Search, Mode=TwoWay}" />
+                        <PathIcon Width="12" Height="12" Margin="9,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False" Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}"
+                                  Data="M6,0 A6,6 0 1 0 9.6,10.8 L14.6,15.8 L15.8,14.6 L10.8,9.6 A6,6 0 0 0 6,0 Z M6,1.5 A4.5,4.5 0 1 1 6,10.5 A4.5,4.5 0 1 1 6,1.5 Z" />
+                    </Grid>
+                    <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{CompiledBinding VisibleGroups}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:RouteGroup">
+                                    <StackPanel Margin="0,10,0,0">
+                                        <TextBlock Classes="expanded" Text="{CompiledBinding Title}" Margin="21,5,0,5" FontSize="12" Opacity="0.75"
+                                                   Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}" />
+                                        <ItemsControl ItemsSource="{CompiledBinding Items}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="models:Route">
+                                                    <Button Classes="route" Classes.current="{CompiledBinding IsCurrent}" IsEnabled="{CompiledBinding CanNavigate}"
+                                                            Command="{CompiledBinding $parent[UserControl].((vm:MainPageViewModel)DataContext).NavigateCommand}"
+                                                            CommandParameter="{CompiledBinding}" ToolTip.Tip="{CompiledBinding Title}" AutomationProperties.Name="{CompiledBinding Title}">
+                                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                                            <PathIcon Width="15" Height="15" Data="{CompiledBinding Icon}" />
+                                                            <TextBlock Classes="expanded" VerticalAlignment="Center" FontWeight="Normal" Text="{CompiledBinding Title}" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <TextBlock Grid.Row="3" Classes="expanded" Margin="8,0" Text="{CompiledBinding Notice}" TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldErrorBrush}" />
+                    <StackPanel Grid.Row="4">
+                        <Border Classes="expanded" Height="48" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}" Padding="20,0">
+                            <TextBlock Text="{CompiledBinding VersionLabel}" VerticalAlignment="Center" FontSize="13" />
+                        </Border>
+                        <Border Height="52" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}" Padding="14,0">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <TextBlock Grid.Column="1" Classes="expanded" VerticalAlignment="Center" Margin="6,0" FontSize="13" Text="管理工作台" />
+                                <Border Grid.Column="2" Width="26" Height="26" CornerRadius="13" Background="{DynamicResource ScaffoldSurfaceVariantBrush}">
+                                    <PathIcon Width="16" Height="16" Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}" Data="M8,1 A3,3 0 1 0 8,7 A3,3 0 1 0 8,1 Z M1,15 C1,7 15,7 15,15 Z" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Grid>
             </Border>
 
+            <Border x:Name="CollapseHandle" ZIndex="2" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,104,0,0"
+                    Width="34" Height="34" CornerRadius="17" BoxShadow="0 2 7 0 #25000000" Background="{DynamicResource ScaffoldSurfaceContainerLowestBrush}">
+                <ToggleButton Width="34" Height="34" Padding="0" CornerRadius="17" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                              BorderThickness="1" BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}" Background="Transparent"
+                              ToolTip.Tip="折叠或展开导航" AutomationProperties.Name="折叠或展开导航" IsChecked="{CompiledBinding Collapsed, Mode=TwoWay}">
+                    <ToggleButton.Template>
+                        <ControlTemplate>
+                            <Border Background="{DynamicResource ScaffoldSurfaceContainerLowestBrush}" CornerRadius="17"
+                                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                                <PathIcon Width="10" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" Data="M8,0 L10,2 L4,8 L10,14 L8,16 L0,8 Z" />
+                            </Border>
+                        </ControlTemplate>
+                    </ToggleButton.Template>
+                    <ToggleButton.Styles>
+                        <Style Selector="ToggleButton:checked /template/ PathIcon">
+                            <Setter Property="RenderTransform" Value="rotate(180deg)" />
+                        </Style>
+                    </ToggleButton.Styles>
+                </ToggleButton>
+            </Border>
+            </Grid>
             <Border x:Name="HeaderArea"
                     PointerPressed="OnHeaderPointerPressed"
                     Grid.Column="1"
                     Padding="24,0,0,0"
                     ClipToBounds="True"
                     Background="{DynamicResource ScaffoldSurfaceBrush}"
-                    CornerRadius="0,16,0,0">
+                    CornerRadius="0,8,0,0">
                 <Grid ColumnDefinitions="*,Auto">
                     <Grid x:Name="HeaderHost" Background="Transparent" />
                     <StackPanel Grid.Column="1" Orientation="Horizontal"
@@ -118,9 +239,9 @@
                     Grid.Row="1"
                     Grid.Column="1"
                     Padding="24,0"
-                    Background="{DynamicResource ScaffoldTertiaryContainerBrush}"
-                    BorderBrush="{DynamicResource ScaffoldTertiaryBrush}"
-                    BorderThickness="1">
+                    Background="{DynamicResource ScaffoldSurfaceBrush}"
+                    BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}"
+                    BorderThickness="0,0,0,1">
                 <Grid x:Name="BreadcrumbHost" />
             </Border>
 
@@ -129,9 +250,7 @@
                     Grid.Column="1"
                     Padding="24"
                     Background="{DynamicResource ScaffoldSurfaceBrush}"
-                    BorderBrush="{DynamicResource ScaffoldOutlineBrush}"
-                    BorderThickness="1"
-                    CornerRadius="0,0,16,0">
+                    CornerRadius="0,0,8,0">
                 <ContentControl x:Name="ContentHost"
                                 HorizontalContentAlignment="Stretch"
                                 VerticalContentAlignment="Stretch"
