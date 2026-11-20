@@ -1,0 +1,8 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:foundation="using:Scaffold.Foundation.Views" xmlns:local="using:Scaffold.Foundation.Views.Windows" x:Class="Scaffold.Foundation.Views.Windows.AboutPage">
+    <StackPanel Margin="24" Spacing="12">
+        <TextBlock FontSize="30" FontWeight="Bold" Text="{CompiledBinding MainPage_Settings_About, Source={x:Static foundation:LangSource.Instance}}" />
+        <TextBlock Text="{CompiledBinding MainPage_Navigation_Brand, Source={x:Static foundation:LangSource.Instance}}" />
+        <TextBlock Text="{x:Static local:AboutPage.VersionLabel}" />
+    </StackPanel>
+</UserControl>

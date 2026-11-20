@@ -1,0 +1,7 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:foundation="using:Scaffold.Foundation.Views" x:Class="Scaffold.Foundation.Views.Windows.NotificationsPage">
+    <StackPanel Margin="24" Spacing="16">
+        <TextBlock FontSize="30" FontWeight="Bold" Text="{CompiledBinding MainPage_Settings_Notifications, Source={x:Static foundation:LangSource.Instance}}" />
+        <TextBlock Text="{CompiledBinding MainPage_Settings_EmptyNotifications, Source={x:Static foundation:LangSource.Instance}}" />
+    </StackPanel>
+</UserControl>

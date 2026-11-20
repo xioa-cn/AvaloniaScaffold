@@ -1,5 +1,6 @@
 ﻿{
   "MainPage": {
+    "Settings": { "Title": "设置", "Language": "语言设置", "Theme": "主题", "LanguageLabel": "语言", "Notifications": "通知", "About": "关于", "EmptyNotifications": "暂无通知" },
     "SearchMenu": "搜索菜单",
     "Workspace": "管理工作台",
     "ToggleNavigation": "折叠或展开导航",

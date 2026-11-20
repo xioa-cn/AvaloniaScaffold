@@ -1,0 +1,11 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:foundation="using:Scaffold.Foundation.Views"
+             x:Class="Scaffold.Foundation.Views.Windows.LanguageSettings">
+    <StackPanel Margin="24" Spacing="16" HorizontalAlignment="Left">
+        <TextBlock FontSize="30" FontWeight="Bold"
+                   Text="{CompiledBinding MainPage_Settings_Language, Source={x:Static foundation:LangSource.Instance}}" />
+        <ComboBox MinWidth="240" Loaded="OnLanguagePickerLoaded"
+                  AutomationProperties.Name="{CompiledBinding MainPage_Settings_Language, Source={x:Static foundation:LangSource.Instance}}" />
+    </StackPanel>
+</UserControl>

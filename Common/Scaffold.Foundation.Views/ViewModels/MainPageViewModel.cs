@@ -33,6 +33,8 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     public string Brand { get; private set; } = "Admin Portal";
     public PageCaption BrandCaption => PageCaption.ForNavigation(Brand);
     public string VersionLabel => $"V {typeof(MainPageViewModel).Assembly.GetName().Version?.ToString(3)}";
+    public Route? SettingsRoute => Leaves(_groups.SelectMany(group => group.Items))
+        .FirstOrDefault(route => route.Module == "Common" && route.Target == "Themes" && route.CanNavigate);
 
     public string? Notice {
         get => _invalidRoutes ? LangSource.Instance.MainPage_Errors_InvalidRoutes : _readError != null

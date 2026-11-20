@@ -1,5 +1,6 @@
 ﻿{
   "MainPage": {
+    "Settings": { "Title": "Settings", "Language": "Language settings", "Theme": "Theme", "LanguageLabel": "Language", "Notifications": "Notifications", "About": "About", "EmptyNotifications": "No notifications" },
     "SearchMenu": "Search menu",
     "Workspace": "Admin workspace",
     "ToggleNavigation": "Collapse or expand navigation",

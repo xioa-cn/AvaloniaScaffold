@@ -1,5 +1,6 @@
 ﻿{
   "MainPage": {
+    "Settings": { "Title": "Paramètres", "Language": "Langue", "Theme": "Thème", "LanguageLabel": "Langue", "Notifications": "Notifications", "About": "À propos", "EmptyNotifications": "Aucune notification" },
     "SearchMenu": "Rechercher dans le menu",
     "Workspace": "Espace d’administration",
     "ToggleNavigation": "Réduire ou développer le volet de navigation",
