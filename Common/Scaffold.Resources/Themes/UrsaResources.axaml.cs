@@ -89,6 +89,11 @@ public partial class UrsaResources : Styles {
             SetToken(tokens, entry.Key, entry.Value);
         }
 
+        if (dark) {
+            tokens["ButtonDefaultPrimaryForeground"] = tokens["ScaffoldPrimaryBrush"];
+            tokens["ButtonDefaultSecondaryForeground"] = tokens["ScaffoldSecondaryBrush"];
+        }
+
         SetToken(tokens, "Seed", palette.SeedColor);
         SetToken(tokens, "NavLogoEdgeCore", dark ? palette.GetTone(ThemeColorFamily.Primary, 95) : scheme["OnPrimary"]);
         SetToken(tokens, "NavLogoSheen", dark ? palette.GetTone(ThemeColorFamily.Primary, 85) : scheme["PrimaryContainer"]);

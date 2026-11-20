@@ -44,12 +44,13 @@
         </DataTemplate>
     </UserControl.DataTemplates>
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="24" Spacing="20" MaxWidth="1000" HorizontalAlignment="Stretch">
+        <StackPanel Margin="24" Spacing="20">
             <StackPanel Spacing="8">
                 <TextBlock Text="{CompiledBinding ThemesSettings_ThemeLab, Source={x:Static foundation:LangSource.Instance}}" FontSize="30" FontWeight="Bold"
                            Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" />
                 <TextBlock Classes="note" Text="{CompiledBinding ThemesSettings_ThemeIntro, Source={x:Static foundation:LangSource.Instance}}" />
             </StackPanel>
+            <Grid x:Name="Workspace" ColumnDefinitions="*,0" RowDefinitions="Auto,Auto,Auto,Auto">
             <Border Classes="card">
                 <StackPanel Spacing="16">
                     <TextBlock Classes="section" Text="{CompiledBinding ThemesSettings_AppearanceSection, Source={x:Static foundation:LangSource.Instance}}" />
@@ -63,7 +64,7 @@
                     <TextBlock Classes="note" Text="{CompiledBinding ThemesSettings_AppearanceHelp, Source={x:Static foundation:LangSource.Instance}}" />
                 </StackPanel>
             </Border>
-            <Border Classes="card">
+            <Border Grid.Row="1" Classes="card" Margin="0,16,0,0">
                 <StackPanel Spacing="16">
                     <TextBlock Classes="section" Text="{CompiledBinding ThemesSettings_SeedSection, Source={x:Static foundation:LangSource.Instance}}" />
                     <WrapPanel>
@@ -104,7 +105,7 @@
                     <TextBlock Classes="note" Text="{CompiledBinding ThemesSettings_PickerHelp, Source={x:Static foundation:LangSource.Instance}}" />
                 </StackPanel>
             </Border>
-            <Border Classes="card">
+            <Border Grid.Row="2" Classes="card" Margin="0,16,0,0">
                 <StackPanel Spacing="16">
                     <TextBlock Classes="section" Text="{CompiledBinding ThemesSettings_PreviewSection, Source={x:Static foundation:LangSource.Instance}}" />
                     <Border Background="{DynamicResource ScaffoldPrimaryContainerBrush}" CornerRadius="12" Padding="16">
@@ -127,7 +128,7 @@
                     <ProgressBar Minimum="0" Maximum="100" Value="65" Height="8" />
                 </StackPanel>
             </Border>
-            <Border Classes="card">
+            <Border x:Name="Palette" Classes="card" Grid.Row="3" Margin="0,16,0,0" VerticalAlignment="Top">
                 <StackPanel Spacing="16">
                     <TextBlock Classes="section" Text="{CompiledBinding ThemesSettings_PaletteSection, Source={x:Static foundation:LangSource.Instance}}" />
                     <TextBlock Classes="note" Text="{CompiledBinding ThemesSettings_PaletteHelp, Source={x:Static foundation:LangSource.Instance}}" />
@@ -143,6 +144,7 @@
                     </Grid>
                 </StackPanel>
             </Border>
+            </Grid>
             <TextBlock Classes="note" Text="{CompiledBinding ThemesSettings_ThemeSessionNote, Source={x:Static foundation:LangSource.Instance}}" />
         </StackPanel>
     </ScrollViewer>
