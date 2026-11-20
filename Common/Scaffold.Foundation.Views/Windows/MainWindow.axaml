@@ -11,7 +11,10 @@
         Width="{CompiledBinding WindowWidth, Mode=OneTime}"
         Height="{CompiledBinding WindowHeight, Mode=OneTime}"
         WindowStartupLocation="CenterScreen"
-        WindowDecorations="None"
+        WindowDecorations="BorderOnly"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="0"
+        CanResize="True"
         Background="Transparent"
         TransparencyLevelHint="Transparent"
         Title="{CompiledBinding MainPage_Navigation_Brand, Source={x:Static foundation:LangSource.Instance}}">

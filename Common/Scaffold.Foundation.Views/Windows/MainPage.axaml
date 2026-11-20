@@ -484,7 +484,7 @@
                     Background="{DynamicResource ScaffoldSurfaceBrush}"
                     CornerRadius="0,0,8,0">
                 <VisualLayerManager EnableAdornerLayer="True">
-                    <ContentControl Padding="24" ClipToBounds="True" HorizontalContentAlignment="Stretch"
+                    <ContentControl Padding="0,24" ClipToBounds="True" HorizontalContentAlignment="Stretch"
                                     VerticalContentAlignment="Stretch" regions:RegionManager.RegionName="MainContent">
                         <regions:RegionManager.RegionAnimation>
                             <local:NavigationMask Background="{DynamicResource ScaffoldSurfaceBrush}"
