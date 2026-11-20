@@ -27,7 +27,7 @@
                 <Button Classes="route" Classes.current="{CompiledBinding IsCurrent}"
                         IsEnabled="{CompiledBinding IsEnabled}"
                         Command="{CompiledBinding $parent[UserControl].((vm:MainPageViewModel)DataContext).NavigateCommand}"
-                        CommandParameter="{CompiledBinding}" ToolTip.Tip="{CompiledBinding Title}"
+                        CommandParameter="{CompiledBinding}"
                         AutomationProperties.Name="{CompiledBinding Title}">
                     <Grid ColumnDefinitions="15,*,Auto">
                         <ContentPresenter Width="15" Height="15" IsVisible="{CompiledBinding !IsFolder}"
@@ -152,7 +152,7 @@
                                             <Button Classes="route" Height="38" Padding="0" BorderThickness="0"
                                                     IsVisible="{CompiledBinding $parent[UserControl].((vm:MainPageViewModel)DataContext).Collapsed}"
                                                     Click="OnCompactGroupClick" ToolTip.Tip="{CompiledBinding Title}"
-                                                    ToolTip.Placement="Right"
+                                                    ToolTip.Placement="Right" ToolTip.VerticalOffset="0" ToolTip.HorizontalOffset="4"
                                                     AutomationProperties.Name="{CompiledBinding Title}">
                                                 <Viewbox Width="20" Height="20" HorizontalAlignment="Center"
                                                          VerticalAlignment="Center">
