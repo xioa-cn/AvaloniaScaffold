@@ -10,15 +10,12 @@ using Scaffold.Foundation.Views.ViewModels;
 namespace Scaffold.Foundation.Views.Windows;
 
 [Component]
-[ScaffoldView<AuthViewModel>("AuthViewModel")]
+[ScaffoldView<AuthViewModel>(nameof(AuthViewModel))]
 public partial class AuthPage : UserControl {
     [ScaffoldConstructor(ServiceKeyed = nameof(AuthPage), ServiceType = typeof(Control),
         ServiceLifetime = ServiceLifetime.Transient)]
     public AuthPage() {
         InitializeComponent();
-        Loaded += (_, _) => {
-            if (DataContext is AuthViewModel vm) vm.RefreshCommand.Execute(null);
-        };
     }
 
     private async void OnCreate(object? sender, RoutedEventArgs args) => await OpenEditorAsync(null);

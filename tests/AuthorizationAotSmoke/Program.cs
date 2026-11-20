@@ -13,6 +13,12 @@ try {
     await using var provider = parentServices.AddSharedService().BuildServiceProvider(options);
     await using var child = SharedServiceCollection.Instance.AddToChild(new ServiceCollection(), provider).BuildServiceProvider(options);
     await using var scope = child.CreateAsyncScope();
+    var gradeService = scope.ServiceProvider.GetRequiredService<IAuthorizationGradeService>();
+    if ((await gradeService.ListGradesAsync()).Count != 0) throw new Exception("Expected an empty grade list");
+    var initial = await gradeService.CreateGradeAsync(12, "Initial", null);
+    if (!await gradeService.UpdateGradeAsync(initial.Id, "Renamed", null) ||
+        !(await gradeService.ListGradesAsync()).Any(row => row.Id == initial.Id && row.Name == "Renamed") ||
+        !await gradeService.DeleteUnusedGradeAsync(initial.Id)) throw new Exception("Grade service CRUD failed");
     await using var parentScope = provider.CreateAsyncScope();
     if (ReferenceEquals(scope.ServiceProvider.GetRequiredService<IAuthorizationPermissionService>(), parentScope.ServiceProvider.GetRequiredService<IAuthorizationPermissionService>()))
         throw new Exception("父子容器不应共享作用域服务实例");

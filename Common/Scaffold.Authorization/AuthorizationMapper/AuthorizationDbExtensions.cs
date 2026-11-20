@@ -37,6 +37,7 @@ public static class AuthorizationDbExtensions {
         Func<IServiceProvider, AuthorizationSetting> connectionStringFactory) {
         ArgumentNullException.ThrowIfNull(connectionStringFactory);
         return serviceCollection
+            .AddScoped<IAuthorizationGradeService, AuthorizationGradeService>()
             .AddScoped<IAuthorizationPermissionService, AuthorizationPermissionService>()
             .AddScoped<IAuthorizationUserRepository>(provider =>
                 new AuthorizationUserRepository(provider.GetRequiredService<AuthorizationDbContext>()))

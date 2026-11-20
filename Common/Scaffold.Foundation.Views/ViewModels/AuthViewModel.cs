@@ -2,53 +2,52 @@
 using Scaffold.DiProvider.Attributes;
 using Scaffold.DiProvider.Gen;
 using Scaffold.Mvvm.Mvvm;
+using Scaffold.Mvvm.Navigation;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Scaffold.Authorization.AuthorizationMapper;
 using Scaffold.Authorization.AuthorizationMapper.Mapper;
 using Scaffold.Authorization.AuthorizationMapper.Services;
 
 namespace Scaffold.Foundation.Views.ViewModels;
 
 [Component]
-public partial class AuthViewModel : ViewModelBase {
-    private readonly IServiceScopeFactory _scopes;
+public partial class AuthViewModel : ViewModelBase, INavigationAware {
+    private readonly IAuthorizationGradeService _grades;
     private List<AuthorizationGrade> _all = [];
     public IReadOnlyList<int> PageSizeOptions { get; } = [5, 10, 20, 50, 100];
-    [ObservableProperty] private int _pageSize = 10;
+    [ObservableProperty] public partial int PageSize { get; set; } = 10;
     private AuthorizationGrade[] _matches = [];
-    [ObservableProperty] private int _currentPage = 1;
-    [ObservableProperty] private int _pageCount;
+    [ObservableProperty] public partial int CurrentPage { get; set; } = 1;
+    [ObservableProperty] public partial int PageCount { get; set; }
     private AuthorizationGrade? _target;
-    private bool _schemaReady;
-    [ObservableProperty] private string _search = "";
-    [ObservableProperty] private IReadOnlyList<AuthorizationGrade> _rows = [];
+    [ObservableProperty] public partial string Search { get; set; } = "";
+    [ObservableProperty] public partial IReadOnlyList<AuthorizationGrade> Rows { get; set; } = [];
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasLevelError)),
      NotifyPropertyChangedFor(nameof(IsLevelValid)), NotifyPropertyChangedFor(nameof(ShowFormError))]
-    private string _level = "";
+    public partial string Level { get; set; } = "";
 
     public bool IsLevelValid => int.TryParse(Level, out _);
     public bool HasLevelError => !string.IsNullOrEmpty(Level) && !IsLevelValid;
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowFormError))]
-    private string _gradeName = "";
+    public partial string GradeName { get; set; } = "";
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowFormError))]
-    private string? _description;
+    public partial string? Description { get; set; }
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowFormError))]
-    private bool _saveAttempted;
+    public partial bool SaveAttempted { get; set; }
 
     private bool IsFormValid => IsLevelValid && !string.IsNullOrWhiteSpace(GradeName) &&
                                 GradeName.Trim().Length <= 64 && Description is not { Length: > 512 };
 
     public bool ShowFormError => SaveAttempted && !IsFormValid;
-    [ObservableProperty] private string? _error;
-    [ObservableProperty] private bool _busy;
-    [ObservableProperty] private bool _editing;
-    [ObservableProperty] private bool _deleting;
-    [ObservableProperty] private bool _creating;
+    [ObservableProperty] public partial string? Error { get; set; }
+    [ObservableProperty] public partial bool Busy { get; set; }
+    [ObservableProperty] public partial bool Editing { get; set; }
+    [ObservableProperty] public partial bool Deleting { get; set; }
+    [ObservableProperty] public partial bool Creating { get; set; }
     public bool Empty => Rows.Count == 0;
     partial void OnRowsChanged(IReadOnlyList<AuthorizationGrade> value) => OnPropertyChanged(nameof(Empty));
     partial void OnSearchChanged(string value) => Filter(resetPage: true);
@@ -56,7 +55,11 @@ public partial class AuthViewModel : ViewModelBase {
     partial void OnPageSizeChanged(int value) => UpdatePagination(resetPage: true);
 
     [ScaffoldConstructor(ServiceKeyed = nameof(AuthViewModel), ServiceLifetime = ServiceLifetime.Transient)]
-    public AuthViewModel(IServiceScopeFactory scopes) => _scopes = scopes;
+    public AuthViewModel(IAuthorizationGradeService grades) => _grades = grades;
+
+    public bool IsNavigationTarget(NavigationContext navigationContext) => true;
+    public void OnNavigatedTo(NavigationContext navigationContext) => RefreshCommand.Execute(null);
+    public void OnNavigatedFrom(NavigationContext navigationContext) { }
 
     private void Filter(bool resetPage = false) {
         var term = Search?.Trim() ?? "";
@@ -76,21 +79,12 @@ public partial class AuthViewModel : ViewModelBase {
 
     private void ShowPage() => Rows = _matches.Skip((CurrentPage - 1) * PageSize).Take(PageSize).ToArray();
 
-    private async Task RunAsync(Func<IAuthorizationPermissionService, Task> action) {
+    private async Task RunAsync(Func<Task> action) {
         if (Busy) return;
         Busy = true;
         Error = null;
         try {
-            await using var scope = _scopes.CreateAsyncScope();
-            if (!_schemaReady) {
-                var context = scope.ServiceProvider.GetRequiredService<AuthorizationDbContext>();
-                if (!context.Database.DbMaintenance.IsAnyTable(nameof(AuthorizationGrade), false) ||
-                    !context.Database.DbMaintenance.IsAnyTable(nameof(AuthorizationUser), false))
-                    context.EnsureSqliteSchema();
-                _schemaReady = true;
-            }
-
-            await action(scope.ServiceProvider.GetRequiredService<IAuthorizationPermissionService>());
+            await action();
         }
         catch (Exception exception) {
             Error = exception.GetBaseException().Message;
@@ -100,8 +94,8 @@ public partial class AuthViewModel : ViewModelBase {
         }
     }
 
-    private async Task ReadAsync(IAuthorizationPermissionService service) {
-        _all = await service.ListGradesAsync();
+    private async Task ReadAsync() {
+        _all = await _grades.ListGradesAsync();
         Filter();
     }
 
@@ -137,7 +131,7 @@ public partial class AuthViewModel : ViewModelBase {
     }
 
     [RelayCommand]
-    private Task SaveAsync() => RunAsync(async service => {
+    private Task SaveAsync() => RunAsync(async () => {
         var lang = LangSource.Instance;
         if (!Editing) return;
         SaveAttempted = true;
@@ -150,26 +144,26 @@ public partial class AuthViewModel : ViewModelBase {
                 return;
             }
 
-            await service.CreateGradeAsync(number, GradeName.Trim(), detail);
+            await _grades.CreateGradeAsync(number, GradeName.Trim(), detail);
         }
-        else if (!await service.UpdateGradeAsync(_target.Id, GradeName.Trim(), detail)) {
+        else if (!await _grades.UpdateGradeAsync(_target.Id, GradeName.Trim(), detail)) {
             Error = lang.AuthPage_Missing;
             return;
         }
 
         Cancel();
-        await ReadAsync(service);
+        await ReadAsync();
     });
 
     [RelayCommand]
-    private Task DeleteAsync() => RunAsync(async service => {
+    private Task DeleteAsync() => RunAsync(async () => {
         if (!Deleting || _target == null) return;
-        if (!await service.DeleteUnusedGradeAsync(_target.Id)) {
+        if (!await _grades.DeleteUnusedGradeAsync(_target.Id)) {
             Error = LangSource.Instance.AuthPage_DeleteBlocked;
             return;
         }
 
         Cancel();
-        await ReadAsync(service);
+        await ReadAsync();
     });
 }

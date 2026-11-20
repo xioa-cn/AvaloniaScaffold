@@ -6,34 +6,16 @@ namespace Scaffold.Authorization.AuthorizationMapper.Services;
 
 /// <summary>使用调用方作用域中的用户仓储、等级仓储和工作单元执行授权操作。</summary>
 public sealed class AuthorizationPermissionService(IAuthorizationUserRepository users,
-    IAuthorizationGradeRepository grades, IUnitOfWork<AuthorizationDbContext> unitOfWork, AuthorizationDbContext context) : IAuthorizationPermissionService {
-    public Task<List<AuthorizationGrade>> ListGradesAsync() => grades.Query().OrderBy(grade => grade.Level).ToListAsync();
+    IAuthorizationGradeRepository grades, IUnitOfWork<AuthorizationDbContext> unitOfWork, IAuthorizationGradeService gradeService) : IAuthorizationPermissionService {
+    public Task<List<AuthorizationGrade>> ListGradesAsync() => gradeService.ListGradesAsync();
 
-    public async Task<bool> UpdateGradeAsync(int id, string name, string? description) {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        var grade = await grades.FindAsync([id]);
-        if (grade == null) return false;
-        grade.Name = name;
-        grade.Description = description;
-        grades.Update(grade);
-        return await unitOfWork.SaveChangesAsync() > 0;
-    }
+    public Task<bool> UpdateGradeAsync(int id, string name, string? description) => gradeService.UpdateGradeAsync(id, name, description);
 
-    public async Task<bool> DeleteUnusedGradeAsync(int id) => await context.Database.Ado.ExecuteCommandAsync("""
-        DELETE FROM AuthorizationGrade WHERE Id = @id AND NOT EXISTS
-        (SELECT 1 FROM AuthorizationUser WHERE AuthorizationUser.Level = AuthorizationGrade.Level)
-        """, new SqlSugar.SugarParameter("@id", id)) > 0;
+    public Task<bool> DeleteUnusedGradeAsync(int id) => gradeService.DeleteUnusedGradeAsync(id);
 
     /// <inheritdoc />
-    public async Task<AuthorizationGrade> CreateGradeAsync(int level, string name, string? description = null,
-        CancellationToken cancellationToken = default) {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        var grade = new AuthorizationGrade { Level = level, Name = name, Description = description };
-        // Add 此刻只登记操作；SaveChangesAsync 才执行 INSERT，并把数据库分配的 Id 写回 grade。
-        grades.Add(grade);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
-        return grade;
-    }
+    public Task<AuthorizationGrade> CreateGradeAsync(int level, string name, string? description = null,
+        CancellationToken cancellationToken = default) => gradeService.CreateGradeAsync(level, name, description, cancellationToken);
 
     /// <inheritdoc />
     public async Task SetUserGradeAsync(int userId, int level, CancellationToken cancellationToken = default) {
