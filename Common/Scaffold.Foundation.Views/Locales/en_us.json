@@ -1,0 +1,94 @@
+﻿{
+  "MainPage": {
+    "SearchMenu": "Search menu",
+    "Workspace": "Admin workspace",
+    "ToggleNavigation": "Collapse or expand navigation",
+    "SwitchingPage": "Switching pages",
+    "Navigation": {
+      "Brand": "Admin Portal",
+      "Workspace": "Workspace",
+      "Dashboard": "Dashboard",
+      "Customers": "Customers",
+      "Orders": "Orders",
+      "Contracts": "Contracts",
+      "Invoices": "Invoices",
+      "Finance": "Finance",
+      "Reports": "Financial reports",
+      "System": "System settings",
+      "Users": "User management",
+      "Routes": "Route management",
+      "Permissions": "Permission management",
+      "Team": "Team permissions",
+      "Auth": "Permissions",
+      "Themes": "Theme settings"
+    },
+    "Errors": {
+      "InvalidRoutes": "A menu group or item in router.json is incomplete.",
+      "RouteReadError": "Could not read router.json: {0}"
+    }
+  },
+  "MainWindow": {
+    "PinWindow": "Always on top",
+    "TogglePinWindow": "Toggle always on top",
+    "ToggleFullScreen": "Toggle full screen",
+    "Minimize": "Minimize",
+    "Maximize": "Maximize",
+    "RestoreWindow": "Restore",
+    "CloseWindow": "Close"
+  },
+  "ThemesSettings": {
+    "ThemeLab": "Theme lab",
+    "ThemeIntro": "The seed color highlights buttons, selections, and interactive elements. The background stays neutral. Changes apply immediately.",
+    "AppearanceSection": "01 / Appearance",
+    "AppearanceMode": "Appearance mode",
+    "AppearanceHelp": "Switching modes keeps your seed color. System mode follows your device settings.",
+    "SeedSection": "02 / Dynamic seed color",
+    "ColorPreview": "Color preview",
+    "SeedHex": "Seed color hex value",
+    "ApplyColor": "Apply color",
+    "ResetColor": "Restore defaults",
+    "SeedPicker": "Theme seed color picker",
+    "CustomSeed": "Custom seed color or preset",
+    "PresetColor": "Seed color preset",
+    "PickerHelp": "Drag the picker or hue slider to preview a color. Release to apply it, or enter #RRGGBB and press Enter.",
+    "PreviewSection": "03 / Live control preview",
+    "PreviewHeading": "One seed, a complete palette",
+    "PreviewHelp": "Background and text colors are paired. Try the Semi controls below to compare interactive and disabled states.",
+    "ThemeButton": "Themed button",
+    "DisabledButton": "Disabled button",
+    "CheckedState": "Checked",
+    "SwitchOn": "On",
+    "SwitchOff": "Off",
+    "FocusHint": "Click here to see the focus border",
+    "PreviewInput": "Themed input preview",
+    "PaletteSection": "04 / Light and dark palettes",
+    "PaletteHelp": "Both palettes are generated together. Each swatch shows its background and foreground colors, regardless of the current mode.",
+    "LightPalette": "Light palette",
+    "DarkPalette": "Dark palette",
+    "ThemeSessionNote": "Changes affect this session only and are not saved. HCT generates the colors; Semi and Ursa provide the control styles.",
+    "Modes": {
+      "System": "System",
+      "Light": "Light",
+      "Dark": "Dark"
+    },
+    "InvalidSeed": "Enter an opaque color in #RRGGBB format, such as #009688. Your theme has not changed.",
+    "Presets": {
+      "Violet": "Iris violet",
+      "Blue": "Sky blue",
+      "Teal": "Teal",
+      "Green": "Forest green",
+      "Amber": "Amber",
+      "Orange": "Warm orange",
+      "Rose": "Rose",
+      "Slate": "Slate"
+    },
+    "Roles": {
+      "Primary": "Primary",
+      "Secondary": "Secondary",
+      "Tertiary": "Tertiary",
+      "PrimaryContainer": "Primary container",
+      "Surface": "Surface",
+      "Error": "Error"
+    }
+  }
+}

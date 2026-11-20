@@ -1,0 +1,94 @@
+﻿{
+  "MainPage": {
+    "SearchMenu": "Rechercher dans le menu",
+    "Workspace": "Espace d’administration",
+    "ToggleNavigation": "Réduire ou développer le volet de navigation",
+    "SwitchingPage": "Changement de page en cours",
+    "Navigation": {
+      "Brand": "Portail d’administration",
+      "Workspace": "Espace de travail",
+      "Dashboard": "Tableau de bord",
+      "Customers": "Clients",
+      "Orders": "Commandes",
+      "Contracts": "Contrats",
+      "Invoices": "Factures",
+      "Finance": "Finances",
+      "Reports": "Rapports financiers",
+      "System": "Paramètres système",
+      "Users": "Gestion des utilisateurs",
+      "Routes": "Gestion des routes",
+      "Permissions": "Gestion des autorisations",
+      "Team": "Autorisations de l’équipe",
+      "Auth": "Autorisations",
+      "Themes": "Paramètres du thème"
+    },
+    "Errors": {
+      "InvalidRoutes": "Un groupe ou un élément du menu est incomplet dans router.json.",
+      "RouteReadError": "Impossible de lire router.json : {0}"
+    }
+  },
+  "MainWindow": {
+    "PinWindow": "Toujours au premier plan",
+    "TogglePinWindow": "Activer ou désactiver le maintien au premier plan",
+    "ToggleFullScreen": "Activer ou quitter le plein écran",
+    "Minimize": "Réduire",
+    "Maximize": "Agrandir",
+    "RestoreWindow": "Restaurer",
+    "CloseWindow": "Fermer"
+  },
+  "ThemesSettings": {
+    "ThemeLab": "Atelier de thèmes",
+    "ThemeIntro": "La couleur de base met en valeur les boutons, les sélections et les éléments interactifs. Le fond reste neutre. Les modifications s’appliquent immédiatement.",
+    "AppearanceSection": "01 / Apparence",
+    "AppearanceMode": "Mode d’affichage",
+    "AppearanceHelp": "Changer de mode ne modifie pas la couleur de base. Le mode système suit les réglages de votre appareil.",
+    "SeedSection": "02 / Couleur de base dynamique",
+    "ColorPreview": "Aperçu de la couleur",
+    "SeedHex": "Valeur hexadécimale de la couleur de base",
+    "ApplyColor": "Appliquer la couleur",
+    "ResetColor": "Rétablir les valeurs par défaut",
+    "SeedPicker": "Sélecteur de couleur de base du thème",
+    "CustomSeed": "Couleur personnalisée ou prédéfinie",
+    "PresetColor": "Couleur de base prédéfinie",
+    "PickerHelp": "Faites glisser le curseur dans le nuancier ou sur la barre de teinte pour prévisualiser une couleur. Relâchez pour l’appliquer, ou saisissez un code au format #RRGGBB et appuyez sur Entrée.",
+    "PreviewSection": "03 / Aperçu interactif des composants",
+    "PreviewHeading": "Une couleur, toute une palette",
+    "PreviewHelp": "À chaque fond correspond une couleur de texte. Essayez les composants Semi ci-dessous pour comparer leurs états actif et désactivé.",
+    "ThemeButton": "Bouton du thème",
+    "DisabledButton": "Bouton désactivé",
+    "CheckedState": "Coché",
+    "SwitchOn": "Activé",
+    "SwitchOff": "Désactivé",
+    "FocusHint": "Cliquez ici pour voir le contour du champ actif",
+    "PreviewInput": "Aperçu du champ de saisie",
+    "PaletteSection": "04 / Palettes claire et sombre",
+    "PaletteHelp": "Les deux palettes sont générées ensemble. Chaque échantillon présente sa couleur de fond et sa couleur de premier plan, quel que soit le mode d’affichage.",
+    "LightPalette": "Palette claire",
+    "DarkPalette": "Palette sombre",
+    "ThemeSessionNote": "Les modifications ne valent que pour cette session et ne sont pas enregistrées. HCT génère les couleurs ; Semi et Ursa fournissent les styles des composants.",
+    "Modes": {
+      "System": "Système",
+      "Light": "Clair",
+      "Dark": "Sombre"
+    },
+    "InvalidSeed": "Saisissez une couleur opaque au format #RRGGBB, par exemple #009688. Le thème n’a pas été modifié.",
+    "Presets": {
+      "Violet": "Violet iris",
+      "Blue": "Bleu ciel",
+      "Teal": "Bleu canard",
+      "Green": "Vert forêt",
+      "Amber": "Ambre",
+      "Orange": "Orange chaud",
+      "Rose": "Rose",
+      "Slate": "Gris ardoise"
+    },
+    "Roles": {
+      "Primary": "Primaire",
+      "Secondary": "Secondaire",
+      "Tertiary": "Tertiaire",
+      "PrimaryContainer": "Conteneur primaire",
+      "Surface": "Surface",
+      "Error": "Erreur"
+    }
+  }
+}

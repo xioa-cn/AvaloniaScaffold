@@ -1,6 +1,7 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:foundation="using:Scaffold.Foundation.Views"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Scaffold.Foundation.Views.Windows.MainWindow"
@@ -13,6 +14,6 @@
         WindowDecorations="None"
         Background="Transparent"
         TransparencyLevelHint="Transparent"
-        Title="MainWindow">
+        Title="{CompiledBinding MainPage_Navigation_Brand, Source={x:Static foundation:LangSource.Instance}}">
     <!-- <windows:MainPage /> -->
 </Window>

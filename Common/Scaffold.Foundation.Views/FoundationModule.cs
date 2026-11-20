@@ -5,10 +5,12 @@ using Scaffold.DiProvider.Attributes;
 using Scaffold.DiProvider.Gen;
 using Scaffold.Foundation.Views.Windows;
 using Scaffold.Mvvm.Module;
+using Scaffold.Mvvm.Mvvm;
 using Scaffold.Mvvm.Navigation;
 
 namespace Scaffold.Foundation.Views;
 
+[LanguageDetection(Source = "Locales", Instance = true, Generator = "LangSource")]
 [SingletonModule]
 [ModuleName("Common")]
 public partial class FoundationModule : ScaffoldModule {

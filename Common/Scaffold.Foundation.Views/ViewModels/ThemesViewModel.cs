@@ -7,6 +7,7 @@ using Avalonia.Styling;
 using Scaffold.DiProvider.Attributes;
 using Scaffold.DiProvider.Gen;
 using Scaffold.Mvvm.Mvvm;
+using Scaffold.Foundation.Views.Models;
 using Scaffold.Resources.Themes;
 
 namespace Scaffold.Foundation.Views.ViewModels;
@@ -18,9 +19,9 @@ public partial class ThemesViewModel : ViewModelBase {
     private readonly SolidColorBrush _seedBrush = new();
     private bool _hasPendingColor;
     private string _seedText = string.Empty;
-    private string _errorMessage = string.Empty;
+    private bool _hasError;
     private int _selectedMode;
-    private ThemePaletteInfo? _selectedPreset;
+    private ThemePreset? _selectedPreset;
     private IReadOnlyList<ThemeSwatch> _lightSwatches = Array.Empty<ThemeSwatch>();
     private IReadOnlyList<ThemeSwatch> _darkSwatches = Array.Empty<ThemeSwatch>();
 
@@ -39,26 +40,24 @@ public partial class ThemesViewModel : ViewModelBase {
 
     public ICommand ApplySeedCommand { get; }
     public ICommand ResetCommand { get; }
-    public IReadOnlyList<ThemePaletteInfo> Presets => ThemePalettes.All;
-    public IReadOnlyList<string> Modes { get; } = new[] { "跟随系统", "浅色", "深色" };
+    public IReadOnlyList<ThemePreset> Presets { get; } = ThemePalettes.All.Select(preset => new ThemePreset(preset)).ToArray();
     public IReadOnlyList<ThemeSwatch> LightSwatches => _lightSwatches;
     public IReadOnlyList<ThemeSwatch> DarkSwatches => _darkSwatches;
     public SolidColorBrush SeedBrush => _seedBrush;
     public string CurrentHex => $"#{_seed.R:X2}{_seed.G:X2}{_seed.B:X2}";
-    public string ErrorMessage => _errorMessage;
-    public bool HasError => _errorMessage.Length > 0;
+    public bool HasError { get => _hasError; private set => SetProperty(ref _hasError, value); }
 
     public string SeedText {
         get => _seedText;
         set {
             if (_seedText == value) return;
             _seedText = value;
-            SetError(string.Empty);
+            HasError = false;
             OnPropertyChanged();
         }
     }
 
-    public ThemePaletteInfo? SelectedPreset {
+    public ThemePreset? SelectedPreset {
         get => _selectedPreset;
         set {
             if (value is null || _selectedPreset == value) return;
@@ -94,7 +93,7 @@ public partial class ThemesViewModel : ViewModelBase {
     private void ApplyText() {
         var input = SeedText?.Trim() ?? string.Empty;
         if (input.Length != 7 || input[0] != '#' || !Color.TryParse(input, out var color)) {
-            SetError("请输入 #RRGGBB 格式的不透明颜色，例如 #009688。当前主题未改变。");
+            HasError = true;
             return;
         }
 
@@ -129,7 +128,7 @@ public partial class ThemesViewModel : ViewModelBase {
         _seedBrush.Color = _seed;
         _seedText = CurrentHex;
         _selectedPreset = Presets.FirstOrDefault(preset => preset.SeedColor == _seed);
-        SetError(string.Empty);
+        HasError = false;
         OnPropertyChanged(nameof(SeedText));
         OnPropertyChanged(nameof(CurrentHex));
         OnPropertyChanged(nameof(SelectedPreset));
@@ -139,12 +138,6 @@ public partial class ThemesViewModel : ViewModelBase {
     private static IReadOnlyList<ThemeSwatch> CreateSwatches(IReadOnlyDictionary<string, Color> colors) =>
         new[] { "Primary", "Secondary", "Tertiary", "PrimaryContainer", "Surface", "Error" }
             .Select(role => new ThemeSwatch(role, colors[role], colors["On" + role])).ToArray();
-
-    private void SetError(string message) {
-        var hadError = HasError;
-        if (SetProperty(ref _errorMessage, message, nameof(ErrorMessage)) && hadError != HasError)
-            OnPropertyChanged(nameof(HasError));
-    }
 
     private sealed class ThemeCommand(Action execute) : ICommand {
         public event EventHandler? CanExecuteChanged {
@@ -157,9 +150,15 @@ public partial class ThemesViewModel : ViewModelBase {
     }
 }
 
+public sealed class ThemePreset(ThemePaletteInfo preset) {
+    public Color SeedColor => preset.SeedColor;
+    public PageCaption Caption { get; } = PageCaption.ForTheme(preset.Palette.ToString());
+}
+
 public sealed class ThemeSwatch(string name, Color background, Color foreground) : INotifyPropertyChanged {
     public event PropertyChangedEventHandler? PropertyChanged;
     public string Name { get; } = name;
+    public PageCaption Caption { get; } = PageCaption.ForTheme(name);
     public string Hex => $"#{Background.Color.R:X2}{Background.Color.G:X2}{Background.Color.B:X2}";
     public SolidColorBrush Background { get; } = new(background);
     public SolidColorBrush Foreground { get; } = new(foreground);

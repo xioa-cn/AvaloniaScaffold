@@ -6,6 +6,7 @@ namespace Scaffold.Foundation.Views.Models;
 
 public sealed class Route : ObservableObject {
     public required string Title { get; init; }
+    [JsonIgnore] public PageCaption Caption => field ??= PageCaption.ForNavigation(Title);
     public string Module { get; init; } = "";
     public string Target { get; init; } = "";
     public Route[] Items { get; init => field = value ?? []; } = [];
@@ -22,7 +23,7 @@ public sealed class Route : ObservableObject {
     }
 
     internal bool Filter(string query, bool includeSubtree) {
-        var matches = includeSubtree || Title.Contains(query, StringComparison.OrdinalIgnoreCase);
+        var matches = includeSubtree || Caption.Text.Contains(query, StringComparison.OrdinalIgnoreCase);
         var childMatches = false;
         foreach (var child in Items) childMatches |= child.Filter(query, matches);
         SetProperty(ref _searchExpanded, query.Length > 0 && childMatches, nameof(ShowChildren));
@@ -40,6 +41,7 @@ public sealed class RouteGroup(string title, Route[] items) : ObservableObject {
     [JsonIgnore] public string IconPath => FoundationModule.GroupIconPath(Title);
     [JsonIgnore] public IRelayCommand ToggleCommand => field ??= new RelayCommand(() => IsExpanded = !IsExpanded);
     public string Title { get; } = title;
+    [JsonIgnore] public PageCaption Caption => field ??= PageCaption.ForNavigation(Title);
     public Route[] Items { get; } = items;
     private bool _expanded = true;
     private bool? _searchExpanded;
@@ -54,7 +56,7 @@ public sealed class RouteGroup(string title, Route[] items) : ObservableObject {
     }
 
     internal void Filter(string query) {
-        var matches = Title.Contains(query, StringComparison.OrdinalIgnoreCase);
+        var matches = Caption.Text.Contains(query, StringComparison.OrdinalIgnoreCase);
         foreach (var item in Items) item.Filter(query, matches);
         _searchExpanded = query.Length > 0 ? true : null;
         OnPropertyChanged(nameof(IsExpanded));

@@ -27,7 +27,8 @@ public partial class MainPage : UserControl {
     }
 
     private static MenuItem CreateMenuItem(Route route, MainPageViewModel vm) {
-        var item = new MenuItem { Header = route.Title, IsEnabled = route.IsEnabled };
+        var item = new MenuItem { IsEnabled = route.IsEnabled };
+        item.Bind(MenuItem.HeaderProperty, new Avalonia.Data.Binding(nameof(PageCaption.Text)) { Source = route.Caption });
         if (route.IsFolder) {
             foreach (var child in route.Items.Where(child => child.Visible)) item.Items.Add(CreateMenuItem(child, vm));
         } else {

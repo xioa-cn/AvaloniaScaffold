@@ -1,0 +1,94 @@
+﻿{
+  "MainPage": {
+    "SearchMenu": "搜索菜单",
+    "Workspace": "管理工作台",
+    "ToggleNavigation": "折叠或展开导航",
+    "SwitchingPage": "正在切换页面",
+    "Navigation": {
+      "Brand": "管理门户",
+      "Workspace": "工作台",
+      "Dashboard": "仪表盘",
+      "Customers": "客户管理",
+      "Orders": "订单中心",
+      "Contracts": "合同管理",
+      "Invoices": "发票管理",
+      "Finance": "财务管理",
+      "Reports": "财务报表",
+      "System": "系统设置",
+      "Users": "用户管理",
+      "Routes": "路由管理",
+      "Permissions": "权限管理",
+      "Team": "团队权限",
+      "Auth": "权限",
+      "Themes": "主题设置"
+    },
+    "Errors": {
+      "InvalidRoutes": "router.json 中的菜单分组或条目不完整。",
+      "RouteReadError": "无法读取 router.json：{0}"
+    }
+  },
+  "MainWindow": {
+    "PinWindow": "窗口置顶",
+    "TogglePinWindow": "切换窗口置顶",
+    "ToggleFullScreen": "进入或退出全屏",
+    "Minimize": "最小化",
+    "Maximize": "最大化",
+    "RestoreWindow": "还原",
+    "CloseWindow": "关闭"
+  },
+  "ThemesSettings": {
+    "ThemeLab": "主题实验室",
+    "ThemeIntro": "种子色用于按钮、选中项和交互提示。页面保持中性底色，更改即时生效。",
+    "AppearanceSection": "01 / 外观模式",
+    "AppearanceMode": "外观模式",
+    "AppearanceHelp": "明暗切换保留当前种子色；跟随系统使用设备的外观设置。",
+    "SeedSection": "02 / 动态种子色",
+    "ColorPreview": "颜色预览",
+    "SeedHex": "种子色 HEX",
+    "ApplyColor": "应用颜色",
+    "ResetColor": "恢复默认",
+    "SeedPicker": "主题种子色盘",
+    "CustomSeed": "自定义种子色 · 也可选择快捷配色",
+    "PresetColor": "快捷种子色",
+    "PickerHelp": "拖动色盘或色相条预览颜色，松手后应用主题。也可输入 #RRGGBB 后按 Enter 应用。",
+    "PreviewSection": "03 / 控件实时预览",
+    "PreviewHeading": "一个种子，整套配色",
+    "PreviewHelp": "背景与文字使用配对的动态资源。下方展示 Semi 控件的交互与禁用状态。",
+    "ThemeButton": "主题按钮",
+    "DisabledButton": "禁用按钮",
+    "CheckedState": "选中状态",
+    "SwitchOn": "已开启",
+    "SwitchOff": "已关闭",
+    "FocusHint": "点击这里查看焦点边框",
+    "PreviewInput": "主题输入框预览",
+    "PaletteSection": "04 / 明暗语义色板",
+    "PaletteHelp": "两套色板同时生成。色块展示真实的背景/前景配对，与当前外观模式无关。",
+    "LightPalette": "LIGHT / 浅色",
+    "DarkPalette": "DARK / 深色",
+    "ThemeSessionNote": "此 Demo 修改本次应用会话的全局主题，不写入配置文件。HCT 决定配色，控件外观仍由 Semi / Ursa 提供。",
+    "Modes": {
+      "System": "跟随系统",
+      "Light": "浅色",
+      "Dark": "深色"
+    },
+    "InvalidSeed": "请输入 #RRGGBB 格式的不透明颜色，例如 #009688。当前主题未改变。",
+    "Presets": {
+      "Violet": "鸢尾紫",
+      "Blue": "晴空蓝",
+      "Teal": "青碧",
+      "Green": "森林绿",
+      "Amber": "琥珀金",
+      "Orange": "暖橘",
+      "Rose": "玫瑰红",
+      "Slate": "岩灰"
+    },
+    "Roles": {
+      "Primary": "主色",
+      "Secondary": "辅助色",
+      "Tertiary": "第三色",
+      "PrimaryContainer": "主色容器",
+      "Surface": "表面色",
+      "Error": "错误色"
+    }
+  }
+}

@@ -28,12 +28,21 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     private string? _search;
     private bool _collapsed;
     private string? _notice;
+    private bool _invalidRoutes;
+    private string? _readError;
     public string Brand { get; private set; } = "Admin Portal";
+    public PageCaption BrandCaption => PageCaption.ForNavigation(Brand);
     public string VersionLabel => $"V {typeof(MainPageViewModel).Assembly.GetName().Version?.ToString(3)}";
 
     public string? Notice {
-        get => _notice;
-        private set => SetProperty(ref _notice, value);
+        get => _invalidRoutes ? LangSource.Instance.MainPage_Errors_InvalidRoutes : _readError != null
+            ? string.Format(LangSource.Instance.MainPage_Errors_RouteReadError, _readError) : _notice;
+        private set {
+            _invalidRoutes = false;
+            _readError = null;
+            _notice = value;
+            OnPropertyChanged();
+        }
     }
 
     public bool Collapsed {
@@ -45,15 +54,19 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
         get => _search;
         set {
             if (!SetProperty(ref _search, value)) return;
-            var query = value?.Trim() ?? "";
-            foreach (var group in _groups) group.Filter(query);
-            OnPropertyChanged(nameof(VisibleGroups));
+            FilterGroups();
         }
     }
 
     public IEnumerable<RouteGroup> VisibleGroups => string.IsNullOrWhiteSpace(Search)
         ? _groups
         : _groups.Where(group => group.Items.Any(item => item.Visible));
+
+    private void FilterGroups() {
+        var query = Search?.Trim() ?? "";
+        foreach (var group in _groups) group.Filter(query);
+        OnPropertyChanged(nameof(VisibleGroups));
+    }
 
     [RelayCommand]
     private async Task NavigateAsync(Route item) {
@@ -79,12 +92,20 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     public partial MainPageViewModel();
 
     public void ConstructionInitialization() {
+        LangSource.Instance.PropertyChanged += (_, args) => {
+            if ((_invalidRoutes && args.PropertyName == nameof(LangSource.MainPage_Errors_InvalidRoutes)) ||
+                (_readError != null && args.PropertyName == nameof(LangSource.MainPage_Errors_RouteReadError)))
+                OnPropertyChanged(nameof(Notice));
+            if (!string.IsNullOrWhiteSpace(Search) && args.PropertyName?.StartsWith("MainPage_Navigation_", StringComparison.Ordinal) == true)
+                FilterGroups();
+        };
         JsonSerialization.ReadJson<SidebarConfig>(Path.Combine(AppContext.BaseDirectory, "router.json"),
                 RouteJsonContext.Default.Options)
             .Match(config => {
                 if (config.Groups == null || config.Groups.Any(group =>
                         group?.Title == null || group.Items == null || !group.Items.All(IsValid))) {
-                    Notice = "router.json 中的菜单分组或条目不完整。";
+                    _invalidRoutes = true;
+                    OnPropertyChanged(nameof(Notice));
                     return;
                 }
 
@@ -103,7 +124,10 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
                 }
 
                 _groups = config.Groups;
-            }, error => { Notice = $"无法读取 router.json：{error.Message}"; });
+            }, error => {
+                _readError = error.Message;
+                OnPropertyChanged(nameof(Notice));
+            });
     }
 
     private static bool IsValid(Route? item) => !string.IsNullOrWhiteSpace(item?.Title) && item.Items != null &&

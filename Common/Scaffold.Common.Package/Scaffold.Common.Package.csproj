@@ -32,7 +32,6 @@
     <ItemGroup>
         <ProjectReference Include="..\..\Gen\Scaffold.Authorization.Gen\Scaffold.Authorization.Gen.csproj"/>
         <ProjectReference Include="..\..\Gen\Scaffold.DiProvider.Attributes\Scaffold.DiProvider.Attributes.csproj"/>
-        <ProjectReference Include="..\..\Gen\Scaffold.Lang.Gen\Scaffold.Lang.Gen.csproj"/>
     </ItemGroup>
 
 </Project>
