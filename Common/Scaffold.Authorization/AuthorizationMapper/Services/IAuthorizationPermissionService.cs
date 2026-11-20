@@ -4,6 +4,10 @@ namespace Scaffold.Authorization.AuthorizationMapper.Services;
 
 /// <summary>授权模块的业务入口；调用方不需要自己打开连接、创建仓储或提交事务。</summary>
 public interface IAuthorizationPermissionService {
+    Task<List<AuthorizationGrade>> ListGradesAsync();
+    Task<bool> UpdateGradeAsync(int id, string name, string? description);
+    Task<bool> DeleteUnusedGradeAsync(int id);
+
     /// <summary>新增一个等级定义，成功后返回带自增主键的实体。重复的业务等级值会触发唯一索引错误。</summary>
     Task<AuthorizationGrade> CreateGradeAsync(int level, string name, string? description = null,
         CancellationToken cancellationToken = default);

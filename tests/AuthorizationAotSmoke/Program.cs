@@ -39,6 +39,14 @@ try {
     if (grade.Id < 1 || user.Id < 1 || !await service.HasGradeAsync(user.Id, 5) || await service.HasGradeAsync(user.Id, 2))
         throw new Exception("Authorization check failed");
     Console.WriteLine("Authorization SQLite smoke passed");
+    if (await service.DeleteUnusedGradeAsync(grade.Id)) throw new Exception("Assigned grade was deleted");
+    var unused = await service.CreateGradeAsync(6, "Temporary", "Before edit");
+    if (!await service.UpdateGradeAsync(unused.Id, "Updated", "After edit") ||
+        !(await service.ListGradesAsync()).Any(item => item.Id == unused.Id && item.Level == 6 && item.Name == "Updated" && item.Description == "After edit"))
+        throw new Exception("Grade update or list failed");
+    if (!await service.DeleteUnusedGradeAsync(unused.Id) || (await service.ListGradesAsync()).Any(item => item.Id == unused.Id))
+        throw new Exception("Unused grade was not deleted");
+    Console.WriteLine("Permission grade CRUD and assigned-grade protection passed");
 } finally {
     File.Delete(path);
 }

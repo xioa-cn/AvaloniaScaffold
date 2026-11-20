@@ -1,0 +1,17 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:foundation="using:Scaffold.Foundation.Views"
+             xmlns:vm="using:Scaffold.Foundation.Views.ViewModels"
+             xmlns:conv="using:Avalonia.Data.Converters"
+             x:Class="Scaffold.Foundation.Views.Windows.AuthDeleteDialog" x:DataType="vm:AuthViewModel" Width="400">
+    <StackPanel Margin="24" Spacing="12" IsEnabled="{CompiledBinding !Busy}">
+        <TextBlock FontSize="20" FontWeight="SemiBold" Text="{CompiledBinding AuthPage_Delete, Source={x:Static foundation:LangSource.Instance}}" />
+        <TextBlock TextWrapping="Wrap" Text="{CompiledBinding AuthPage_Confirm, Source={x:Static foundation:LangSource.Instance}}" />
+        <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{CompiledBinding GradeName}" />
+        <TextBlock Text="{CompiledBinding Error}" IsVisible="{CompiledBinding Error, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldErrorBrush}" />
+        <StackPanel Margin="0,4,0,0" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Click="OnCancel" Content="{CompiledBinding AuthPage_Cancel, Source={x:Static foundation:LangSource.Instance}}" />
+            <Button Click="OnConfirm" Foreground="{DynamicResource ScaffoldErrorBrush}" Content="{CompiledBinding AuthPage_Delete, Source={x:Static foundation:LangSource.Instance}}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

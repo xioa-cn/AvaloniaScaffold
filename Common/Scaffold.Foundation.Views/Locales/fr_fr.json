@@ -1,4 +1,15 @@
 ﻿{
+  "Pagination": { "Summary": "Page {0} sur {1}", "PageSize": "Lignes par page", "Previous": "Précédente", "Next": "Suivante", "Gap": "…" },
+  "AuthPage": {
+    "DescriptionColumn": "Description",
+    "LevelError": "Le niveau doit être un nombre entier, par exemple 1.",
+    "Title": "Niveaux d’autorisation", "Intro": "Gérez les niveaux d’autorisation attribuables aux utilisateurs. Chaque niveau possède une valeur unique.",
+    "Search": "Rechercher par nom, description ou niveau", "Refresh": "Actualiser", "Create": "Créer une autorisation", "Edit": "Modifier l’autorisation", "Delete": "Supprimer l’autorisation",
+    "Level": "Niveau", "Name": "Nom", "Description": "Description (facultative)", "Save": "Enregistrer", "Cancel": "Annuler", "Actions": "Autres actions",
+    "Empty": "Aucun niveau d’autorisation correspondant", "Confirm": "Supprimer ce niveau d’autorisation ? Cette action est irréversible.",
+    "Invalid": "Saisissez un niveau entier et un nom de 64 caractères maximum. La description est limitée à 512 caractères.",
+    "Duplicate": "Ce niveau existe déjà. Choisissez une autre valeur.", "Missing": "Cet enregistrement n’existe plus. Actualisez la liste.", "DeleteBlocked": "Suppression impossible : ce niveau est attribué à un utilisateur ou n’existe plus."
+  },
   "MainPage": {
     "Settings": { "Title": "Paramètres", "Language": "Langue", "Theme": "Thème", "LanguageLabel": "Langue", "Notifications": "Notifications", "About": "À propos", "EmptyNotifications": "Aucune notification" },
     "SearchMenu": "Rechercher dans le menu",

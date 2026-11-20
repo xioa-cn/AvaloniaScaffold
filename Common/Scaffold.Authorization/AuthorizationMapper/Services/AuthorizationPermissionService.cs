@@ -6,7 +6,24 @@ namespace Scaffold.Authorization.AuthorizationMapper.Services;
 
 /// <summary>使用调用方作用域中的用户仓储、等级仓储和工作单元执行授权操作。</summary>
 public sealed class AuthorizationPermissionService(IAuthorizationUserRepository users,
-    IAuthorizationGradeRepository grades, IUnitOfWork<AuthorizationDbContext> unitOfWork) : IAuthorizationPermissionService {
+    IAuthorizationGradeRepository grades, IUnitOfWork<AuthorizationDbContext> unitOfWork, AuthorizationDbContext context) : IAuthorizationPermissionService {
+    public Task<List<AuthorizationGrade>> ListGradesAsync() => grades.Query().OrderBy(grade => grade.Level).ToListAsync();
+
+    public async Task<bool> UpdateGradeAsync(int id, string name, string? description) {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        var grade = await grades.FindAsync([id]);
+        if (grade == null) return false;
+        grade.Name = name;
+        grade.Description = description;
+        grades.Update(grade);
+        return await unitOfWork.SaveChangesAsync() > 0;
+    }
+
+    public async Task<bool> DeleteUnusedGradeAsync(int id) => await context.Database.Ado.ExecuteCommandAsync("""
+        DELETE FROM AuthorizationGrade WHERE Id = @id AND NOT EXISTS
+        (SELECT 1 FROM AuthorizationUser WHERE AuthorizationUser.Level = AuthorizationGrade.Level)
+        """, new SqlSugar.SugarParameter("@id", id)) > 0;
+
     /// <inheritdoc />
     public async Task<AuthorizationGrade> CreateGradeAsync(int level, string name, string? description = null,
         CancellationToken cancellationToken = default) {

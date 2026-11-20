@@ -1,0 +1,23 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Scaffold.Resources.Controls.PageFooter">
+    <UserControl.Styles>
+        <Style Selector="Button.current">
+            <Setter Property="Background" Value="{DynamicResource ScaffoldPrimaryBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnPrimaryBrush}" />
+        </Style>
+    </UserControl.Styles>
+    <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+        <TextBlock x:Name="Summary" VerticalAlignment="Center" Margin="0,4,12,4" />
+        <StackPanel x:Name="SizeGroup" Orientation="Horizontal" Spacing="6" Margin="0,2,10,2" IsVisible="False">
+            <TextBlock x:Name="SizeLabel" VerticalAlignment="Center" />
+            <ComboBox x:Name="SizePicker" MinWidth="72" SelectionChanged="OnSizeSelected" />
+        </StackPanel>
+        <Button x:Name="Previous" Click="OnPrevious" Margin="2" />
+        <StackPanel x:Name="Numbers" Orientation="Horizontal" VerticalAlignment="Center" />
+        <Button x:Name="Next" Click="OnNext" Margin="2" />
+    </WrapPanel>
+</UserControl>

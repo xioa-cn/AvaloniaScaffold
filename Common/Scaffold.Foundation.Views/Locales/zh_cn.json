@@ -1,4 +1,15 @@
 ﻿{
+  "Pagination": { "Summary": "第 {0} 页 / 共 {1} 页", "PageSize": "每页条数", "Previous": "上一页", "Next": "下一页", "Gap": "…" },
+  "AuthPage": {
+    "DescriptionColumn": "说明",
+    "LevelError": "等级值必须是整数，例如 1。",
+    "Title": "权限等级", "Intro": "管理可分配给用户的权限等级。每个等级都有唯一的等级值。",
+    "Search": "搜索名称、说明或等级值", "Refresh": "刷新", "Create": "创建权限", "Edit": "编辑权限", "Delete": "删除权限",
+    "Level": "等级值", "Name": "权限名称", "Description": "说明（可选）", "Save": "保存", "Cancel": "取消", "Actions": "更多操作",
+    "Empty": "没有匹配的权限等级", "Confirm": "确定删除以下权限等级？此操作不可撤销。",
+    "Invalid": "请填写整数等级值和名称（最多 64 个字符），说明不能超过 512 个字符。",
+    "Duplicate": "该等级值已存在，请使用其他值。", "Missing": "记录已不存在，请刷新列表。", "DeleteBlocked": "无法删除：有用户正在使用此等级，或记录已不存在。"
+  },
   "MainPage": {
     "Settings": { "Title": "设置", "Language": "语言设置", "Theme": "主题", "LanguageLabel": "语言", "Notifications": "通知", "About": "关于", "EmptyNotifications": "暂无通知" },
     "SearchMenu": "搜索菜单",

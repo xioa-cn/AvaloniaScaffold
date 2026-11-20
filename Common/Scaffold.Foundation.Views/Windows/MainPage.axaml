@@ -1,4 +1,5 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:ursa="using:Ursa.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:regions="using:Scaffold.Mvvm.Region.Services"
              xmlns:local="using:Scaffold.Foundation.Views.Windows"
@@ -225,32 +226,58 @@
                         <StackPanel Grid.Row="4">
                             <Border Height="48" BorderThickness="0,1,0,0"
                                     BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}">
-                                <Button Classes="footerSettings" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                <Button Classes="footerSettings" HorizontalAlignment="Stretch"
+                                        VerticalAlignment="Stretch"
                                         HorizontalContentAlignment="Stretch" Padding="14,0" Background="Transparent"
                                         BorderThickness="0" CornerRadius="0" x:Name="SettingsButton"
                                         AutomationProperties.Name="{CompiledBinding MainPage_Settings_Title, Source={x:Static foundation:LangSource.Instance}}">
                                     <Button.Flyout>
-                                        <Flyout Placement="RightEdgeAlignedBottom" FlyoutPresenterClasses="settingsPanel">
+                                        <Flyout Placement="RightEdgeAlignedBottom"
+                                                FlyoutPresenterClasses="settingsPanel">
                                             <ThemeVariantScope RequestedThemeVariant="Dark">
                                                 <StackPanel Width="284" Margin="16,10">
-                                                    <Grid Height="44" Margin="0,0,0,10" ColumnDefinitions="14,*,Auto" ColumnSpacing="8">
-                                                        <PathIcon Width="14" Height="14" Data="{StaticResource SettingsGearGeometry}" Foreground="{DynamicResource ScaffoldPrimaryBrush}" />
-                                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Foreground="White" FontSize="16" FontWeight="SemiBold" Text="{CompiledBinding MainPage_Settings_Title, Source={x:Static foundation:LangSource.Instance}}" />
-                                                        <PathIcon Grid.Column="2" Width="8" Height="5" Foreground="#CCCCCC" Data="M0,0 L4,4 L8,0 L8,2 L4,6 L0,2 Z" />
+                                                    <Grid Height="44" Margin="0,0,0,10" ColumnDefinitions="14,*,Auto"
+                                                          ColumnSpacing="8">
+                                                        <PathIcon Width="14" Height="14"
+                                                                  Data="{StaticResource SettingsGearGeometry}"
+                                                                  Foreground="{DynamicResource ScaffoldPrimaryBrush}" />
+                                                        <TextBlock Grid.Column="1" VerticalAlignment="Center"
+                                                                   Foreground="White" FontSize="16"
+                                                                   FontWeight="SemiBold"
+                                                                   Text="{CompiledBinding MainPage_Settings_Title, Source={x:Static foundation:LangSource.Instance}}" />
+                                                        <PathIcon Grid.Column="2" Width="8" Height="5"
+                                                                  Foreground="#CCCCCC"
+                                                                  Data="M0,0 L4,4 L8,0 L8,2 L4,6 L0,2 Z" />
                                                     </Grid>
                                                     <Border Height="1" Background="#555555" />
                                                     <ItemsControl Loaded="OnSettingsMenuLoaded">
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate x:DataType="local:SettingsMenuEntry">
                                                                 <StackPanel>
-                                                                    <Button Background="Transparent" BorderThickness="0" Height="42" Padding="2,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="OnSettingsEntryClick" IsEnabled="{CompiledBinding Enabled}">
-                                                                        <Grid ColumnDefinitions="16,*,Auto" ColumnSpacing="10">
-                                                                            <PathIcon Width="14" Height="14" Foreground="#F5F5F5" Data="{CompiledBinding Icon}" />
-                                                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Foreground="#F5F5F5" FontWeight="SemiBold" Text="{CompiledBinding Label}" />
-                                                                            <TextBlock Grid.Column="2" VerticalAlignment="Center" Foreground="#D0D0D0" Text="{CompiledBinding Value}" />
+                                                                    <Button Background="Transparent"
+                                                                            BorderThickness="0" Height="42"
+                                                                            Padding="2,0" HorizontalAlignment="Stretch"
+                                                                            HorizontalContentAlignment="Stretch"
+                                                                            Click="OnSettingsEntryClick"
+                                                                            IsEnabled="{CompiledBinding Enabled}">
+                                                                        <Grid ColumnDefinitions="16,*,Auto"
+                                                                              ColumnSpacing="10">
+                                                                            <PathIcon Width="14" Height="14"
+                                                                                    Foreground="#F5F5F5"
+                                                                                    Data="{CompiledBinding Icon}" />
+                                                                            <TextBlock Grid.Column="1"
+                                                                                    VerticalAlignment="Center"
+                                                                                    Foreground="#F5F5F5"
+                                                                                    FontWeight="SemiBold"
+                                                                                    Text="{CompiledBinding Label}" />
+                                                                            <TextBlock Grid.Column="2"
+                                                                                    VerticalAlignment="Center"
+                                                                                    Foreground="#D0D0D0"
+                                                                                    Text="{CompiledBinding Value}" />
                                                                         </Grid>
                                                                     </Button>
-                                                                    <Border Height="1" Background="#555555" IsVisible="{CompiledBinding Divider}" />
+                                                                    <Border Height="1" Background="#555555"
+                                                                            IsVisible="{CompiledBinding Divider}" />
                                                                 </StackPanel>
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
@@ -261,13 +288,15 @@
                                     </Button.Flyout>
                                     <Button.Styles>
                                         <Style Selector="Border.collapsed Button.footerSettings">
-                                            <Setter Property="ToolTip.Tip" Value="{CompiledBinding MainPage_Settings_Title, Source={x:Static foundation:LangSource.Instance}}" />
+                                            <Setter Property="ToolTip.Tip"
+                                                    Value="{CompiledBinding MainPage_Settings_Title, Source={x:Static foundation:LangSource.Instance}}" />
                                             <Setter Property="ToolTip.Placement" Value="Right" />
                                             <Setter Property="ToolTip.VerticalOffset" Value="0" />
                                         </Style>
                                     </Button.Styles>
                                     <Grid ColumnDefinitions="*,26">
-                                        <TextBlock Classes="expanded" Margin="6,0" VerticalAlignment="Center" FontSize="13"
+                                        <TextBlock Classes="expanded" Margin="6,0" VerticalAlignment="Center"
+                                                   FontSize="13"
                                                    Text="{CompiledBinding MainPage_Settings_Title, Source={x:Static foundation:LangSource.Instance}}" />
                                         <PathIcon Grid.Column="1" Width="17" Height="17" HorizontalAlignment="Center"
                                                   Data="{StaticResource SettingsGearGeometry}" />
@@ -568,6 +597,7 @@
                     </ContentControl>
                 </VisualLayerManager>
             </Border>
+            <ursa:OverlayDialogHost HostId="MainDialogs" Grid.ColumnSpan="2" Grid.RowSpan="3" ZIndex="1000" />
         </Grid>
     </Border>
 </UserControl>

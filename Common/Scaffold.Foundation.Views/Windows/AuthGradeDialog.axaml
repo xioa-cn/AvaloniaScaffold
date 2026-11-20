@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:foundation="using:Scaffold.Foundation.Views"
+        xmlns:vm="using:Scaffold.Foundation.Views.ViewModels"
+        xmlns:conv="using:Avalonia.Data.Converters"
+        x:Class="Scaffold.Foundation.Views.Windows.AuthGradeDialog" x:DataType="vm:AuthViewModel"
+        Width="440">
+    <StackPanel Margin="24" Spacing="10" IsEnabled="{CompiledBinding !Busy}">
+        <TextBlock FontSize="20" FontWeight="SemiBold" IsVisible="{CompiledBinding Creating}" Text="{CompiledBinding AuthPage_Create, Source={x:Static foundation:LangSource.Instance}}" />
+        <TextBlock FontSize="20" FontWeight="SemiBold" IsVisible="{CompiledBinding !Creating}" Text="{CompiledBinding AuthPage_Edit, Source={x:Static foundation:LangSource.Instance}}" />
+        <Grid ColumnDefinitions="110,*" ColumnSpacing="12">
+            <StackPanel Spacing="4">
+                <TextBlock Text="{CompiledBinding AuthPage_Level, Source={x:Static foundation:LangSource.Instance}}" />
+                <TextBox Text="{CompiledBinding Level, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{CompiledBinding !Creating}" AutomationProperties.Name="{CompiledBinding AuthPage_Level, Source={x:Static foundation:LangSource.Instance}}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="{CompiledBinding AuthPage_Name, Source={x:Static foundation:LangSource.Instance}}" />
+                <TextBox Text="{CompiledBinding GradeName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="64" AutomationProperties.Name="{CompiledBinding AuthPage_Name, Source={x:Static foundation:LangSource.Instance}}" />
+            </StackPanel>
+        </Grid>
+        <TextBlock IsVisible="{CompiledBinding HasLevelError}" Foreground="{DynamicResource ScaffoldErrorBrush}" TextWrapping="Wrap" Text="{CompiledBinding AuthPage_LevelError, Source={x:Static foundation:LangSource.Instance}}" />
+        <StackPanel Spacing="4">
+            <TextBlock Text="{CompiledBinding AuthPage_Description, Source={x:Static foundation:LangSource.Instance}}" />
+            <TextBox Text="{CompiledBinding Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     MaxLength="512" AcceptsReturn="True" TextWrapping="Wrap"
+                     VerticalContentAlignment="Top" Padding="12,8" MinHeight="80"
+                     AutomationProperties.Name="{CompiledBinding AuthPage_Description, Source={x:Static foundation:LangSource.Instance}}" />
+        </StackPanel>
+        <TextBlock IsVisible="{CompiledBinding ShowFormError}" Text="{CompiledBinding AuthPage_Invalid, Source={x:Static foundation:LangSource.Instance}}" TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldErrorBrush}" />
+        <TextBlock Text="{CompiledBinding Error}" IsVisible="{CompiledBinding Error, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldErrorBrush}" />
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Click="OnCancel" Content="{CompiledBinding AuthPage_Cancel, Source={x:Static foundation:LangSource.Instance}}" />
+            <Button IsEnabled="{CompiledBinding IsLevelValid}" Background="{DynamicResource ScaffoldPrimaryBrush}" Foreground="{DynamicResource ScaffoldOnPrimaryBrush}" Click="OnSave" Content="{CompiledBinding AuthPage_Save, Source={x:Static foundation:LangSource.Instance}}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

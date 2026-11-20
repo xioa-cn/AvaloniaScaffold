@@ -19,4 +19,8 @@
       <ProjectReference Include="..\Scaffold.Resources\Scaffold.Resources.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Compile Remove="LangIncrementalProbe731.cs" />
+    </ItemGroup>
+
 </Project>
