@@ -254,7 +254,7 @@
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate x:DataType="local:SettingsMenuEntry">
                                                                 <StackPanel>
-                                                                    <Button Background="Transparent"
+                                                                    <Button Background="Transparent" CornerRadius="0"
                                                                             BorderThickness="0" Height="42"
                                                                             Padding="2,0" HorizontalAlignment="Stretch"
                                                                             HorizontalContentAlignment="Stretch"
