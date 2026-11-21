@@ -36,7 +36,15 @@ try {
     var grade = await service.CreateGradeAsync(5, "Smoke");
     if (!await context.Grades.AnyAsync(item => item.Id == grade.Id)) throw new Exception("Generated grade repository cannot find saved grade");
     var users = scope.ServiceProvider.GetRequiredService<IRepository<AuthorizationDbContext, AuthorizationUser>>();
-    var user = new AuthorizationUser { Account = "test", Name = "Test", PasswordHash = "not-a-login" };
+    var accounts = scope.ServiceProvider.GetRequiredService<AuthorizationUserService>();
+    const string password = " Smoke-Pass ";
+    if (!await accounts.SaveAsync(null, "login", "Login", 5, password)) throw new Exception("Account creation failed");
+    var saved = (await accounts.ListAsync()).Single();
+    if (saved.GradeName != "Smoke" || (await context.Users.FirstAsync(row => row.Id == saved.Id)).Password != password ||
+        !await accounts.SaveAsync(saved.Id, "login", "Edited", 5, "") || !await accounts.SignInAsync("login", password) ||
+        await accounts.SignInAsync("login", password.Trim()) || !await accounts.DeleteAsync(saved.Id))
+        throw new Exception("Account CRUD or password comparison failed");
+    var user = new AuthorizationUser { Account = "test", Name = "Test", Password = "not-a-login" };
     users.Add(user);
     if (await context.Users.AnyAsync()) throw new Exception("Write was not deferred");
     await context.SaveChangesAsync();

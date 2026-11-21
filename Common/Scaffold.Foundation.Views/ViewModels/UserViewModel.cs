@@ -18,7 +18,8 @@ public partial class UserViewModel : ViewModelBase, INavigationAware {
     private int? _target;
 
     [ScaffoldConstructor(ServiceKeyed = nameof(UserViewModel), ServiceLifetime = ServiceLifetime.Transient)]
-    public UserViewModel(AuthorizationUserService users, IAuthorizationGradeService grades) => (_users, _grades) = (users, grades);
+    public UserViewModel(AuthorizationUserService users, IAuthorizationGradeService grades) =>
+        (_users, _grades) = (users, grades);
 
     [ObservableProperty] public partial bool Busy { get; set; }
     [ObservableProperty] public partial string? Error { get; set; }
@@ -34,8 +35,13 @@ public partial class UserViewModel : ViewModelBase, INavigationAware {
     [ObservableProperty] public partial string Account { get; set; } = "";
     [ObservableProperty] public partial string DisplayName { get; set; } = "";
     [ObservableProperty] public partial string Password { get; set; } = "";
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(Browsing))] public partial bool Editing { get; set; }
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(Browsing))] public partial bool Deleting { get; set; }
+
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Browsing))]
+    public partial bool Editing { get; set; }
+
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Browsing))]
+    public partial bool Deleting { get; set; }
+
     public bool Browsing => !Editing && !Deleting;
     public bool Empty => Rows.Count == 0;
     partial void OnRowsChanged(IReadOnlyList<UserSummary> value) => OnPropertyChanged(nameof(Empty));
@@ -44,24 +50,32 @@ public partial class UserViewModel : ViewModelBase, INavigationAware {
     partial void OnCurrentPageChanged(int value) => ShowPage();
     private bool _lowestPrivilegeFirst;
     public string GradeSortArrow => _lowestPrivilegeFirst ? "↓" : "↑";
-    [RelayCommand] private void ToggleGradeSort() {
+
+    [RelayCommand]
+    private void ToggleGradeSort() {
         _lowestPrivilegeFirst = !_lowestPrivilegeFirst;
         OnPropertyChanged(nameof(GradeSortArrow));
         Filter(true);
     }
+
     private void Filter(bool reset = false) {
         var term = Search.Trim();
         var matches = _all.Where(row => row.Account.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-            row.Name.Contains(term, StringComparison.OrdinalIgnoreCase) || row.GradeLabel.Contains(term, StringComparison.OrdinalIgnoreCase));
-        _matches = (_lowestPrivilegeFirst ? matches.OrderByDescending(row => row.Level) : matches.OrderBy(row => row.Level)).ToArray();
+                                        row.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                                        row.GradeLabel.Contains(term, StringComparison.OrdinalIgnoreCase));
+        _matches = (_lowestPrivilegeFirst
+            ? matches.OrderByDescending(row => row.Level)
+            : matches.OrderBy(row => row.Level)).ToArray();
         UpdatePagination(reset);
     }
+
     private void UpdatePagination(bool reset) {
         PageCount = (int)Math.Ceiling(_matches.Length / (double)PageSize);
         var page = reset ? 1 : Math.Clamp(CurrentPage, 1, Math.Max(1, PageCount));
         if (CurrentPage != page) CurrentPage = page;
         else ShowPage();
     }
+
     private void ShowPage() => Rows = _matches.Skip((CurrentPage - 1) * PageSize).Take(PageSize).ToArray();
 
     public bool IsNavigationTarget(NavigationContext context) => true;
@@ -72,18 +86,32 @@ public partial class UserViewModel : ViewModelBase, INavigationAware {
         if (Busy) return;
         Busy = true;
         Error = null;
-        try { await action(); }
-        catch (Exception) { Error = LangSource.Instance.UserPage_OperationError; }
-        finally { Busy = false; }
+        try {
+            await action();
+        }
+        catch (Exception) {
+            Error = LangSource.Instance.UserPage_OperationError;
+        }
+        finally {
+            Busy = false;
+        }
     }
+
     private async Task ReloadAsync() {
         Grades = await _grades.ListGradesAsync();
         _all = await _users.ListAsync();
         Filter();
     }
-    [RelayCommand] private Task RefreshAsync() => RunAsync(ReloadAsync);
-    [RelayCommand] private void Create() => Open(null);
-    [RelayCommand] private void Edit(UserSummary row) => Open(row);
+
+    [RelayCommand]
+    private Task RefreshAsync() => RunAsync(ReloadAsync);
+
+    [RelayCommand]
+    private void Create() => Open(null);
+
+    [RelayCommand]
+    private void Edit(UserSummary row) => Open(row);
+
     private void Open(UserSummary? user) {
         Error = Grades.Count == 0 ? LangSource.Instance.UserPage_NoGrades : null;
         _target = user?.Id;
@@ -94,31 +122,50 @@ public partial class UserViewModel : ViewModelBase, INavigationAware {
         Grade = Grades.FirstOrDefault(grade => grade.Level == user?.Level);
         Editing = true;
     }
+
     [ObservableProperty] public partial bool Creating { get; set; }
-    [RelayCommand] private void RequestDelete(UserSummary row) {
+
+    [RelayCommand]
+    private void RequestDelete(UserSummary row) {
         Error = null;
         _target = row.Id;
         Account = row.Account;
         Deleting = true;
     }
-    [RelayCommand] private void Cancel() {
+
+    [RelayCommand]
+    private void Cancel() {
         Password = "";
         Editing = Deleting = false;
         _target = null;
         Error = null;
     }
-    [RelayCommand] private Task SaveAsync() => RunAsync(async () => {
+
+    [RelayCommand]
+    private Task SaveAsync() => RunAsync(async () => {
         if (!Editing) return;
         if (string.IsNullOrWhiteSpace(Account) || string.IsNullOrWhiteSpace(DisplayName) || Grade == null ||
             ((_target == null || Password.Length > 0) && string.IsNullOrWhiteSpace(Password))) {
-            Error = LangSource.Instance.UserPage_Invalid; return;
+            Error = LangSource.Instance.UserPage_Invalid;
+            return;
         }
-        if (_all.Any(user => user.Id != _target && user.Account == Account.Trim())) { Error = LangSource.Instance.UserPage_Duplicate; return; }
-        if (!await _users.SaveAsync(_target, Account, DisplayName, Grade.Level, Password)) { Error = LangSource.Instance.UserPage_Stale; return; }
+
+        if (_all.Any(user => user.Id != _target && user.Account == Account.Trim())) {
+            Error = LangSource.Instance.UserPage_Duplicate;
+            return;
+        }
+
+        if (!await _users.SaveAsync(_target, Account, DisplayName, Grade.Level, Password)) {
+            Error = LangSource.Instance.UserPage_Stale;
+            return;
+        }
+
         Cancel();
         await ReloadAsync();
     });
-    [RelayCommand] private Task DeleteAsync() => RunAsync(async () => {
+
+    [RelayCommand]
+    private Task DeleteAsync() => RunAsync(async () => {
         if (!Deleting || _target is not int id) return;
         var removed = await _users.DeleteAsync(id);
         Cancel();

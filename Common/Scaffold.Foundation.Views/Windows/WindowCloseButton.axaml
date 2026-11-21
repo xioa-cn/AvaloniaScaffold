@@ -1,0 +1,28 @@
+﻿<Button xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:foundation="using:Scaffold.Foundation.Views"
+        x:Class="Scaffold.Foundation.Views.Windows.WindowCloseButton"
+        Width="46" Padding="0" Background="Transparent"
+        Foreground="{DynamicResource ScaffoldOnSurfaceBrush}"
+        AutomationProperties.Name="{CompiledBinding MainWindow_CloseWindow, Source={x:Static foundation:LangSource.Instance}}"
+        ToolTip.Tip="{CompiledBinding MainWindow_CloseWindow, Source={x:Static foundation:LangSource.Instance}}">
+    <Button.Template>
+        <ControlTemplate>
+            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                              Background="{TemplateBinding Background}" Foreground="{TemplateBinding Foreground}"
+                              HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+        </ControlTemplate>
+    </Button.Template>
+    <Button.Styles>
+        <Style Selector=":is(Button):pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#C42B1C" />
+        </Style>
+        <Style Selector=":is(Button):pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#A52317" />
+        </Style>
+        <Style Selector=":is(Button):pointerover PathIcon, :is(Button):pressed PathIcon">
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </Button.Styles>
+    <PathIcon Width="14" Height="14" Data="M0,1 L1,0 L7,6 L13,0 L14,1 L8,7 L14,13 L13,14 L7,8 L1,14 L0,13 L6,7 Z" />
+</Button>

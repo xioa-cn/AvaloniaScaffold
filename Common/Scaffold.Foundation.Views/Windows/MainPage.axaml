@@ -402,16 +402,6 @@
                                 <Setter Property="Background" Value="{DynamicResource ScaffoldPrimaryBrush}" />
                                 <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnPrimaryBrush}" />
                             </Style>
-                            <Style
-                                Selector="Button.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                                <Setter Property="Background" Value="#C42B1C" />
-                            </Style>
-                            <Style Selector="Button.close:pressed /template/ ContentPresenter#PART_ContentPresenter">
-                                <Setter Property="Background" Value="#A52317" />
-                            </Style>
-                            <Style Selector="Button.close:pointerover PathIcon, Button.close:pressed PathIcon">
-                                <Setter Property="Foreground" Value="White" />
-                            </Style>
                             <Style Selector="PathIcon">
                                 <Setter Property="Width" Value="14" />
                                 <Setter Property="Height" Value="14" />
@@ -461,12 +451,7 @@
                             </Button.Styles>
                             <PathIcon />
                         </Button>
-                        <Button Classes="close"
-                                AutomationProperties.Name="{CompiledBinding MainWindow_CloseWindow, Source={x:Static foundation:LangSource.Instance}}"
-                                ToolTip.Tip="{CompiledBinding MainWindow_CloseWindow, Source={x:Static foundation:LangSource.Instance}}"
-                                Click="OnCloseClick">
-                            <PathIcon Data="M0,1 L1,0 L7,6 L13,0 L14,1 L8,7 L14,13 L13,14 L7,8 L1,14 L0,13 L6,7 Z" />
-                        </Button>
+                        <local:WindowCloseButton Click="OnCloseClick" />
                     </StackPanel>
                 </Grid>
             </Border>

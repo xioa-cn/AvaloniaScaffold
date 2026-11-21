@@ -30,6 +30,15 @@ public class DesktopToplevel : IDesktopToplevel, IDisposable {
         ChangeSize(GetWindow(), size);
     }
 
+    public void SetContent(Control content) => GetWindow().Content = content;
+
+    public WindowDecorations SetDecorations(WindowDecorations decorations) {
+        var window = GetWindow();
+        var previous = window.WindowDecorations;
+        window.WindowDecorations = decorations;
+        return previous;
+    }
+
     public Task ChangeSizeAsync(Size size) {
         return InvokeAsync(window => ChangeSize(window, size));
     }

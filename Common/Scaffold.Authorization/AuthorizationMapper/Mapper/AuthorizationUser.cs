@@ -13,10 +13,10 @@ public class AuthorizationUser : AuthorizationMapperBase {
     [Required, MaxLength(64)]
     [SugarColumn(ColumnDescription = "登录账号，不能重复")]
     public string Account { get; set; } = string.Empty;
-    /// <summary>保存调用方提供的密码哈希；仓储不负责哈希处理，不应传入明文密码。</summary>
+    /// <summary>原样保存的登录密码；沿用旧列名以兼容现有数据库。</summary>
     [Required, MaxLength(256)]
-    [SugarColumn(ColumnDescription = "登录密码的哈希值，不保存明文")]
-    public string PasswordHash { get; set; } = string.Empty;
+    [SugarColumn(ColumnName = "PasswordHash", ColumnDescription = "登录密码（明文）")]
+    public string Password { get; set; } = string.Empty;
     /// <summary>界面上显示的用户名。</summary>
     [Required, MaxLength(64)]
     [SugarColumn(ColumnDescription = "用户显示名称")]

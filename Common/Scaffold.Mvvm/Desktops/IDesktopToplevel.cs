@@ -18,6 +18,10 @@ public interface IDesktopToplevel {
     /// <param name="window">要操作的窗口实例，不能为 null。</param>
     /// <returns>传入的目标窗口实例。</returns>
     void Window(Func<Window> func);
+
+    void SetContent(Control content);
+
+    WindowDecorations SetDecorations(WindowDecorations decorations);
     
 
     /// <summary>
