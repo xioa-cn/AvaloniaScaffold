@@ -221,8 +221,11 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </ScrollViewer>
-                        <TextBlock Grid.Row="3" Classes="expanded" Margin="8,0" Text="{CompiledBinding Notice}"
-                                   TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldErrorBrush}" />
+                        <Border Grid.Row="3" Classes="expanded">
+                            <TextBlock Margin="8,0" Text="{CompiledBinding Notice}"
+                                       IsVisible="{CompiledBinding Notice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                       TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldErrorBrush}" />
+                        </Border>
                         <StackPanel Grid.Row="4">
                             <Border Height="48" BorderThickness="0,1,0,0"
                                     BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}">
