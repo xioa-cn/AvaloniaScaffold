@@ -27,6 +27,10 @@
                     <TextBlock Text="{Binding UserPage_Password, Source={x:Static foundation:LangSource.Instance}}" />
                     <TextBox PasswordChar="●" Text="{Binding Password, Mode=TwoWay}" AutomationProperties.Name="{Binding UserPage_Password, Source={x:Static foundation:LangSource.Instance}}" />
                 </StackPanel>
+                <WrapPanel IsEnabled="{Binding CanRemember}">
+                    <CheckBox Margin="0,0,20,0" IsChecked="{Binding RememberPassword, Mode=TwoWay}" Content="{Binding LoginOptions_Remember, Source={x:Static foundation:LangSource.Instance}}" />
+                    <CheckBox IsChecked="{Binding AutoLogin, Mode=TwoWay}" Content="{Binding LoginOptions_Automatic, Source={x:Static foundation:LangSource.Instance}}" />
+                </WrapPanel>
                 <TextBlock IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Foreground="{DynamicResource ScaffoldErrorBrush}" TextWrapping="Wrap" Text="{Binding Error}" />
                 <Button IsDefault="True" Command="{Binding SignInCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="40"
                         Background="{DynamicResource ScaffoldPrimaryBrush}" Foreground="{DynamicResource ScaffoldOnPrimaryBrush}" Content="{Binding Login_Submit, Source={x:Static foundation:LangSource.Instance}}" />

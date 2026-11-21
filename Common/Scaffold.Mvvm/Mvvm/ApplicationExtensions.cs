@@ -13,10 +13,10 @@ public static class ApplicationExtensions {
     /// </summary>
     /// <param name="appBuilder"></param>
     /// <returns></returns>
-    public static AppBuilder UseStartup(this AppBuilder appBuilder) {
+    public static AppBuilder UseStartup(this AppBuilder appBuilder, Func<StartupSetting, string>? selectView = null) {
         var serviceProvider = ScaffoldDiCollection.ServiceProvider()!;
         var startupSetting = serviceProvider.GetRequiredService<IOptions<StartupSetting>>().Value;
-        appBuilder.StartupView(startupSetting.Module, startupSetting.ViewKeyed, startupSetting.WindowKeyed);
+        appBuilder.StartupView(startupSetting.Module, selectView?.Invoke(startupSetting) ?? startupSetting.ViewKeyed, startupSetting.WindowKeyed);
         return appBuilder;
     }
 }

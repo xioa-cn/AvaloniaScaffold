@@ -1,4 +1,5 @@
 ﻿{
+  "LoginOptions": { "Remember": "记住密码", "Automatic": "自动登录", "StorageError": "无法读取或保存登录凭据。可取消记住密码后手动登录。" },
   "AccountMenu": { "Title": "账户菜单", "Profile": "个人信息", "SignOut": "退出登录", "SignedIn": "已登录" },
   "Login": { "Title": "登录工作台", "Intro": "使用管理员分配的账号登录。", "Submit": "登录", "Required": "请输入账号和密码。", "Invalid": "账号或密码不正确，或账号未获授权。", "Failed": "暂时无法登录，请稍后重试。" },
   "UserPage": { "Intro": "管理登录账号、显示名称和权限等级。点击行末的「⋯」可编辑或删除该用户。", "Account": "登录账号", "Name": "显示名称", "Grade": "权限等级", "Password": "密码", "PasswordHint": "新增时必填；编辑时留空保留原密码。", "Create": "新增用户", "Edit": "编辑用户", "Delete": "删除用户", "Search": "搜索账号、显示名称或权限等级", "Empty": "没有找到用户", "Confirm": "确认删除以下账号？此操作无法撤销。", "Invalid": "请填写账号和显示名称、选择权限等级，并在新增时输入密码。", "Duplicate": "该登录账号已存在。", "NoGrades": "请先在权限管理中创建一个等级，再刷新用户列表。", "Stale": "用户或权限等级已发生变化，请刷新列表。", "OperationError": "操作未完成，请刷新并检查授权数据库。" },

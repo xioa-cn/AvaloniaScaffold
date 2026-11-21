@@ -38,6 +38,7 @@ public partial class MainPage : UserControl {
         AccountButton.Flyout?.Hide();
         var page = _services.GetRequiredKeyedService<Control>(nameof(LoginPage));
         ((IScaffoldDataContext)page).SetDataContext(_services);
+        if (page.DataContext is LoginViewModel login) login.DisableAutomaticLogin();
         if (Avalonia.Application.Current?.ApplicationLifetime is ISingleViewApplicationLifetime single)
             single.MainView = page;
         else if (TopLevel.GetTopLevel(this) is Window window) window.Content = page;
