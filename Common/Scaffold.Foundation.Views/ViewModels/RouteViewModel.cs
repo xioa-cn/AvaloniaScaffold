@@ -54,11 +54,15 @@ public partial class RouteViewModel : ViewModelBase, INavigationAware {
             var active = _keys.Containers
                 .Where(container => _modules.UsingModules?.ContainsKey(container.ModuleName) == true)
                 .Select(container => container.ContainerName).ToHashSet();
-            Pages = _regions.GetRegisteredModuleRoutes().Where(page => active.Contains(page.Container)).ToArray();
+            var document = SidebarFile.Read();
+            var reserved = SidebarFile.SettingsTargets(document);
+            Pages = _regions.GetRegisteredModuleRoutes().Where(page => active.Contains(page.Container) && !reserved.Contains(page.Target)).ToArray();
             Page = Pages.FirstOrDefault();
             _grades = await ReadGradesAsync();
-            var groups = SidebarFile.Read()["groups"]?.AsArray() ?? throw new InvalidDataException(LangSource.Instance.RouteEditor_MissingGroups);
-            var roots = groups.Select(node => new NavigationDraft(node!.AsObject(), null, _grades)).ToArray();
+            var groups = document["groups"]?.AsArray() ?? throw new InvalidDataException(LangSource.Instance.RouteEditor_MissingGroups);
+            var editable = (JsonArray)groups.DeepClone();
+            SidebarFile.ExcludeSettings(editable, reserved);
+            var roots = editable.Select(node => new NavigationDraft(node!.AsObject(), null, _grades)).ToArray();
             _roots.Clear();
             _roots.AddRange(roots);
             _moving = null;
@@ -98,7 +102,7 @@ public partial class RouteViewModel : ViewModelBase, INavigationAware {
 
     [RelayCommand]
     private void AddPage() {
-        if (Destination is not { } dest || Page is not { } page) {
+        if (Destination is not { } dest || Page is not { } page || !Pages.Contains(page)) {
             Status = LangSource.Instance.RouteEditor_ChoosePage;
             return;
         }

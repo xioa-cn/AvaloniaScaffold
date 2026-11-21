@@ -111,9 +111,12 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     }
 
     private void LoadSidebar() {
-        JsonSerialization.ReadJson<SidebarConfig>(SidebarFile.PathName,
-                RouteJsonContext.Default.Options)
-            .Match(config => {
+        try {
+                var document = SidebarFile.Read();
+                if (document["groups"] is System.Text.Json.Nodes.JsonArray groups)
+                    SidebarFile.ExcludeSettings(groups, SidebarFile.SettingsTargets(document));
+                var config = System.Text.Json.JsonSerializer.Deserialize(document, RouteJsonContext.Default.SidebarConfig)
+                    ?? throw new InvalidDataException(LangSource.Instance.RouteEditor_InvalidFile);
                 if (config.Settings == null || !config.Settings.All(item => IsValid(item) && !item.IsFolder) ||
                     config.Groups == null || config.Groups.Any(group =>
                         group?.Title == null || group.Items == null || !group.Items.All(IsValid))) {
@@ -145,10 +148,10 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
                     if (_current != null) _current.IsCurrent = true;
                 }
                 FilterGroups();
-            }, error => {
+        } catch (Exception error) {
                 _readError = error.Message;
                 OnPropertyChanged(nameof(Notice));
-            });
+        }
     }
 
     private static bool IsValid(Route? item) => !string.IsNullOrWhiteSpace(item?.Title) && item.Items != null &&
