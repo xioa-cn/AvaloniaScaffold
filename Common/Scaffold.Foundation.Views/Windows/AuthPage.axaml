@@ -1,5 +1,6 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:controls="using:Scaffold.Resources.Controls"
+             xmlns:local="using:Scaffold.Foundation.Views.Windows"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:foundation="using:Scaffold.Foundation.Views"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -10,24 +11,7 @@
              xmlns:model="clr-namespace:Scaffold.Authorization.AuthorizationMapper.Mapper;assembly=Scaffold.Authorization"
              x:DataType="vm:AuthViewModel" x:Class="Scaffold.Foundation.Views.Windows.AuthPage">
     <UserControl.Styles>
-        <Style Selector="Border.gradeRow">
-            <Setter Property="Padding" Value="16,6" />
-            <Setter Property="BorderThickness" Value="0,0,0,1" />
-            <Setter Property="BorderBrush" Value="{DynamicResource ScaffoldSurfaceVariantBrush}" />
-            <Setter Property="Background" Value="{DynamicResource ScaffoldBackgroundBrush}" />
-        </Style>
-        <Style Selector="Border.gradeRow:pointerover">
-            <Setter Property="Background" Value="{DynamicResource ScaffoldSurfaceContainerLowBrush}" />
-        </Style>
-        <Style Selector="ItemsControl.gradeList ContentPresenter:nth-last-child(1) > Border.gradeRow">
-            <Setter Property="BorderThickness" Value="0" />
-        </Style>
-        <Style Selector="Border.card">
-            <Setter Property="Background" Value="{DynamicResource ScaffoldSurfaceContainerLowBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource ScaffoldSurfaceVariantBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="8" />
-        </Style>
+        <StyleInclude Source="/Windows/ManagementTableStyles.axaml" />
         <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource ScaffoldOnSurfaceVariantBrush}" /></Style>
         <Style Selector="Button.primary">
             <Setter Property="Background" Value="{DynamicResource ScaffoldPrimaryBrush}" />
@@ -54,43 +38,23 @@
                 </TextBlock.IsVisible>
             </TextBlock>
         </StackPanel>
-        <Border Grid.Row="1" Classes="card" ClipToBounds="True">
-                <Grid RowDefinitions="Auto,1,*">
-                    <Grid>
-                        <Border Background="{DynamicResource ScaffoldPrimaryBrush}" Opacity="0.09" CornerRadius="7,7,0,0" IsHitTestVisible="False" />
-                        <Grid ColumnDefinitions="2*,3*,*,44" ColumnSpacing="12" Margin="16,10">
-                            <Grid.Styles>
-                                <Style Selector="TextBlock">
-                                    <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnSurfaceVariantBrush}" />
-                                </Style>
-                            </Grid.Styles>
-                            <TextBlock FontWeight="SemiBold" Text="{CompiledBinding AuthPage_Name, Source={x:Static foundation:LangSource.Instance}}" />
-                            <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{CompiledBinding AuthPage_DescriptionColumn, Source={x:Static foundation:LangSource.Instance}}" />
-                            <TextBlock Grid.Column="2" FontWeight="SemiBold" Text="{CompiledBinding AuthPage_Level, Source={x:Static foundation:LangSource.Instance}}" />
-                        </Grid>
-                    </Grid>
-                    <Border Grid.Row="1" Background="{DynamicResource ScaffoldSurfaceVariantBrush}" />
-                    <Border Grid.Row="2" CornerRadius="0,0,7,7" ClipToBounds="True">
-                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                    <ItemsControl Classes="gradeList" ItemsSource="{CompiledBinding Rows}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="model:AuthorizationGrade">
-                                <Border Classes="gradeRow">
-                                    <Grid ColumnDefinitions="2*,3*,*,44" MinHeight="36" ColumnSpacing="12">
-                                        <TextBlock Text="{CompiledBinding Name}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource ScaffoldPrimaryBrush}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{CompiledBinding Name}" />
-                                        <TextBlock Grid.Column="1" Classes="muted" VerticalAlignment="Center" Text="{CompiledBinding Description}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{CompiledBinding Description}" />
-                                        <Border Grid.Column="2" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource ScaffoldSurfaceVariantBrush}" MinWidth="28" Padding="7,2" CornerRadius="4"><TextBlock HorizontalAlignment="Center" Text="{CompiledBinding Level}" /></Border>
-                                        <Button Grid.Column="3" Content="⋯" Background="Transparent" BorderThickness="0" Click="OnRowActions" AutomationProperties.Name="{CompiledBinding AuthPage_Actions, Source={x:Static foundation:LangSource.Instance}}" />
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    </ScrollViewer>
-                    </Border>
-                    <TextBlock Grid.Row="2" Classes="muted" Margin="16,24" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{CompiledBinding Empty}" Text="{CompiledBinding AuthPage_Empty, Source={x:Static foundation:LangSource.Instance}}" />
-                </Grid>
-            </Border>
+        <local:ManagementTable Grid.Row="1" ItemsSource="{CompiledBinding Rows}" Grades="{CompiledBinding Grades}"
+                SortGradeCommand="{CompiledBinding ToggleGradeSortCommand}" SortArrow="{CompiledBinding GradeSortArrow}"
+                FirstHeader="{CompiledBinding AuthPage_Name, Source={x:Static foundation:LangSource.Instance}}"
+                SecondHeader="{CompiledBinding AuthPage_DescriptionColumn, Source={x:Static foundation:LangSource.Instance}}"
+                ThirdHeader="{CompiledBinding AuthPage_Level, Source={x:Static foundation:LangSource.Instance}}"
+                EmptyText="{CompiledBinding AuthPage_Empty, Source={x:Static foundation:LangSource.Instance}}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="model:AuthorizationGrade">
+                    <Border Classes="tableRow"><local:ManagementTableGrid>
+                        <TextBlock Classes="tableTitle" Text="{CompiledBinding Name}" ToolTip.Tip="{CompiledBinding Name}" />
+                        <TextBlock Grid.Column="1" Classes="tableDetail" Text="{CompiledBinding Description}" ToolTip.Tip="{CompiledBinding Description}" />
+                        <ContentControl Grid.Column="2" Classes="tableBadge" Tag="{CompiledBinding Level}" Content="{CompiledBinding Level}" />
+                        <Button Grid.Column="3" Classes="tableActions" Click="OnRowActions" AutomationProperties.Name="{CompiledBinding AuthPage_Actions, Source={x:Static foundation:LangSource.Instance}}" />
+                    </local:ManagementTableGrid></Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </local:ManagementTable>
             <controls:PageFooter Grid.Row="2" CurrentPage="{CompiledBinding CurrentPage, Mode=TwoWay}" PageCount="{CompiledBinding PageCount}"
                                  PageSizeOptions="{CompiledBinding PageSizeOptions}" PageSize="{CompiledBinding PageSize, Mode=TwoWay}"
                                  PageSizeText="{CompiledBinding Pagination_PageSize, Source={x:Static foundation:LangSource.Instance}}"

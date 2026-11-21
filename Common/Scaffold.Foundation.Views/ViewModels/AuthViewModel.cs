@@ -14,6 +14,7 @@ namespace Scaffold.Foundation.Views.ViewModels;
 public partial class AuthViewModel : ViewModelBase, INavigationAware {
     private readonly IAuthorizationGradeService _grades;
     private List<AuthorizationGrade> _all = [];
+    public IReadOnlyList<AuthorizationGrade> Grades => _all;
     public IReadOnlyList<int> PageSizeOptions { get; } = [5, 10, 20, 50, 100];
     [ObservableProperty] public partial int PageSize { get; set; } = 10;
     private AuthorizationGrade[] _matches = [];
@@ -61,12 +62,19 @@ public partial class AuthViewModel : ViewModelBase, INavigationAware {
     public void OnNavigatedTo(NavigationContext navigationContext) => RefreshCommand.Execute(null);
     public void OnNavigatedFrom(NavigationContext navigationContext) { }
 
+    private bool _lowestPrivilegeFirst;
+    public string GradeSortArrow => _lowestPrivilegeFirst ? "↓" : "↑";
+    [RelayCommand] private void ToggleGradeSort() {
+        _lowestPrivilegeFirst = !_lowestPrivilegeFirst;
+        OnPropertyChanged(nameof(GradeSortArrow));
+        Filter(true);
+    }
     private void Filter(bool resetPage = false) {
         var term = Search?.Trim() ?? "";
-        _matches = _all.Where(row => row.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+        var matches = _all.Where(row => row.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
                                      row.Level.ToString().Contains(term) ||
-                                     row.Description?.Contains(term, StringComparison.OrdinalIgnoreCase) == true)
-            .ToArray();
+                                     row.Description?.Contains(term, StringComparison.OrdinalIgnoreCase) == true);
+        _matches = (_lowestPrivilegeFirst ? matches.OrderByDescending(row => row.Level) : matches.OrderBy(row => row.Level)).ToArray();
         UpdatePagination(resetPage);
     }
 
@@ -96,6 +104,7 @@ public partial class AuthViewModel : ViewModelBase, INavigationAware {
 
     private async Task ReadAsync() {
         _all = await _grades.ListGradesAsync();
+        OnPropertyChanged(nameof(Grades));
         Filter();
     }
 

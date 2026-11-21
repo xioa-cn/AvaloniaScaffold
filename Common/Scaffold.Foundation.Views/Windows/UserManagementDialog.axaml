@@ -1,0 +1,35 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:foundation="using:Scaffold.Foundation.Views" xmlns:vm="using:Scaffold.Foundation.Views.ViewModels"
+             xmlns:model="using:Scaffold.Authorization.AuthorizationMapper.Mapper"
+             x:Class="Scaffold.Foundation.Views.Windows.UserManagementDialog" x:DataType="vm:UserViewModel" x:CompileBindings="True" Width="420">
+    <ScrollViewer MaxHeight="560" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24" Spacing="12" IsEnabled="{Binding !Busy}">
+            <StackPanel Spacing="8" IsVisible="{Binding Editing}">
+                <TextBlock FontSize="20" FontWeight="SemiBold" IsVisible="{Binding Creating}" Text="{Binding UserPage_Create, Source={x:Static foundation:LangSource.Instance}}"/>
+                <TextBlock FontSize="20" FontWeight="SemiBold" IsVisible="{Binding !Creating}" Text="{Binding UserPage_Edit, Source={x:Static foundation:LangSource.Instance}}"/>
+                <TextBlock Text="{Binding UserPage_Account, Source={x:Static foundation:LangSource.Instance}}"/>
+                <TextBox MaxLength="64" Text="{Binding Account, Mode=TwoWay}"/>
+                <TextBlock Text="{Binding UserPage_Name, Source={x:Static foundation:LangSource.Instance}}"/>
+                <TextBox MaxLength="64" Text="{Binding DisplayName, Mode=TwoWay}"/>
+                <TextBlock Text="{Binding UserPage_Grade, Source={x:Static foundation:LangSource.Instance}}"/>
+                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Grades}" SelectedItem="{Binding Grade, Mode=TwoWay}">
+                    <ComboBox.ItemTemplate><DataTemplate x:DataType="model:AuthorizationGrade"><StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Text="{Binding Name}"/><TextBlock Text="{Binding Level}"/></StackPanel></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Text="{Binding UserPage_Password, Source={x:Static foundation:LangSource.Instance}}"/>
+                <TextBox PasswordChar="●" Text="{Binding Password, Mode=TwoWay}"
+                         PlaceholderText="{Binding UserPage_PasswordHint, Source={x:Static foundation:LangSource.Instance}}"/>
+            </StackPanel>
+            <StackPanel Spacing="12" IsVisible="{Binding Deleting}">
+                <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding UserPage_Delete, Source={x:Static foundation:LangSource.Instance}}"/>
+                <TextBlock TextWrapping="Wrap" Text="{Binding UserPage_Confirm, Source={x:Static foundation:LangSource.Instance}}"/>
+                <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Account}"/>
+            </StackPanel>
+            <TextBlock Foreground="{DynamicResource ScaffoldErrorBrush}" TextWrapping="Wrap" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button Click="OnCancel" Content="{Binding AuthPage_Cancel, Source={x:Static foundation:LangSource.Instance}}"/>
+                <Button Click="OnConfirm" IsVisible="{Binding Editing}" IsEnabled="{Binding Grades.Count}" Background="{DynamicResource ScaffoldPrimaryBrush}" Foreground="{DynamicResource ScaffoldOnPrimaryBrush}" Content="{Binding AuthPage_Save, Source={x:Static foundation:LangSource.Instance}}"/>
+                <Button Click="OnConfirm" IsVisible="{Binding Deleting}" Foreground="{DynamicResource ScaffoldErrorBrush}" Content="{Binding UserPage_Delete, Source={x:Static foundation:LangSource.Instance}}"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
