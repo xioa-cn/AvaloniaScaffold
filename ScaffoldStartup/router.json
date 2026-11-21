@@ -51,18 +51,6 @@
       "title": "系统设置",
       "items": [
         {
-          "title": "用户管理",
-          "module": "Common",
-          "target": "UserPage",
-          "serviceKey": "UserPage"
-        },
-        {
-          "title": "路由管理",
-          "module": "Common",
-          "target": "RoutePage",
-          "serviceKey": "RoutePage"
-        },
-        {
           "title": "权限管理",
           "items": [
             {
@@ -70,22 +58,16 @@
               "module": "Common",
               "target": "TeamPermissions",
               "serviceKey": "TeamPermissions"
-            },
-            {
-              "title": "权限",
-              "module": "Common",
-              "target": "AuthPage",
-              "serviceKey": "AuthPage"
             }
           ]
-        },
-        {
-          "title": "主题设置",
-          "target": "Themes",
-          "module": "Common",
-          "serviceKey": "ThemesSettings"
         }
       ]
     }
+  ],
+  "settings": [
+    { "title": "用户管理", "module": "Common", "target": "UserPage", "serviceKey": "UserPage" },
+    { "title": "路由管理", "module": "Common", "target": "RoutePage", "serviceKey": "RoutePage" },
+    { "title": "权限", "module": "Common", "target": "AuthPage", "serviceKey": "AuthPage" },
+    { "title": "主题设置", "module": "Common", "target": "Themes", "serviceKey": "ThemesSettings" }
   ]
 }

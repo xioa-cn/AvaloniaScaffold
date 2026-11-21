@@ -59,13 +59,11 @@ public partial class MainPage : UserControl {
             language = key;
         }
 
-        PanelEntries.ItemsSource = new SettingsMenuEntry[] {
-            new("Themes", lang.MainPage_Settings_Theme,
-                ActualThemeVariant == ThemeVariant.Dark
-                    ? lang.ThemesSettings_Modes_Dark
-                    : lang.ThemesSettings_Modes_Light,
-                Geometry.Parse("M12 2 A10 10 0 1 0 12 22 A10 10 0 1 0 12 2 Z M12 4 A8 8 0 0 1 12 20 Z"), true,
-                vm.SettingsRoute != null),
+        var theme = ActualThemeVariant == ThemeVariant.Dark ? lang.ThemesSettings_Modes_Dark : lang.ThemesSettings_Modes_Light;
+        PanelEntries.ItemsSource = (SettingsMenuEntry[])[
+            .. vm.SettingsRoutes.Select(route => new SettingsMenuEntry(route.Target,
+                route.Target == "Themes" ? lang.MainPage_Settings_Theme : route.Caption.Text,
+                route.Target == "Themes" ? theme : "›", route.Icon, true, route.CanNavigate, route)),
             new(nameof(LanguageSettings), lang.MainPage_Settings_LanguageLabel, language,
                 Geometry.Parse(
                     "M12 2 A10 10 0 1 0 12 22 A10 10 0 1 0 12 2 Z M10 4 Q6 12 10 20 Q4 18 4 13 H8 V11 H4 Q4 6 10 4 Z M14 4 Q20 6 20 11 H16 V13 H20 Q20 18 14 20 Q18 12 14 4 Z M12 5 Q15 12 12 19 Q9 12 12 5 Z"),
@@ -74,7 +72,7 @@ public partial class MainPage : UserControl {
                 Geometry.Parse("M4 17 L6 14 V10 A6 6 0 0 1 18 10 V14 L20 17 V19 H4 Z M9 20 H15 A3 3 0 0 1 9 20 Z")),
             new("About", lang.MainPage_Settings_About, "›",
                 Geometry.Parse("M12 2 A10 10 0 1 0 12 22 A10 10 0 1 0 12 2 Z M11 6 H13 V8 H11 Z M11 10 H13 V18 H11 Z"))
-        };
+        ];
     }
 
     private void RefreshAccountEntries() {
@@ -111,10 +109,8 @@ public partial class MainPage : UserControl {
                 return;
         }
 
-        var route = entry.Target == "Themes"
-            ? vm.SettingsRoute
-            : new Route { Title = entry.Label, Target = entry.Target, CanNavigate = true };
-        if (route == null) return;
+        var route = entry.Route ?? new Route { Title = entry.Label, Target = entry.Target, CanNavigate = true };
+        if (!route.CanNavigate) return;
         SettingsButton.Flyout?.Hide();
         vm.NavigateCommand.Execute(route);
     }
@@ -180,6 +176,7 @@ public sealed record SettingsMenuEntry(
     string Target,
     string Label,
     string Value,
-    Geometry Icon,
+    Geometry? Icon,
     bool Divider = false,
-    bool Enabled = true);
+    bool Enabled = true,
+    Route? Route = null);

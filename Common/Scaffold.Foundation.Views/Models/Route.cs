@@ -63,7 +63,9 @@ public sealed class RouteGroup(string title, Route[] items) : ObservableObject {
         OnPropertyChanged(nameof(IsExpanded));
     }
 }
-public sealed record SidebarConfig(string Brand, RouteGroup[] Groups);
+public sealed record SidebarConfig(string Brand, RouteGroup[] Groups) {
+    public Route[] Settings { get; init; } = [];
+}
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(SidebarConfig))]

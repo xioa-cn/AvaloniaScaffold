@@ -33,8 +33,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     public string Brand { get; private set; } = "Admin Portal";
     public PageCaption BrandCaption => PageCaption.ForNavigation(Brand);
     public string VersionLabel => $"V {typeof(MainPageViewModel).Assembly.GetName().Version?.ToString(3)}";
-    public Route? SettingsRoute => Leaves(_groups.SelectMany(group => group.Items))
-        .FirstOrDefault(route => route.Module == "Common" && route.Target == "Themes" && route.CanNavigate);
+    public IReadOnlyList<Route> SettingsRoutes { get; private set; } = [];
 
     public string? Notice {
         get => _invalidRoutes ? LangSource.Instance.MainPage_Errors_InvalidRoutes : _readError != null
@@ -104,7 +103,8 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
         JsonSerialization.ReadJson<SidebarConfig>(Path.Combine(AppContext.BaseDirectory, "router.json"),
                 RouteJsonContext.Default.Options)
             .Match(config => {
-                if (config.Groups == null || config.Groups.Any(group =>
+                if (config.Settings == null || !config.Settings.All(item => IsValid(item) && !item.IsFolder) ||
+                    config.Groups == null || config.Groups.Any(group =>
                         group?.Title == null || group.Items == null || !group.Items.All(IsValid))) {
                     _invalidRoutes = true;
                     OnPropertyChanged(nameof(Notice));
@@ -115,7 +115,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
                 var modules = _modules.UsingModules;
                 var containers =
                     _moduleKeys.Containers.ToDictionary(entry => entry.ContainerName, entry => entry.ModuleName);
-                foreach (var item in Leaves(config.Groups.SelectMany(group => group.Items))) {
+                foreach (var item in Leaves(config.Groups.SelectMany(group => group.Items)).Concat(config.Settings)) {
                     var module = containers.TryGetValue(item.Module, out var name)
                         ? modules?.GetValueOrDefault(name)
                         : null;
@@ -126,6 +126,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
                 }
 
                 _groups = config.Groups;
+                SettingsRoutes = config.Settings;
             }, error => {
                 _readError = error.Message;
                 OnPropertyChanged(nameof(Notice));
