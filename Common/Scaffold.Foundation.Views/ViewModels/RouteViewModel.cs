@@ -57,7 +57,7 @@ public partial class RouteViewModel : ViewModelBase, INavigationAware {
             Pages = _regions.GetRegisteredModuleRoutes().Where(page => active.Contains(page.Container)).ToArray();
             Page = Pages.FirstOrDefault();
             _grades = await ReadGradesAsync();
-            var groups = SidebarFile.Read()["groups"]?.AsArray() ?? throw new InvalidDataException("缺少 groups 配置。");
+            var groups = SidebarFile.Read()["groups"]?.AsArray() ?? throw new InvalidDataException(LangSource.Instance.RouteEditor_MissingGroups);
             var roots = groups.Select(node => new NavigationDraft(node!.AsObject(), null, _grades)).ToArray();
             _roots.Clear();
             _roots.AddRange(roots);
@@ -65,7 +65,7 @@ public partial class RouteViewModel : ViewModelBase, INavigationAware {
             _original = groups;
             Refresh(_roots.FirstOrDefault());
             Ready = true;
-            Status = $"已发现 {Pages.Length} 个注册页面。更改在保存后生效。";
+            Status = string.Format(LangSource.Instance.RouteEditor_Loaded, Pages.Length);
         }
         catch (Exception error) {
             Status = error.GetBaseException().Message;
@@ -88,18 +88,18 @@ public partial class RouteViewModel : ViewModelBase, INavigationAware {
     private List<NavigationDraft> Siblings(NavigationDraft node) => node.Parent?.Children ?? _roots;
 
     [RelayCommand]
-    private void AddGroup() => Add(null, new JsonObject { ["title"] = "新分组" });
+    private void AddGroup() => Add(null, new JsonObject { ["title"] = LangSource.Instance.RouteEditor_NewGroup });
 
     [RelayCommand]
     private void AddFolder() {
-        if (Destination is { } dest) Add(dest, new JsonObject { ["title"] = "新目录" });
-        else Status = "请先选择一个分组。";
+        if (Destination is { } dest) Add(dest, new JsonObject { ["title"] = LangSource.Instance.RouteEditor_NewFolder });
+        else Status = LangSource.Instance.RouteEditor_ChooseGroup;
     }
 
     [RelayCommand]
     private void AddPage() {
         if (Destination is not { } dest || Page is not { } page) {
-            Status = "请选择分组和注册页面。";
+            Status = LangSource.Instance.RouteEditor_ChoosePage;
             return;
         }
 
@@ -143,24 +143,24 @@ public partial class RouteViewModel : ViewModelBase, INavigationAware {
     [RelayCommand]
     private void PickUp() {
         if (Selected?.Parent == null) {
-            Status = "请选择要移动的目录或页面。";
+            Status = LangSource.Instance.RouteEditor_ChooseMove;
             return;
         }
 
         _moving = Selected;
-        Status = $"已选「{Selected.Title}」，请选择目标分组或目录，再点击「移入」。";
+        Status = string.Format(LangSource.Instance.RouteEditor_Picked, Selected.Title);
     }
 
     [RelayCommand]
     private void Place() {
         if (_moving is not { } node || Selected is not { Container: true } dest) {
-            Status = "请选择要移动的项目及目标目录。";
+            Status = LangSource.Instance.RouteEditor_ChooseDestination;
             return;
         }
 
         for (var ancestor = dest; ancestor != null; ancestor = ancestor.Parent)
             if (ancestor == node) {
-                Status = "不能移入自身或其子目录。";
+                Status = LangSource.Instance.RouteEditor_Cycle;
                 return;
             }
 
@@ -169,7 +169,7 @@ public partial class RouteViewModel : ViewModelBase, INavigationAware {
         dest.Children.Add(node);
         _moving = null;
         Refresh(node);
-        Status = "已移动，保存后生效。";
+        Status = LangSource.Instance.RouteEditor_Moved;
     }
 
     private async Task<List<AuthorizationGrade>> ReadGradesAsync() {
@@ -185,11 +185,11 @@ public partial class RouteViewModel : ViewModelBase, INavigationAware {
             var grades = await ReadGradesAsync();
             if (Online.Shared.User is not { } user || grades.Count == 0 ||
                 user.Level != grades.Min(grade => grade.Level))
-                throw new UnauthorizedAccessException("只有最高权限等级的已登录用户可以保存导航配置。");
+                throw new UnauthorizedAccessException(LangSource.Instance.RouteEditor_SaveDenied);
             var groups = new JsonArray(_roots.Select(node => (JsonNode)node.Export()).ToArray());
             SidebarFile.Save(groups, _original);
             _original = groups;
-            Status = "已保存，左侧导航已更新。";
+            Status = LangSource.Instance.RouteEditor_Saved;
         }
         catch (Exception error) {
             Status = error.GetBaseException().Message;

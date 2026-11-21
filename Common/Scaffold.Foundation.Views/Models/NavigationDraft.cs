@@ -36,7 +36,7 @@ public sealed partial class NavigationDraft : ObservableObject {
     public MenuTranslation[] Translations { get; }
     public MenuGrade[] Grades { get; }
     public IEnumerable<MenuGrade> AllowedGrades => Restricted ? Grades.Where(grade => grade.Selected) : [];
-    public string? AccessHint => !Restricted ? "不限等级" : Grades.Any(grade => grade.Selected) ? null : "未授权任何等级";
+    public string? AccessHint => !Restricted ? LangSource.Instance.RouteEditor_Unrestricted : Grades.Any(grade => grade.Selected) ? null : LangSource.Instance.RouteEditor_NoLevels;
 
     internal void ApplyAccess(bool restricted, MenuGrade[] choices) {
         var levels = choices.Where(grade => grade.Selected).Select(grade => grade.Level).ToHashSet();
@@ -49,7 +49,7 @@ public sealed partial class NavigationDraft : ObservableObject {
     internal NavigationDraft(JsonObject source, NavigationDraft? parent, IReadOnlyList<AuthorizationGrade> grades) {
         _source = source;
         Parent = parent;
-        Title = (string?)source["title"] ?? throw new InvalidDataException("菜单缺少默认名称。");
+        Title = (string?)source["title"] ?? throw new InvalidDataException(LangSource.Instance.RouteEditor_MissingName);
         Container = parent == null || source["items"] is JsonArray { Count: > 0 } || source["target"] == null;
         var titles = source["titles"]?.AsObject() ?? new JsonObject();
         Translations = LangSource.SupportedLanguages
@@ -57,14 +57,14 @@ public sealed partial class NavigationDraft : ObservableObject {
         var levels = source["allowedLevels"]?.AsArray().Select(node => node!.GetValue<int>()).ToHashSet();
         Restricted = levels != null;
         Grades = grades.Select(grade => grade.Level).Union(levels ?? []).Order()
-            .Select(level => new MenuGrade(level, grades.FirstOrDefault(grade => grade.Level == level)?.Name ?? "未定义等级", levels?.Contains(level) == true)).ToArray();
+            .Select(level => new MenuGrade(level, grades.FirstOrDefault(grade => grade.Level == level)?.Name ?? LangSource.Instance.RouteEditor_UnknownLevel, levels?.Contains(level) == true)).ToArray();
         if (source["items"] is JsonArray items)
             Children.AddRange(items.Select(node => new NavigationDraft(node!.AsObject(), this, grades)));
     }
 
     internal JsonObject Export() {
-        if (string.IsNullOrWhiteSpace(Title)) throw new InvalidDataException("分组、目录和页面都需要默认名称。");
-        if (Container && Parent != null && Children.Count == 0) throw new InvalidDataException($"目录「{Title}」为空，请添加页面或移除目录。");
+        if (string.IsNullOrWhiteSpace(Title)) throw new InvalidDataException(LangSource.Instance.RouteEditor_NameRequired);
+        if (Container && Parent != null && Children.Count == 0) throw new InvalidDataException(string.Format(LangSource.Instance.RouteEditor_FolderEmpty, Title));
         var result = _source.DeepClone().AsObject();
         result["title"] = Title.Trim();
         var titles = result["titles"]?.AsObject() ?? new JsonObject();

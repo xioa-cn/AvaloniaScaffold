@@ -12,9 +12,9 @@ public sealed partial class RouteAccessSelection : ObservableObject {
     public string Title { get; }
     public MenuGrade[] Grades { get; }
     public bool Restricted { get; private set; }
-    public string Summary => !Restricted ? "当前不限等级，新增等级也可查看。" : Grades.Count(grade => grade.Selected) switch {
-        0 => "未选择等级，无人可从此入口查看。",
-        var count => $"仅允许选中的 {count} 个等级查看。"
+    public string Summary => !Restricted ? LangSource.Instance.RouteEditor_AllSummary : Grades.Count(grade => grade.Selected) switch {
+        0 => LangSource.Instance.RouteEditor_EmptySummary,
+        var count => string.Format(LangSource.Instance.RouteEditor_SelectionSummary, count)
     };
     internal bool Accepted { get; set; }
 
