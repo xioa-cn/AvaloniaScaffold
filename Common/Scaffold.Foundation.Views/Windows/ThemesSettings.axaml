@@ -9,8 +9,7 @@
              xmlns:local="using:Scaffold.Foundation.Views.Windows"
              xmlns:themes="clr-namespace:Scaffold.Resources.Themes;assembly=Scaffold.Resources"
              x:Class="Scaffold.Foundation.Views.Windows.ThemesSettings"
-             x:DataType="vm:ThemesViewModel" x:CompileBindings="True"
-             Background="{DynamicResource ScaffoldSurfaceBrush}">
+             x:DataType="vm:ThemesViewModel" x:CompileBindings="True">
     <UserControl.Styles>
         <Style Selector="ColorView#SeedPicker /template/ ColorSpectrum">
             <Setter Property="Template">
@@ -47,24 +46,26 @@
     </UserControl.DataTemplates>
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="24,16,24,24" Spacing="16">
-            <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                 <TextBlock Text="{CompiledBinding MainPage_Settings_Theme, Source={x:Static foundation:LangSource.Instance}}" FontSize="28" FontWeight="Bold"
-                           Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" />
-                <TextBlock Classes="note" Text="{CompiledBinding ThemesSettings_ThemeIntro, Source={x:Static foundation:LangSource.Instance}}" />
-            </StackPanel>
-            <Border CornerRadius="16" Padding="20" Background="{DynamicResource ScaffoldPrimaryContainerBrush}">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-                    <StackPanel Spacing="6" VerticalAlignment="Center">
-                        <TextBlock Classes="section" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" TextWrapping="Wrap" Text="{CompiledBinding ThemesSettings_AppearanceSection, Source={x:Static foundation:LangSource.Instance}}" />
-                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Text="{CompiledBinding ThemesSettings_AppearanceHelp, Source={x:Static foundation:LangSource.Instance}}" />
-                    </StackPanel>
-                    <ComboBox Grid.Column="1" MinWidth="120" VerticalAlignment="Center"
+                           VerticalAlignment="Center" Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" />
+                    <ComboBox x:Name="ModePicker" Grid.Column="1" MinWidth="120" VerticalAlignment="Center"
                               SelectedIndex="{Binding SelectedMode, Mode=TwoWay}"
                               AutomationProperties.Name="{CompiledBinding ThemesSettings_AppearanceMode, Source={x:Static foundation:LangSource.Instance}}">
                         <ComboBoxItem Content="{CompiledBinding ThemesSettings_Modes_System, Source={x:Static foundation:LangSource.Instance}}" />
                         <ComboBoxItem Content="{CompiledBinding ThemesSettings_Modes_Light, Source={x:Static foundation:LangSource.Instance}}" />
                         <ComboBoxItem Content="{CompiledBinding ThemesSettings_Modes_Dark, Source={x:Static foundation:LangSource.Instance}}" />
                     </ComboBox>
+            </Grid>
+            <Border CornerRadius="16" Background="{DynamicResource ScaffoldPrimaryContainerBrush}" ClipToBounds="True">
+                <Grid MinHeight="110" ColumnDefinitions="*,Auto">
+                    <StackPanel Margin="22,16" Spacing="5" VerticalAlignment="Center">
+                        <TextBlock FontSize="13" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Text="{CompiledBinding ThemesSettings_AppearanceMode, Source={x:Static foundation:LangSource.Instance}}" />
+                        <TextBlock FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" TextTrimming="CharacterEllipsis" Text="{Binding #ModePicker.((ComboBoxItem)SelectedItem).Content}" />
+                    </StackPanel>
+                    <Viewbox Grid.Column="1" Width="78" Height="78" Margin="0,16,22,16" VerticalAlignment="Center" Opacity="0.16" IsHitTestVisible="False">
+                        <Path Width="48" Height="48" Stroke="{DynamicResource ScaffoldOnPrimaryContainerBrush}" StrokeThickness="1.5" Data="M24,3 C11,3 3,12 3,24 C3,36 12,45 24,45 C30,45 33,41 30,37 C27,33 29,30 34,30 H37 C43,30 45,26 45,21 C45,11 36,3 24,3 Z M12,22 A2.5,2.5 0 1 0 17,22 A2.5,2.5 0 1 0 12,22 Z M19,13 A2.5,2.5 0 1 0 24,13 A2.5,2.5 0 1 0 19,13 Z M31,15 A2.5,2.5 0 1 0 36,15 A2.5,2.5 0 1 0 31,15 Z" />
+                    </Viewbox>
                 </Grid>
             </Border>
             <Grid x:Name="Workspace" ColumnDefinitions="*,0" RowDefinitions="Auto,Auto">

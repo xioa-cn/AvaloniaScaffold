@@ -18,15 +18,23 @@
             <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnPrimaryBrush}" />
         </Style>
     </UserControl.Styles>
-    <Grid Margin="12,8" RowDefinitions="Auto,*,Auto" RowSpacing="14" IsEnabled="{CompiledBinding !Busy}">
-        <StackPanel Spacing="14">
-            <TextBlock FontSize="24" FontWeight="SemiBold" Text="{CompiledBinding AuthPage_Title, Source={x:Static foundation:LangSource.Instance}}" />
-            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{CompiledBinding AuthPage_Intro, Source={x:Static foundation:LangSource.Instance}}" />
-            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,6">
-                <TextBox Width="320" HorizontalAlignment="Left" Text="{CompiledBinding Search, Mode=TwoWay}" PlaceholderText="{CompiledBinding AuthPage_Search, Source={x:Static foundation:LangSource.Instance}}" AutomationProperties.Name="{CompiledBinding AuthPage_Search, Source={x:Static foundation:LangSource.Instance}}" />
+    <Grid Margin="24,16,24,24" RowDefinitions="Auto,*,Auto" RowSpacing="14" IsEnabled="{CompiledBinding !Busy}">
+        <StackPanel Spacing="16">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <TextBlock FontSize="28" FontWeight="Bold" VerticalAlignment="Center" Text="{CompiledBinding AuthPage_Title, Source={x:Static foundation:LangSource.Instance}}" />
                 <Button Grid.Column="1" Command="{CompiledBinding RefreshCommand}" Content="{CompiledBinding AuthPage_Refresh, Source={x:Static foundation:LangSource.Instance}}" />
                 <Button Grid.Column="2" Classes="primary" Click="OnCreate" Content="{CompiledBinding AuthPage_Create, Source={x:Static foundation:LangSource.Instance}}" />
             </Grid>
+            <Border CornerRadius="16" Background="{DynamicResource ScaffoldPrimaryContainerBrush}" ClipToBounds="True" ToolTip.Tip="{CompiledBinding AuthPage_Intro, Source={x:Static foundation:LangSource.Instance}}">
+                <Grid MinHeight="110" ColumnDefinitions="*,Auto">
+                    <StackPanel Margin="22,16" Spacing="5" VerticalAlignment="Center">
+                        <TextBlock FontSize="13" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Text="{CompiledBinding UserPage_Grade, Source={x:Static foundation:LangSource.Instance}}" />
+                        <TextBlock FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Text="{CompiledBinding Grades.Count}" />
+                    </StackPanel>
+                    <PathIcon Grid.Column="1" Width="78" Height="78" Margin="0,16,22,16" Opacity="0.16" IsHitTestVisible="False" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Data="M12 2L21 6V12Q21 18 12 23Q3 18 3 12V6Z M10 16L17 9L15.5 7.5L10 13L8 11L6.5 12.5Z" />
+                </Grid>
+            </Border>
+            <TextBox Text="{CompiledBinding Search, Mode=TwoWay}" PlaceholderText="{CompiledBinding AuthPage_Search, Source={x:Static foundation:LangSource.Instance}}" AutomationProperties.Name="{CompiledBinding AuthPage_Search, Source={x:Static foundation:LangSource.Instance}}" />
             <ProgressBar IsIndeterminate="True" Height="3" IsVisible="{CompiledBinding Busy}" />
             <TextBlock Text="{CompiledBinding Error}" TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldErrorBrush}">
                 <TextBlock.IsVisible>

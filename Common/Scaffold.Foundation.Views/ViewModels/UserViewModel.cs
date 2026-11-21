@@ -15,6 +15,7 @@ public partial class UserViewModel : ViewModelBase, INavigationAware {
     private readonly AuthorizationUserService _users;
     private readonly IAuthorizationGradeService _grades;
     private List<UserSummary> _all = [];
+    public int UserCount => _all.Count;
     private int? _target;
 
     [ScaffoldConstructor(ServiceKeyed = nameof(UserViewModel), ServiceLifetime = ServiceLifetime.Transient)]
@@ -100,6 +101,7 @@ public partial class UserViewModel : ViewModelBase, INavigationAware {
     private async Task ReloadAsync() {
         Grades = await _grades.ListGradesAsync();
         _all = await _users.ListAsync();
+        OnPropertyChanged(nameof(UserCount));
         Filter();
     }
 

@@ -15,18 +15,26 @@
         <Style Selector="Button.primary"><Setter Property="Background" Value="{DynamicResource ScaffoldPrimaryBrush}"/><Setter Property="Foreground" Value="{DynamicResource ScaffoldOnPrimaryBrush}"/></Style>
         <StyleInclude Source="/Windows/ManagementTableStyles.axaml" />
     </UserControl.Styles>
-    <Grid Margin="12,8" RowDefinitions="Auto,Auto,*" RowSpacing="14" IsEnabled="{Binding !Busy}">
-        <StackPanel Spacing="6">
-            <TextBlock FontSize="24" FontWeight="SemiBold" Text="{Binding MainPage_Navigation_Users, Source={x:Static foundation:LangSource.Instance}}"/>
-            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}" Text="{Binding UserPage_Intro, Source={x:Static foundation:LangSource.Instance}}"/>
-        </StackPanel>
-        <TextBlock Grid.Row="1" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Foreground="{DynamicResource ScaffoldErrorBrush}" TextWrapping="Wrap" Text="{Binding Error}"/>
-        <Grid Grid.Row="2" RowDefinitions="Auto,*,Auto" RowSpacing="10">
+    <Grid Margin="24,16,24,24" RowDefinitions="Auto,Auto,*" IsEnabled="{Binding !Busy}">
+        <StackPanel Spacing="16">
             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                <TextBox Text="{Binding Search, Mode=TwoWay}" PlaceholderText="{Binding UserPage_Search, Source={x:Static foundation:LangSource.Instance}}"/>
+                <TextBlock FontSize="28" FontWeight="Bold" VerticalAlignment="Center" Text="{Binding MainPage_Navigation_Users, Source={x:Static foundation:LangSource.Instance}}"/>
                 <Button Grid.Column="1" Command="{Binding RefreshCommand}" Content="{Binding AuthPage_Refresh, Source={x:Static foundation:LangSource.Instance}}"/>
                 <Button Grid.Column="2" Classes="primary" Click="OnCreate" Content="{Binding UserPage_Create, Source={x:Static foundation:LangSource.Instance}}"/>
             </Grid>
+            <Border CornerRadius="16" Background="{DynamicResource ScaffoldPrimaryContainerBrush}" ClipToBounds="True" ToolTip.Tip="{Binding UserPage_Intro, Source={x:Static foundation:LangSource.Instance}}">
+                <Grid MinHeight="110" ColumnDefinitions="*,Auto">
+                    <StackPanel Margin="22,16" Spacing="5" VerticalAlignment="Center">
+                        <TextBlock FontSize="13" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Text="{Binding UserPage_Account, Source={x:Static foundation:LangSource.Instance}}"/>
+                        <TextBlock FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Text="{Binding UserCount}"/>
+                    </StackPanel>
+                    <PathIcon Grid.Column="1" Width="78" Height="78" Margin="0,16,22,16" Opacity="0.16" IsHitTestVisible="False" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Data="M12 2 A5 5 0 1 0 12 12 A5 5 0 1 0 12 2 Z M2 22 C2 11 22 11 22 22 Z"/>
+                </Grid>
+            </Border>
+        </StackPanel>
+        <TextBlock Grid.Row="1" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Foreground="{DynamicResource ScaffoldErrorBrush}" TextWrapping="Wrap" Text="{Binding Error}"/>
+        <Grid Grid.Row="2" Margin="0,16,0,0" RowDefinitions="Auto,*,Auto" RowSpacing="10">
+                <TextBox Text="{Binding Search, Mode=TwoWay}" PlaceholderText="{Binding UserPage_Search, Source={x:Static foundation:LangSource.Instance}}"/>
             <local:ManagementTable Grid.Row="1" ItemsSource="{Binding Rows}" Grades="{Binding Grades}"
                     SortGradeCommand="{Binding ToggleGradeSortCommand}" SortArrow="{Binding GradeSortArrow}"
                     FirstHeader="{Binding UserPage_Account, Source={x:Static foundation:LangSource.Instance}}"
