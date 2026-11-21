@@ -7,7 +7,10 @@ namespace Scaffold.Foundation.Views.Models;
 
 public sealed class Route : ObservableObject {
     public required string Title { get; init; }
-    [JsonIgnore] public PageCaption Caption => field ??= PageCaption.ForNavigation(Title);
+    public Dictionary<string,string>? Titles { get; init; }
+    public int[]? AllowedLevels { get; init; }
+    [JsonIgnore] public bool Allowed => AllowedLevels == null || (Scaffold.Authorization.Utils.Online.Shared.User is { } user && AllowedLevels.Contains(user.Level));
+    [JsonIgnore] public PageCaption Caption => field ??= PageCaption.ForNavigation(Title, Titles);
     public string Module { get; init; } = "";
     public string Target { get; init; } = "";
     public Route[] Items { get; init => field = value ?? []; } = [];
@@ -28,7 +31,7 @@ public sealed class Route : ObservableObject {
         var childMatches = false;
         foreach (var child in Items) childMatches |= child.Filter(query, matches);
         SetProperty(ref _searchExpanded, query.Length > 0 && childMatches, nameof(ShowChildren));
-        SetProperty(ref _visible, matches || childMatches, nameof(Visible));
+        SetProperty(ref _visible, Allowed && (IsFolder ? childMatches : matches), nameof(Visible));
         return Visible;
     }
     public string? ServiceKey { get; init; }
@@ -42,7 +45,8 @@ public sealed class RouteGroup(string title, Route[] items) : ObservableObject {
     [JsonIgnore] public string IconPath => FoundationModule.GroupIconPath(Title);
     [JsonIgnore] public IRelayCommand ToggleCommand => field ??= new RelayCommand(() => IsExpanded = !IsExpanded);
     public string Title { get; } = title;
-    [JsonIgnore] public PageCaption Caption => field ??= PageCaption.ForNavigation(Title);
+    public Dictionary<string,string>? Titles { get; init; }
+    [JsonIgnore] public PageCaption Caption => field ??= PageCaption.ForNavigation(Title, Titles);
     public Route[] Items { get; } = items;
     private bool _expanded = true;
     private bool? _searchExpanded;
@@ -64,6 +68,7 @@ public sealed class RouteGroup(string title, Route[] items) : ObservableObject {
     }
 }
 public sealed record SidebarConfig(string Brand, RouteGroup[] Groups) {
+    public Dictionary<string, string>? BrandTitles { get; init; }
     public Route[] Settings { get; init; } = [];
 }
 

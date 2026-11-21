@@ -31,7 +31,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     private bool _invalidRoutes;
     private string? _readError;
     public string Brand { get; private set; } = "Admin Portal";
-    public PageCaption BrandCaption => PageCaption.ForNavigation(Brand);
+    public PageCaption BrandCaption { get; private set; } = PageCaption.ForNavigation("Admin Portal");
     public string VersionLabel => $"V {typeof(MainPageViewModel).Assembly.GetName().Version?.ToString(3)}";
     public IReadOnlyList<Route> SettingsRoutes { get; private set; } = [];
 
@@ -59,9 +59,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
         }
     }
 
-    public IEnumerable<RouteGroup> VisibleGroups => string.IsNullOrWhiteSpace(Search)
-        ? _groups
-        : _groups.Where(group => group.Items.Any(item => item.Visible));
+    public IEnumerable<RouteGroup> VisibleGroups => _groups.Where(group => group.Items.Any(item => item.Visible));
 
     private void FilterGroups() {
         var query = Search?.Trim() ?? "";
@@ -76,7 +74,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
             Collapsed = false;
             return;
         }
-        if (!item.CanNavigate) return;
+        if (!item.Allowed || !item.CanNavigate) return;
         var result = await _regions.RequestNavigateAsync("MainContent", item.Target);
         if (result.Result == true) {
             if (_current != null) _current.IsCurrent = false;
@@ -93,14 +91,27 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     public partial MainPageViewModel();
 
     public void ConstructionInitialization() {
+        SidebarFile.Saved += LoadSidebar;
+        Scaffold.Authorization.Utils.Online.Shared.UserChanged += () => Avalonia.Threading.Dispatcher.UIThread.Post(FilterGroups);
         LangSource.Instance.PropertyChanged += (_, args) => {
             if ((_invalidRoutes && args.PropertyName == nameof(LangSource.MainPage_Errors_InvalidRoutes)) ||
                 (_readError != null && args.PropertyName == nameof(LangSource.MainPage_Errors_RouteReadError)))
                 OnPropertyChanged(nameof(Notice));
-            if (!string.IsNullOrWhiteSpace(Search) && args.PropertyName?.StartsWith("MainPage_Navigation_", StringComparison.Ordinal) == true)
+            if (args.PropertyName == nameof(LangSource.MainPage_Navigation_Brand)) {
+                BrandCaption.Refresh();
+                foreach (var group in _groups) { group.Caption.Refresh(); RefreshCaptions(group.Items); }
                 FilterGroups();
+            }
         };
-        JsonSerialization.ReadJson<SidebarConfig>(Path.Combine(AppContext.BaseDirectory, "router.json"),
+        LoadSidebar();
+    }
+
+    private static void RefreshCaptions(Route[] items) {
+        foreach (var item in items) { item.Caption.Refresh(); RefreshCaptions(item.Items); }
+    }
+
+    private void LoadSidebar() {
+        JsonSerialization.ReadJson<SidebarConfig>(SidebarFile.PathName,
                 RouteJsonContext.Default.Options)
             .Match(config => {
                 if (config.Settings == null || !config.Settings.All(item => IsValid(item) && !item.IsFolder) ||
@@ -112,6 +123,8 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
                 }
 
                 Brand = config.Brand ?? Brand;
+                BrandCaption = PageCaption.ForNavigation(Brand, config.BrandTitles);
+                OnPropertyChanged(nameof(BrandCaption));
                 var modules = _modules.UsingModules;
                 var containers =
                     _moduleKeys.Containers.ToDictionary(entry => entry.ContainerName, entry => entry.ModuleName);
@@ -127,6 +140,11 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
 
                 _groups = config.Groups;
                 SettingsRoutes = config.Settings;
+                if (_current != null) {
+                    _current = Leaves(_groups.SelectMany(group => group.Items)).FirstOrDefault(item => item.Target == _current.Target && item.Allowed);
+                    if (_current != null) _current.IsCurrent = true;
+                }
+                FilterGroups();
             }, error => {
                 _readError = error.Message;
                 OnPropertyChanged(nameof(Notice));

@@ -5,6 +5,8 @@ namespace Scaffold.Mvvm.Region;
 public interface IRegionManager
 {
     IRegionCollection Regions { get; }
+    /// <summary>获取当前可按名称导航的模块页面注册快照，不创建页面或区域。</summary>
+    IReadOnlyList<PageRegistration> GetRegisteredModuleRoutes();
     /// <summary>创建并注册区域，页面解析时按注册名称查找现有模块容器。</summary>
     /// <param name="regionName">当前管理器内唯一的区域名称，与页面挂载点的 RegionName 一致。</param>
     /// <returns>已注册的区域实例，包含独立的导航服务和历史记录。</returns>

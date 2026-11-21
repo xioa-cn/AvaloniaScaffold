@@ -6,6 +6,7 @@ public sealed class Online {
     public static Online Shared { get; } = new();
     public OnlineUser? User { get; private set; }
     private Online() { }
-    internal void SignIn(OnlineUser user) => User = user;
-    public void SignOut() => User = null;
+    public event Action? UserChanged;
+    internal void SignIn(OnlineUser user) { User = user; UserChanged?.Invoke(); }
+    public void SignOut() { User = null; UserChanged?.Invoke(); }
 }

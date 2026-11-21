@@ -12,6 +12,9 @@ public sealed partial class RegionManager : IRegionManager {
     private readonly Dictionary<string, List<NavigationRegistry.Registration>> _viewFactories = new(StringComparer.Ordinal);
     public IRegionCollection Regions { get; }
 
+    /// <inheritdoc />
+    public IReadOnlyList<PageRegistration> GetRegisteredModuleRoutes() => _registry.GetModulePages();
+
     /// <summary>使用共享导航注册表创建管理器，页面解析时再按名称获取现有容器。</summary>
     /// <param name="registry">共享的导航路由注册表，包含路由对应的页面工厂及模块容器名称。</param>
     public RegionManager(NavigationRegistry registry) {

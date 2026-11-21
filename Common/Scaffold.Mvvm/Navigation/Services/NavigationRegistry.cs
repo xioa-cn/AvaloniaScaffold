@@ -10,6 +10,14 @@ public sealed class NavigationRegistry : INavigationService {
     private readonly Dictionary<string, Registration> _registrations = new(StringComparer.Ordinal);
     private readonly object _sync = new();
 
+    internal PageRegistration[] GetModulePages() {
+        lock (_sync) {
+            return _registrations.Where(pair => pair.Value.ContainerName != null)
+                .Select(pair => new PageRegistration(pair.Value.ContainerName!, pair.Key, pair.Value.ServiceKey))
+                .OrderBy(page => page.Container).ThenBy(page => page.Target).ToArray();
+        }
+    }
+
     /// <inheritdoc />
     public void Register<TService, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TImplementation>(
         string target, string? containerName = null, string? serviceKey = null)

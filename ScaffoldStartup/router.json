@@ -1,35 +1,42 @@
 ﻿{
   "brand": "Admin Portal",
+  "brandTitles": { "zh_cn": "管理门户", "en_us": "Admin Portal", "fr_fr": "Portail d’administration" },
   "groups": [
     {
       "title": "工作台",
+      "titles": { "en_us": "Workspace", "fr_fr": "Espace de travail" },
       "items": [
         {
           "title": "仪表盘",
+          "titles": { "en_us": "Dashboard", "fr_fr": "Tableau de bord" },
           "module": "Common",
           "target": "Dashboard",
           "serviceKey": "Dashboard"
         },
         {
           "title": "客户管理",
+          "titles": { "en_us": "Customers", "fr_fr": "Clients" },
           "module": "Common",
           "target": "Customers",
           "serviceKey": "Customers"
         },
         {
           "title": "订单中心",
+          "titles": { "en_us": "Orders", "fr_fr": "Commandes" },
           "module": "Common",
           "target": "Orders",
           "serviceKey": "Orders"
         },
         {
           "title": "合同管理",
+          "titles": { "en_us": "Contracts", "fr_fr": "Contrats" },
           "module": "Common",
           "target": "Contracts",
           "serviceKey": "Contracts"
         },
         {
           "title": "发票管理",
+          "titles": { "en_us": "Invoices", "fr_fr": "Factures" },
           "module": "Common",
           "target": "Invoices",
           "serviceKey": "Invoices"
@@ -38,9 +45,11 @@
     },
     {
       "title": "财务管理",
+      "titles": { "en_us": "Finance", "fr_fr": "Finances" },
       "items": [
         {
           "title": "财务报表",
+          "titles": { "en_us": "Financial reports", "fr_fr": "Rapports financiers" },
           "module": "Common",
           "target": "FinancialReports",
           "serviceKey": "FinancialReports"
@@ -49,12 +58,15 @@
     },
     {
       "title": "系统设置",
+      "titles": { "en_us": "System settings", "fr_fr": "Paramètres système" },
       "items": [
         {
           "title": "权限管理",
+          "titles": { "en_us": "Permission management", "fr_fr": "Gestion des autorisations" },
           "items": [
             {
               "title": "团队权限",
+              "titles": { "en_us": "Team permissions", "fr_fr": "Autorisations de l’équipe" },
               "module": "Common",
               "target": "TeamPermissions",
               "serviceKey": "TeamPermissions"
@@ -65,9 +77,9 @@
     }
   ],
   "settings": [
-    { "title": "用户管理", "module": "Common", "target": "UserPage", "serviceKey": "UserPage" },
-    { "title": "路由管理", "module": "Common", "target": "RoutePage", "serviceKey": "RoutePage" },
-    { "title": "权限", "module": "Common", "target": "AuthPage", "serviceKey": "AuthPage" },
-    { "title": "主题设置", "module": "Common", "target": "Themes", "serviceKey": "ThemesSettings" }
+    { "title": "用户管理", "titles": { "en_us": "User management", "fr_fr": "Gestion des utilisateurs" }, "module": "Common", "target": "UserPage", "serviceKey": "UserPage" },
+    { "title": "路由管理", "titles": { "en_us": "Route management", "fr_fr": "Gestion des routes" }, "module": "Common", "target": "RoutePage", "serviceKey": "RoutePage" },
+    { "title": "权限", "titles": { "en_us": "Permissions", "fr_fr": "Autorisations" }, "module": "Common", "target": "AuthPage", "serviceKey": "AuthPage" },
+    { "title": "主题设置", "titles": { "en_us": "Theme settings", "fr_fr": "Paramètres du thème" }, "module": "Common", "target": "Themes", "serviceKey": "ThemesSettings" }
   ]
 }

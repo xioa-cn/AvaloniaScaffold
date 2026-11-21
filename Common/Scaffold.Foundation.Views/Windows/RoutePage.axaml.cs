@@ -1,6 +1,6 @@
-﻿using Avalonia;
-using Avalonia.Controls;
-using Avalonia.Markup.Xaml;
+﻿using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Ursa.Controls;
 using Scaffold.DiProvider.Attributes;
 using Scaffold.DiProvider.Gen;
 using Scaffold.Foundation.Views.ViewModels;
@@ -13,5 +13,13 @@ public partial class RoutePage : UserControl {
     [ScaffoldConstructor(ServiceKeyed = nameof(RoutePage), ServiceType = typeof(Control))]
     public RoutePage() {
         InitializeComponent();
+    }
+
+    private async void OnConfigureAccess(object? sender, RoutedEventArgs args) {
+        if (DataContext is not RouteViewModel { Ready: true, Selected: { IsPage: true } page }) return;
+        var editor = new RouteAccessSelection(page);
+        await OverlayDialog.ShowCustomAsync<RouteAccessDialog, RouteAccessSelection, object>(editor, "MainDialogs",
+            new OverlayDialogOptions { CanLightDismiss = false });
+        if (editor.Accepted) page.ApplyAccess(editor.Restricted, editor.Grades);
     }
 }
