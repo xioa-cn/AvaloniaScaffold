@@ -23,6 +23,8 @@
             <Setter Property="Background" Value="{DynamicResource ScaffoldSurfaceContainerLowBrush}" />
             <Setter Property="CornerRadius" Value="16" />
             <Setter Property="Padding" Value="20" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ScaffoldOutlineVariantBrush}" />
         </Style>
         <Style Selector="TextBlock.section">
             <Setter Property="FontSize" Value="18" />
@@ -44,27 +46,29 @@
         </DataTemplate>
     </UserControl.DataTemplates>
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="24" Spacing="20">
+        <StackPanel Margin="24,16,24,24" Spacing="16">
             <StackPanel Spacing="8">
-                <TextBlock Text="{CompiledBinding ThemesSettings_ThemeLab, Source={x:Static foundation:LangSource.Instance}}" FontSize="30" FontWeight="Bold"
+                <TextBlock Text="{CompiledBinding MainPage_Settings_Theme, Source={x:Static foundation:LangSource.Instance}}" FontSize="28" FontWeight="Bold"
                            Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" />
                 <TextBlock Classes="note" Text="{CompiledBinding ThemesSettings_ThemeIntro, Source={x:Static foundation:LangSource.Instance}}" />
             </StackPanel>
-            <Grid x:Name="Workspace" ColumnDefinitions="*,0" RowDefinitions="Auto,Auto,Auto,Auto">
-            <Border Classes="card">
-                <StackPanel Spacing="16">
-                    <TextBlock Classes="section" Text="{CompiledBinding ThemesSettings_AppearanceSection, Source={x:Static foundation:LangSource.Instance}}" />
-                    <ComboBox Width="160"
+            <Border CornerRadius="16" Padding="20" Background="{DynamicResource ScaffoldPrimaryContainerBrush}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                    <StackPanel Spacing="6" VerticalAlignment="Center">
+                        <TextBlock Classes="section" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" TextWrapping="Wrap" Text="{CompiledBinding ThemesSettings_AppearanceSection, Source={x:Static foundation:LangSource.Instance}}" />
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Text="{CompiledBinding ThemesSettings_AppearanceHelp, Source={x:Static foundation:LangSource.Instance}}" />
+                    </StackPanel>
+                    <ComboBox Grid.Column="1" MinWidth="120" VerticalAlignment="Center"
                               SelectedIndex="{Binding SelectedMode, Mode=TwoWay}"
                               AutomationProperties.Name="{CompiledBinding ThemesSettings_AppearanceMode, Source={x:Static foundation:LangSource.Instance}}">
                         <ComboBoxItem Content="{CompiledBinding ThemesSettings_Modes_System, Source={x:Static foundation:LangSource.Instance}}" />
                         <ComboBoxItem Content="{CompiledBinding ThemesSettings_Modes_Light, Source={x:Static foundation:LangSource.Instance}}" />
                         <ComboBoxItem Content="{CompiledBinding ThemesSettings_Modes_Dark, Source={x:Static foundation:LangSource.Instance}}" />
                     </ComboBox>
-                    <TextBlock Classes="note" Text="{CompiledBinding ThemesSettings_AppearanceHelp, Source={x:Static foundation:LangSource.Instance}}" />
-                </StackPanel>
+                </Grid>
             </Border>
-            <Border Grid.Row="1" Classes="card" Margin="0,16,0,0">
+            <Grid x:Name="Workspace" ColumnDefinitions="*,0" RowDefinitions="Auto,Auto">
+            <Border Classes="card" VerticalAlignment="Top">
                 <StackPanel Spacing="16">
                     <TextBlock Classes="section" Text="{CompiledBinding ThemesSettings_SeedSection, Source={x:Static foundation:LangSource.Instance}}" />
                     <WrapPanel>
@@ -90,7 +94,7 @@
                     </WrapPanel>
                     <TextBlock Text="{CompiledBinding ThemesSettings_InvalidSeed, Source={x:Static foundation:LangSource.Instance}}" IsVisible="{Binding HasError}" TextWrapping="Wrap"
                                Foreground="{DynamicResource ScaffoldErrorBrush}" />
-                    <ColorView x:Name="SeedPicker" Theme="{DynamicResource SimpleColorView}" HorizontalAlignment="Left"
+                    <ColorView x:Name="SeedPicker" Theme="{DynamicResource SimpleColorView}" HorizontalAlignment="Stretch"
                                Color="{Binding SeedColor, Mode=TwoWay}" IsAlphaEnabled="False" IsAlphaVisible="False"
                                AutomationProperties.Name="{CompiledBinding ThemesSettings_SeedPicker, Source={x:Static foundation:LangSource.Instance}}" />
                     <ComboBox ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset, Mode=TwoWay}"
@@ -105,7 +109,8 @@
                     <TextBlock Classes="note" Text="{CompiledBinding ThemesSettings_PickerHelp, Source={x:Static foundation:LangSource.Instance}}" />
                 </StackPanel>
             </Border>
-            <Border Grid.Row="2" Classes="card" Margin="0,16,0,0">
+            <StackPanel x:Name="PreviewColumn" Grid.Row="1" Margin="0,16,0,0" Spacing="16">
+            <Border Classes="card">
                 <StackPanel Spacing="16">
                     <TextBlock Classes="section" Text="{CompiledBinding ThemesSettings_PreviewSection, Source={x:Static foundation:LangSource.Instance}}" />
                     <Border Background="{DynamicResource ScaffoldPrimaryContainerBrush}" CornerRadius="12" Padding="16">
@@ -128,7 +133,7 @@
                     <ProgressBar Minimum="0" Maximum="100" Value="65" Height="8" />
                 </StackPanel>
             </Border>
-            <Border x:Name="Palette" Classes="card" Grid.Row="3" Margin="0,16,0,0" VerticalAlignment="Top">
+            <Border Classes="card">
                 <StackPanel Spacing="16">
                     <TextBlock Classes="section" Text="{CompiledBinding ThemesSettings_PaletteSection, Source={x:Static foundation:LangSource.Instance}}" />
                     <TextBlock Classes="note" Text="{CompiledBinding ThemesSettings_PaletteHelp, Source={x:Static foundation:LangSource.Instance}}" />
@@ -144,8 +149,8 @@
                     </Grid>
                 </StackPanel>
             </Border>
+            </StackPanel>
             </Grid>
-            <TextBlock Classes="note" Text="{CompiledBinding ThemesSettings_ThemeSessionNote, Source={x:Static foundation:LangSource.Instance}}" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>
