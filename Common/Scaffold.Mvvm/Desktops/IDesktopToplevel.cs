@@ -13,28 +13,35 @@ namespace Scaffold.Mvvm.Desktops;
 /// </remarks>
 public interface IDesktopToplevel {
     /// <summary>
-    /// 指定当前操作的目标窗口，并解除对上一个目标窗口的事件监听和拖动处理。
+    /// 设置窗口获取函数，首次操作窗口时才调用该函数并缓存窗口实例。
     /// </summary>
-    /// <param name="window">要操作的窗口实例，不能为 null。</param>
-    /// <returns>传入的目标窗口实例。</returns>
+    /// <param name="func">返回目标窗口的函数。</param>
     void Window(Func<Window> func);
 
+    /// <summary>
+    /// 替换当前目标窗口显示的内容，不创建新窗口。
+    /// </summary>
+    /// <param name="content">要显示的控件。</param>
     void SetContent(Control content);
 
+    /// <summary>
+    /// 设置当前目标窗口的系统装饰，例如边框和标题栏。
+    /// </summary>
+    /// <param name="decorations">要应用的窗口装饰模式。</param>
+    /// <returns>更改前的装饰模式，可用于恢复原设置。</returns>
     WindowDecorations SetDecorations(WindowDecorations decorations);
-    
 
     /// <summary>
-    /// 修改当前目标窗口的尺寸。
+    /// 以当前窗口中心为固定点启动缩放动画。窗口尚未显示时直接设置尺寸。
     /// </summary>
     /// <param name="size">目标宽度和高度，单位为设备无关像素。</param>
     void ChangeSize(Size size);
 
     /// <summary>
-    /// 异步修改当前目标窗口的尺寸。
+    /// 在 UI 线程以当前窗口中心为固定点缩放窗口，并等待动画结束。
     /// </summary>
     /// <param name="size">目标宽度和高度，单位为设备无关像素。</param>
-    /// <returns>表示尺寸修改操作的任务。</returns>
+    /// <returns>动画结束时完成的任务；动画被新的尺寸请求替代或窗口关闭时，任务将被取消。</returns>
     Task ChangeSizeAsync(Size size);
 
     /// <summary>

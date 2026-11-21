@@ -21,13 +21,14 @@ public class DesktopToplevel : IDesktopToplevel, IDisposable {
     }
 
     private bool _disposed;
+    private Action? _cancelResize;
 
     public void Window(Func<Window> func) {
         getWindow = func;
     }
 
     public void ChangeSize(Size size) {
-        ChangeSize(GetWindow(), size);
+        _ = ChangeSize(GetWindow(), size);
     }
 
     public void SetContent(Control content) => GetWindow().Content = content;
@@ -39,8 +40,8 @@ public class DesktopToplevel : IDesktopToplevel, IDisposable {
         return previous;
     }
 
-    public Task ChangeSizeAsync(Size size) {
-        return InvokeAsync(window => ChangeSize(window, size));
+    public async Task ChangeSizeAsync(Size size) {
+        await Dispatcher.UIThread.InvokeAsync(() => ChangeSize(GetWindow(), size));
     }
 
     public void SetWindowState(WindowState state) {
@@ -106,6 +107,7 @@ public class DesktopToplevel : IDesktopToplevel, IDisposable {
         }
 
         _disposed = true;
+        _cancelResize?.Invoke();
         DetachWindow();
         WindowClosing = null;
         WindowResized = null;
@@ -131,15 +133,75 @@ public class DesktopToplevel : IDesktopToplevel, IDisposable {
         });
     }
 
-    private static void ChangeSize(Window window, Size size) {
+    private Task ChangeSize(Window window, Size size) {
         if (!double.IsFinite(size.Width) || size.Width <= 0 ||
             !double.IsFinite(size.Height) || size.Height <= 0) {
             throw new ArgumentOutOfRangeException(nameof(size), size, "窗口宽度和高度必须为有限的正数。");
         }
 
         window.SizeToContent = SizeToContent.Manual;
-        window.Width = size.Width;
-        window.Height = size.Height;
+        _cancelResize?.Invoke();
+        var start = window.ClientSize;
+        size = new Size(Math.Clamp(size.Width, window.MinWidth, window.MaxWidth),
+            Math.Clamp(size.Height, window.MinHeight, window.MaxHeight));
+        if (!window.IsVisible || window.WindowState != WindowState.Normal || start.Width <= 0 || start.Height <= 0 || start == size) {
+            window.Width = size.Width;
+            window.Height = size.Height;
+            return Task.CompletedTask;
+        }
+
+        var origin = window.Position;
+        var scale = window.RenderScaling;
+        var distance = Math.Max(Math.Abs(size.Width - start.Width), Math.Abs(size.Height - start.Height));
+        var durationMs = Math.Clamp(200 + distance * 0.2, 220, 400);
+        TimeSpan? firstFrame = null;
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _cancelResize = Cancel;
+        window.Closed += OnClosed;
+        window.PropertyChanged += OnVisibilityChanged;
+        window.RequestAnimationFrame(Tick);
+        return completion.Task;
+
+        void Tick(TimeSpan frameTime) {
+            if (completion.Task.IsCompleted) return;
+            if (!window.IsVisible || window.WindowState != WindowState.Normal) {
+                Cancel();
+                return;
+            }
+            firstFrame ??= frameTime;
+            var progress = Math.Clamp((frameTime - firstFrame.Value).TotalMilliseconds / durationMs, 0, 1);
+            var eased = progress * progress * (3 - 2 * progress);
+            var width = start.Width + (size.Width - start.Width) * eased;
+            var height = start.Height + (size.Height - start.Height) * eased;
+            window.Width = width;
+            window.Height = height;
+            window.Position = new PixelPoint(origin.X + (int)Math.Round((start.Width - width) * scale / 2),
+                origin.Y + (int)Math.Round((start.Height - height) * scale / 2));
+            if (progress < 1) {
+                window.RequestAnimationFrame(Tick);
+                return;
+            }
+            Stop();
+            completion.TrySetResult();
+        }
+
+        void OnClosed(object? sender, EventArgs args) => Cancel();
+
+        void OnVisibilityChanged(object? sender, AvaloniaPropertyChangedEventArgs args) {
+            if ((args.Property == Visual.IsVisibleProperty && !window.IsVisible) ||
+                (args.Property == Avalonia.Controls.Window.WindowStateProperty && window.WindowState != WindowState.Normal)) Cancel();
+        }
+
+        void Cancel() {
+            Stop();
+            completion.TrySetCanceled();
+        }
+
+        void Stop() {
+            window.PropertyChanged -= OnVisibilityChanged;
+            window.Closed -= OnClosed;
+            _cancelResize = null;
+        }
     }
 
     private void SetDraggable(Window window, bool enable) {
