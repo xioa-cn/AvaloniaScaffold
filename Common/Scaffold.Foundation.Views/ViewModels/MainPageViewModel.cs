@@ -119,8 +119,8 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
                     var module = containers.TryGetValue(item.Module, out var name)
                         ? modules?.GetValueOrDefault(name)
                         : null;
-                    item.Icon = (module as INavIcon)?.Icon(item.Target) ?? new PathIcon
-                        { Data = Geometry.Parse("M2,3 H14 V13 H2 Z M3,5 V12 H13 V5 Z") };
+                    item.Icon = (module as INavIcon)?.Icon(item.Target) ??
+                        Geometry.Parse("M2,3 H14 V13 H2 Z M3,5 V12 H13 V5 Z");
                     item.CanNavigate = module != null &&
                                        _navigation.MatchesRegistration(item.Target, item.Module, item.ServiceKey);
                 }

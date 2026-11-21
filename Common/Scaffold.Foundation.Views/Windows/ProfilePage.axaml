@@ -1,0 +1,19 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:foundation="using:Scaffold.Foundation.Views" xmlns:vm="using:Scaffold.Foundation.Views.ViewModels"
+             x:Class="Scaffold.Foundation.Views.Windows.ProfilePage" x:DataType="vm:ProfileViewModel">
+    <ScrollViewer>
+        <StackPanel Margin="24" Spacing="16">
+            <TextBlock FontSize="30" FontWeight="Bold" Text="{CompiledBinding AccountMenu_Profile, Source={x:Static foundation:LangSource.Instance}}" />
+            <Border Padding="20" CornerRadius="12" BorderThickness="1" BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="24" RowSpacing="16">
+                    <TextBlock Text="{CompiledBinding UserPage_Account, Source={x:Static foundation:LangSource.Instance}}" />
+                    <TextBlock Grid.Column="1" Text="{CompiledBinding User.Account}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Row="1" Text="{CompiledBinding UserPage_Name, Source={x:Static foundation:LangSource.Instance}}" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{CompiledBinding User.Name}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Row="2" Text="{CompiledBinding UserPage_Grade, Source={x:Static foundation:LangSource.Instance}}" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{CompiledBinding User.Level}" />
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,5 +1,4 @@
 ﻿using Scaffold.Mvvm.Desktops;
-using Avalonia.Controls;
 using Avalonia.Media;
 
 namespace Scaffold.Foundation.Views;
@@ -19,7 +18,7 @@ public partial class FoundationModule : INavIcon {
         _ => "M3,5 H9 L11,7 H21 V19 H3 Z"
     };
 
-    public object? Icon(string navKeyed) {
+    public Geometry? Icon(string navKeyed) {
         var path = navKeyed switch {
             "MainPage" => "M2.5,10 L11,3 L19.5,10 M5,9 V18 Q5,19 6,19 H9 V13 H13 V19 H16 Q17,19 17,18 V9",
             "Dashboard" => "M3,16 A8.5,8.5 0 1 1 19,16 Q18.5,17.5 17,17.5 H5 Q3.5,17.5 3,16 Z M11,13 L15.5,8.5",
@@ -43,6 +42,6 @@ public partial class FoundationModule : INavIcon {
             "Themes" => "M4.5,3.5 H14 Q15.5,3.5 15.5,5 V8 Q15.5,9.5 14,9.5 H4.5 Q3,9.5 3,8 V5 Q3,3.5 4.5,3.5 Z M15.5,6.5 H18.5 V11 L10,13.5 V15 M8.5,15 H11.5 V18.5 A1.5,1.5 0 0 1 8.5,18.5 Z",
             _ => null
         };
-        return path is null ? null : new PathIcon { Data = Geometry.Parse(path).GetWidenedGeometry(IconOutline) };
+        return path is null ? null : Geometry.Parse(path).GetWidenedGeometry(IconOutline);
     }
 }

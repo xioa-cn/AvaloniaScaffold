@@ -39,29 +39,39 @@ public partial class LanguageSettings : UserControl {
         var supported = LangSource.SupportedLanguages.ToDictionary(NormalizeKey);
         var options = Catalog.Keys.Union(supported.Keys).Select(key => {
             if (!Catalog.TryGetValue(key, out var label)) {
-                try { label = CultureInfo.GetCultureInfo(key.Replace('_', '-')).NativeName; }
-                catch (CultureNotFoundException) { label = key; }
+                try {
+                    label = CultureInfo.GetCultureInfo(key.Replace('_', '-')).NativeName;
+                }
+                catch (CultureNotFoundException) {
+                    label = key;
+                }
             }
+
             var enabled = supported.TryGetValue(key, out var languageKey);
             Resources.TryGetResource($"Flag_{key}", ActualThemeVariant, out var flag);
             var item = new ListBoxItem {
                 Content = label, DataContext = languageKey, IsEnabled = enabled,
-                Tag = flag is IImage image ? new Image { Source = image, Width = 24, Height = 16 } : new TextBlock { Text = key.Split('_', '-')[0].ToUpperInvariant() }
+                Tag = flag is IImage image
+                    ? new Image { Source = image, Width = 24, Height = 16 }
+                    : new TextBlock { Text = key.Split('_', '-')[0].ToUpperInvariant() }
             };
             item.Classes.Add("language");
             AutomationProperties.SetName(item, label);
             var parts = key.Split('_', 2);
-            AutomationProperties.SetAutomationId(item, parts.Length == 2 ? $"{parts[0]}-{parts[1].ToUpperInvariant()}" : key);
+            AutomationProperties.SetAutomationId(item,
+                parts.Length == 2 ? $"{parts[0]}-{parts[1].ToUpperInvariant()}" : key);
             ToolTip.SetTip(item, label);
             return item;
         }).ToArray();
         picker.ItemsSource = options;
-        picker.SelectedItem = options.FirstOrDefault(option => option.IsEnabled && Equals(option.DataContext, LangManager.Instance.CurrentLanguage));
+        picker.SelectedItem = options.FirstOrDefault(option =>
+            option.IsEnabled && Equals(option.DataContext, LangManager.Instance.CurrentLanguage));
         picker.SelectionChanged += OnLanguageChanged;
         UpdateColumns();
     }
 
     private static void OnLanguageChanged(object? sender, SelectionChangedEventArgs args) {
-        if (sender is ListBox { SelectedItem: ListBoxItem { IsEnabled: true, DataContext: string key } }) LangManager.Instance.ChangeLang(key);
+        if (sender is ListBox { SelectedItem: ListBoxItem { IsEnabled: true, DataContext: string key } })
+            LangManager.Instance.ChangeLang(key);
     }
 }

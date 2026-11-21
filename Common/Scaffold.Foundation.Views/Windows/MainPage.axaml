@@ -41,8 +41,8 @@
                         CommandParameter="{CompiledBinding}"
                         AutomationProperties.Name="{CompiledBinding Caption.Text}">
                     <Grid ColumnDefinitions="15,*,Auto">
-                        <ContentPresenter Width="15" Height="15" IsVisible="{CompiledBinding !IsFolder}"
-                                          Content="{CompiledBinding Icon}" />
+                        <PathIcon Width="15" Height="15" IsVisible="{CompiledBinding !IsFolder}"
+                                  Data="{CompiledBinding Icon}" />
                         <PathIcon Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"
                                   IsVisible="{CompiledBinding IsFolder}"
                                   Data="{x:Static foundation:FoundationModule.FolderIconGeometry}" />
@@ -156,7 +156,7 @@
                                       Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}"
                                       Data="M6,0 A6,6 0 1 0 9.6,10.8 L14.6,15.8 L15.8,14.6 L10.8,9.6 A6,6 0 0 0 6,0 Z M6,1.5 A4.5,4.5 0 1 1 6,10.5 A4.5,4.5 0 1 1 6,1.5 Z" />
                         </Grid>
-                        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled"
+                        <ScrollViewer x:Name="RouteList" Grid.Row="2" HorizontalScrollBarVisibility="Disabled"
                                       VerticalScrollBarVisibility="Hidden">
                             <ItemsControl ItemsSource="{CompiledBinding VisibleGroups}">
                                 <ItemsControl.ItemTemplate>
@@ -253,7 +253,7 @@
                                                                   Data="M0,0 L4,4 L8,0 L8,2 L4,6 L0,2 Z" />
                                                     </Grid>
                                                     <Border Height="1" Background="#555555" />
-                                                    <ItemsControl Loaded="OnSettingsMenuLoaded">
+                                                    <ItemsControl x:Name="PanelEntries" Loaded="OnSettingsMenuLoaded">
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate x:DataType="local:SettingsMenuEntry">
                                                                 <StackPanel>
@@ -312,12 +312,33 @@
                                     <TextBlock Grid.Column="1" Classes="expanded" VerticalAlignment="Center"
                                                Margin="6,0" FontSize="13"
                                                Text="{CompiledBinding MainPage_Workspace, Source={x:Static foundation:LangSource.Instance}}" />
-                                    <Border Grid.Column="2" Width="26" Height="26" CornerRadius="13"
+                                    <Button x:Name="AccountButton" Grid.Column="2" Width="30" Height="30" CornerRadius="15" Padding="0" BorderThickness="0"
+                                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                            AutomationProperties.Name="{CompiledBinding AccountMenu_Title, Source={x:Static foundation:LangSource.Instance}}"
+                                            ToolTip.Tip="{CompiledBinding AccountMenu_Title, Source={x:Static foundation:LangSource.Instance}}"
                                             Background="{DynamicResource ScaffoldSurfaceVariantBrush}">
+                                        <Button.Flyout>
+                                            <Flyout Placement="RightEdgeAlignedBottom" FlyoutPresenterClasses="settingsPanel">
+                                                <ThemeVariantScope RequestedThemeVariant="Dark">
+                                                    <StackPanel Width="284" Margin="16,10">
+                                                        <TextBlock Margin="2,12,0,16" FontSize="16" FontWeight="SemiBold"
+                                                                   Text="{CompiledBinding AccountMenu_Title, Source={x:Static foundation:LangSource.Instance}}" />
+                                                        <Border Height="1" Background="#555555" />
+                                                        <ItemsControl x:Name="AccountEntries" Loaded="OnAccountMenuLoaded">
+                                                            <ItemsControl.Styles>
+                                                                <Style Selector="Button:disabled">
+                                                                    <Setter Property="Opacity" Value="0.48" />
+                                                                </Style>
+                                                            </ItemsControl.Styles>
+                                                        </ItemsControl>
+                                                    </StackPanel>
+                                                </ThemeVariantScope>
+                                            </Flyout>
+                                        </Button.Flyout>
                                         <PathIcon Width="16" Height="16"
                                                   Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}"
                                                   Data="M8,1 A3,3 0 1 0 8,7 A3,3 0 1 0 8,1 Z M1,15 C1,7 15,7 15,15 Z" />
-                                    </Border>
+                                    </Button>
                                 </Grid>
                             </Border>
                         </StackPanel>
@@ -471,7 +492,7 @@
                     Grid.Column="1"
                     Background="{DynamicResource ScaffoldSurfaceBrush}"
                     CornerRadius="0,0,8,0">
-                <VisualLayerManager EnableAdornerLayer="True">
+                <VisualLayerManager x:Name="WorkspaceContent" EnableAdornerLayer="True">
                     <ContentControl Padding="0,24" ClipToBounds="True" HorizontalContentAlignment="Stretch"
                                     VerticalContentAlignment="Stretch" regions:RegionManager.RegionName="MainContent">
                         <regions:RegionManager.RegionAnimation>

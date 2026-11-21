@@ -1,4 +1,7 @@
 ﻿using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Microsoft.Extensions.DependencyInjection;
+using Scaffold.Authorization.Utils;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Scaffold.Mvvm.Mvvm;
@@ -19,38 +22,105 @@ public partial class MainPage : UserControl {
     private WindowState _stateBeforeFullScreen = WindowState.Normal;
 
     [ScaffoldConstructor(ServiceType = typeof(Control), ServiceKeyed = nameof(MainPage))]
-    public MainPage() {
+    public MainPage(IServiceProvider services) {
+        _services = services;
         InitializeComponent();
     }
 
-    private void OnSettingsMenuLoaded(object? sender, RoutedEventArgs args) {
-        if (sender is not ItemsControl items || DataContext is not MainPageViewModel vm) return;
+    private readonly IServiceProvider _services;
+
+    private void OnAccountMenuLoaded(object? sender, RoutedEventArgs args) {
+        AccountEntries.ItemTemplate = PanelEntries.ItemTemplate;
+        RefreshAccountEntries();
+    }
+
+    private void OpenLoginPage() {
+        AccountButton.Flyout?.Hide();
+        var page = _services.GetRequiredKeyedService<Control>(nameof(LoginPage));
+        ((IScaffoldDataContext)page).SetDataContext(_services);
+        if (Avalonia.Application.Current?.ApplicationLifetime is ISingleViewApplicationLifetime single)
+            single.MainView = page;
+        else if (TopLevel.GetTopLevel(this) is Window window) window.Content = page;
+    }
+
+    private void OnSettingsMenuLoaded(object? sender, RoutedEventArgs args) => RefreshEntries();
+
+    private void RefreshEntries() {
+        if (DataContext is not MainPageViewModel vm) return;
         var lang = LangSource.Instance;
         var key = LangManager.Instance.CurrentLanguage;
         if (!LangSource.SupportedLanguages.Contains(key)) key = LangSource.SupportedLanguages[0];
         string language;
-        try { language = CultureInfo.GetCultureInfo(key.Replace('_', '-')).NativeName; }
-        catch (CultureNotFoundException) { language = key; }
-        items.ItemsSource = new SettingsMenuEntry[] {
-            new("Themes", lang.MainPage_Settings_Theme, ActualThemeVariant == ThemeVariant.Dark ? lang.ThemesSettings_Modes_Dark : lang.ThemesSettings_Modes_Light,
-                Geometry.Parse("M12 2 A10 10 0 1 0 12 22 A10 10 0 1 0 12 2 Z M12 4 A8 8 0 0 1 12 20 Z"), true, vm.SettingsRoute != null),
+        try {
+            language = CultureInfo.GetCultureInfo(key.Replace('_', '-')).NativeName;
+        }
+        catch (CultureNotFoundException) {
+            language = key;
+        }
+
+        PanelEntries.ItemsSource = new SettingsMenuEntry[] {
+            new("Themes", lang.MainPage_Settings_Theme,
+                ActualThemeVariant == ThemeVariant.Dark
+                    ? lang.ThemesSettings_Modes_Dark
+                    : lang.ThemesSettings_Modes_Light,
+                Geometry.Parse("M12 2 A10 10 0 1 0 12 22 A10 10 0 1 0 12 2 Z M12 4 A8 8 0 0 1 12 20 Z"), true,
+                vm.SettingsRoute != null),
             new(nameof(LanguageSettings), lang.MainPage_Settings_LanguageLabel, language,
-                Geometry.Parse("M12 2 A10 10 0 1 0 12 22 A10 10 0 1 0 12 2 Z M10 4 Q6 12 10 20 Q4 18 4 13 H8 V11 H4 Q4 6 10 4 Z M14 4 Q20 6 20 11 H16 V13 H20 Q20 18 14 20 Q18 12 14 4 Z M12 5 Q15 12 12 19 Q9 12 12 5 Z"), true),
-            new("Notifications", lang.MainPage_Settings_Notifications, "›", Geometry.Parse("M4 17 L6 14 V10 A6 6 0 0 1 18 10 V14 L20 17 V19 H4 Z M9 20 H15 A3 3 0 0 1 9 20 Z")),
-            new("About", lang.MainPage_Settings_About, "›", Geometry.Parse("M12 2 A10 10 0 1 0 12 22 A10 10 0 1 0 12 2 Z M11 6 H13 V8 H11 Z M11 10 H13 V18 H11 Z"))
+                Geometry.Parse(
+                    "M12 2 A10 10 0 1 0 12 22 A10 10 0 1 0 12 2 Z M10 4 Q6 12 10 20 Q4 18 4 13 H8 V11 H4 Q4 6 10 4 Z M14 4 Q20 6 20 11 H16 V13 H20 Q20 18 14 20 Q18 12 14 4 Z M12 5 Q15 12 12 19 Q9 12 12 5 Z"),
+                true),
+            new("Notifications", lang.MainPage_Settings_Notifications, "›",
+                Geometry.Parse("M4 17 L6 14 V10 A6 6 0 0 1 18 10 V14 L20 17 V19 H4 Z M9 20 H15 A3 3 0 0 1 9 20 Z")),
+            new("About", lang.MainPage_Settings_About, "›",
+                Geometry.Parse("M12 2 A10 10 0 1 0 12 22 A10 10 0 1 0 12 2 Z M11 6 H13 V8 H11 Z M11 10 H13 V18 H11 Z"))
+        };
+    }
+
+    private void RefreshAccountEntries() {
+        var lang = LangSource.Instance;
+        var signedIn = Online.Shared.User != null;
+        AccountEntries.ItemsSource = new SettingsMenuEntry[] {
+            new("SignIn", lang.Login_Submit, signedIn ? lang.AccountMenu_SignedIn : "›", Geometry.Parse("M3 11H13L9 7L11 5L18 12L11 19L9 17L13 13H3Z"), true,
+                !signedIn),
+            new("Profile", lang.AccountMenu_Profile, "›",
+                Geometry.Parse("M8,1 A3,3 0 1 0 8,7 A3,3 0 1 0 8,1 Z M1,15 C1,7 15,7 15,15 Z"), true, signedIn),
+            new("SignOut", lang.AccountMenu_SignOut, "›",
+                Geometry.Parse("M2 3H11V5H4V19H11V21H2Z M9 11H17L14 8L16 6L22 12L16 18L14 16L17 13H9Z"), false,
+                signedIn)
         };
     }
 
     private void OnSettingsEntryClick(object? sender, RoutedEventArgs args) {
-        if (sender is not Button { DataContext: SettingsMenuEntry entry } || DataContext is not MainPageViewModel vm) return;
-        var route = entry.Target == "Themes" ? vm.SettingsRoute : new Route { Title = entry.Label, Target = entry.Target, CanNavigate = true };
+        if (sender is not Button { DataContext: SettingsMenuEntry entry } ||
+            DataContext is not MainPageViewModel vm) return;
+        var user = Online.Shared.User;
+        switch (entry.Target) {
+            case "SignIn":
+                if (user == null) OpenLoginPage();
+                return;
+            case "Profile":
+                if (user == null) return;
+                AccountButton.Flyout?.Hide();
+                vm.NavigateCommand.Execute(new Route { Title = entry.Label, Target = nameof(ProfilePage), CanNavigate = true });
+                return;
+            case "SignOut":
+                if (user == null) return;
+                Online.Shared.SignOut();
+                OpenLoginPage();
+                return;
+        }
+
+        var route = entry.Target == "Themes"
+            ? vm.SettingsRoute
+            : new Route { Title = entry.Label, Target = entry.Target, CanNavigate = true };
         if (route == null) return;
         SettingsButton.Flyout?.Hide();
         vm.NavigateCommand.Execute(route);
     }
 
     private void OnCompactGroupClick(object? sender, RoutedEventArgs args) {
-        if (sender is not Button { DataContext: RouteGroup group } button || DataContext is not MainPageViewModel vm) return;
+        if (sender is not Button { DataContext: RouteGroup group } button ||
+            DataContext is not MainPageViewModel vm) return;
         var menu = new MenuFlyout { Placement = PlacementMode.RightEdgeAlignedTop };
         foreach (var route in group.Items.Where(route => route.Visible)) menu.Items.Add(CreateMenuItem(route, vm));
         menu.ShowAt(button);
@@ -58,13 +128,16 @@ public partial class MainPage : UserControl {
 
     private static MenuItem CreateMenuItem(Route route, MainPageViewModel vm) {
         var item = new MenuItem { IsEnabled = route.IsEnabled };
-        item.Bind(MenuItem.HeaderProperty, new Avalonia.Data.Binding(nameof(PageCaption.Text)) { Source = route.Caption });
+        item.Bind(MenuItem.HeaderProperty,
+            new Avalonia.Data.Binding(nameof(PageCaption.Text)) { Source = route.Caption });
         if (route.IsFolder) {
             foreach (var child in route.Items.Where(child => child.Visible)) item.Items.Add(CreateMenuItem(child, vm));
-        } else {
+        }
+        else {
             item.Command = vm.NavigateCommand;
             item.CommandParameter = route;
         }
+
         return item;
     }
 
@@ -102,4 +175,10 @@ public partial class MainPage : UserControl {
     private void OnCloseClick(object? sender, RoutedEventArgs args) => (TopLevel.GetTopLevel(this) as Window)?.Close();
 }
 
-public sealed record SettingsMenuEntry(string Target, string Label, string Value, Geometry Icon, bool Divider = false, bool Enabled = true);
+public sealed record SettingsMenuEntry(
+    string Target,
+    string Label,
+    string Value,
+    Geometry Icon,
+    bool Divider = false,
+    bool Enabled = true);

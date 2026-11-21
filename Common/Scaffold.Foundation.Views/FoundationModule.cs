@@ -29,8 +29,9 @@ public partial class FoundationModule : ScaffoldModule {
         navigationService.Register<Control, UserPage>("UserPage", ScaffoldFoundationViewsCfg.Module, "UserPage");
         navigationService.Register<Control, RoutePage>("RoutePage", ScaffoldFoundationViewsCfg.Module, "RoutePage");
         navigationService.Register<Control, LanguageSettings>("LanguageSettings", ScaffoldFoundationViewsCfg.Module, "LanguageSettings");
-        navigationService.Register("Notifications", _ => new NotificationsPage(), ScaffoldFoundationViewsCfg.Module, typeof(NotificationsPage));
-        navigationService.Register("About", _ => new AboutPage(), ScaffoldFoundationViewsCfg.Module, typeof(AboutPage));
+        navigationService.Register<Control, NotificationsPage>("Notifications", ScaffoldFoundationViewsCfg.Module, nameof(NotificationsPage));
+        navigationService.Register<Control, AboutPage>("About", ScaffoldFoundationViewsCfg.Module, nameof(AboutPage));
+        navigationService.Register<Control, ProfilePage>(nameof(ProfilePage), ScaffoldFoundationViewsCfg.Module, nameof(ProfilePage));
         navigationService.Register<Control, ThemesSettings>("Themes", ScaffoldFoundationViewsCfg.Module,
             "ThemesSettings");
         // var t = containerProvider.GetRequiredService<IAuthorizationPermissionService>();

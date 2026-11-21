@@ -1,5 +1,7 @@
-﻿namespace Scaffold.Mvvm.Desktops;
+﻿using Avalonia.Media;
+
+namespace Scaffold.Mvvm.Desktops;
 
 public interface INavIcon {
-    object? Icon(string navKeyed);
+    Geometry? Icon(string navKeyed);
 }

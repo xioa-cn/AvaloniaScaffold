@@ -1,4 +1,5 @@
 ﻿using System.Text.Json.Serialization;
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -31,7 +32,7 @@ public sealed class Route : ObservableObject {
         return Visible;
     }
     public string? ServiceKey { get; init; }
-    [JsonIgnore] public object? Icon { get; internal set; }
+    [JsonIgnore] public Geometry? Icon { get; internal set; }
     [JsonIgnore] public bool CanNavigate { get; internal set; }
     private bool _isCurrent;
     [JsonIgnore] public bool IsCurrent { get => _isCurrent; internal set => SetProperty(ref _isCurrent, value); }
