@@ -1,0 +1,106 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Scaffold.Foundation.Views.Windows.NavigationLogo" IsHitTestVisible="False">
+    <Viewbox MaxWidth="240" MaxHeight="120" Stretch="Uniform"
+             HorizontalAlignment="Center" VerticalAlignment="Center"
+             IsHitTestVisible="False">
+        <Canvas Width="340" Height="168">
+            <Canvas.Styles>
+                <Style Selector="Path.edgeLight">
+                    <Setter Property="Stroke">
+                        <LinearGradientBrush StartPoint="0%,100%" EndPoint="100%,0%">
+                            <GradientStop Offset="0"
+                                          Color="{DynamicResource ScaffoldPrimaryColor}" />
+                            <GradientStop Offset="0.44"
+                                          Color="{DynamicResource ScaffoldNavLogoEdgeCoreColor}" />
+                            <GradientStop Offset="0.66"
+                                          Color="{DynamicResource ScaffoldNavLogoSheenColor}" />
+                            <GradientStop Offset="1"
+                                          Color="{DynamicResource ScaffoldPrimaryColor}" />
+                        </LinearGradientBrush>
+                    </Setter>
+                    <Setter Property="StrokeThickness" Value="3" />
+                    <Setter Property="StrokeLineCap" Value="Round" />
+                    <Setter Property="StrokeDashArray" Value="12,2,1,45" />
+                    <Style.Animations>
+                        <Animation Duration="0:0:1" IterationCount="INFINITE">
+                            <KeyFrame Cue="0%">
+                                <Setter Property="StrokeDashOffset" Value="0" />
+                            </KeyFrame>
+                            <KeyFrame Cue="100%">
+                                <Setter Property="StrokeDashOffset" Value="-60" />
+                            </KeyFrame>
+                        </Animation>
+                    </Style.Animations>
+                </Style>
+                <Style Selector="Path.signal">
+                    <Setter Property="Stroke"
+                            Value="{DynamicResource ScaffoldPrimaryBrush}" />
+                    <Setter Property="StrokeThickness" Value="4" />
+                    <Setter Property="StrokeLineCap" Value="Round" />
+                    <Setter Property="StrokeDashArray" Value="0.5,1.5,3,25" />
+                    <Style.Animations>
+                        <Animation Duration="0:0:1" IterationCount="INFINITE">
+                            <KeyFrame Cue="0%">
+                                <Setter Property="StrokeDashOffset" Value="6" />
+                            </KeyFrame>
+                            <KeyFrame Cue="100%">
+                                <Setter Property="StrokeDashOffset" Value="-24" />
+                            </KeyFrame>
+                        </Animation>
+                    </Style.Animations>
+                </Style>
+            </Canvas.Styles>
+            <Path Stroke="{DynamicResource ScaffoldOnSurfaceVariantBrush}" Opacity="0.42"
+                  StrokeThickness="1.6"
+                  Data="M12,84 H48 M24,72 H58 M18,155 H70 L75,150 V136 L90,119 M180,40 L191,30 H231 L249,13 M210,29 V11 M249,36 H327 M185,136 H327 M187,144 H242 L258,160 H274 M253,22 H286 L292,16" />
+            <Path Classes="signal"
+                  Data="M90,119 L75,136 V150 L70,155 H18 M327,36 H249 M185,136 H327" />
+            <Path Stroke="{DynamicResource ScaffoldOnSurfaceVariantBrush}" Opacity="0.60"
+                  StrokeThickness="2.1"
+                  Data="M12,84 A4.5,4.5 0 1 1 3,84 A4.5,4.5 0 1 1 12,84 Z M18,155 A4.5,4.5 0 1 1 9,155 A4.5,4.5 0 1 1 18,155 Z M78,134 A3,3 0 1 1 72,134 A3,3 0 1 1 78,134 Z M215,6 A5,5 0 1 1 205,6 A5,5 0 1 1 215,6 Z M298,14 A3,3 0 1 1 292,14 A3,3 0 1 1 298,14 Z M337,36 A5,5 0 1 1 327,36 A5,5 0 1 1 337,36 Z M337,136 A5,5 0 1 1 327,136 A5,5 0 1 1 337,136 Z M284,160 A5,5 0 1 1 274,160 A5,5 0 1 1 284,160 Z" />
+            <Path Classes="edgeLight"
+                  Data="M22,134 C35,121 75,70 120,18 C131,5 146,5 181,5 C167,8 155,19 142,35 L65,125 Q61,131 52,132 Z">
+                <Path.Fill>
+                    <LinearGradientBrush StartPoint="0%,100%" EndPoint="100%,0%">
+                        <GradientStop Offset="0"
+                                      Color="{DynamicResource ScaffoldPrimaryColor}" />
+                        <GradientStop Offset="0.46"
+                                      Color="{DynamicResource ScaffoldNavLogoFoldColor}" />
+                        <GradientStop Offset="0.76"
+                                      Color="{DynamicResource ScaffoldNavLogoSheenColor}" />
+                        <GradientStop Offset="1"
+                                      Color="{DynamicResource ScaffoldOnSurfaceVariantColor}" />
+                    </LinearGradientBrush>
+                </Path.Fill>
+            </Path>
+            <Path Classes="edgeLight"
+                  Data="M22,17 L61,18 Q65,18 69,23 L157,129 Q178,154 201,160 L165,159 Q145,158 132,143 L46,39 Q32,21 22,17 Z">
+                <Path.Fill>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Offset="0"
+                                      Color="{DynamicResource ScaffoldNavLogoFoldColor}" />
+                        <GradientStop Offset="0.38"
+                                      Color="{DynamicResource ScaffoldPrimaryColor}" />
+                        <GradientStop Offset="0.57"
+                                      Color="{DynamicResource ScaffoldNavLogoSheenColor}" />
+                        <GradientStop Offset="0.83"
+                                      Color="{DynamicResource ScaffoldOnSurfaceVariantColor}" />
+                        <GradientStop Offset="1"
+                                      Color="{DynamicResource ScaffoldPrimaryColor}" />
+                    </LinearGradientBrush>
+                </Path.Fill>
+            </Path>
+            <Path Classes="edgeLight"
+                  Data="M151,41 A9.5,9.5 0 1 1 170,41 A9.5,9.5 0 1 1 151,41 Z M152,57 H170 V118 H160 Q152,118 152,108 Z M215,55 C237,55 251,67 251,87 C251,107 237,119 215,119 C193,119 179,107 179,87 C179,67 193,55 215,55 Z M215,68 C202,68 196,75 196,87 C196,100 203,106 215,106 C227,106 234,100 234,87 C234,75 228,68 215,68 Z M293,55 C316,55 328,68 328,88 V118 H318 Q311,118 311,108 C305,116 298,119 288,119 C270,119 257,106 257,87 C257,68 270,55 293,55 Z M293,68 C281,68 274,75 274,87 C274,99 281,106 293,106 C305,106 311,99 311,87 C311,75 305,68 293,68 Z">
+                <Path.Fill>
+                    <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                        <GradientStop Offset="0.15"
+                                      Color="{DynamicResource ScaffoldPrimaryColor}" />
+                        <GradientStop Offset="1"
+                                      Color="{DynamicResource ScaffoldNavLogoInkColor}" />
+                    </LinearGradientBrush>
+                </Path.Fill>
+            </Path>
+        </Canvas>
+    </Viewbox>
+</UserControl>

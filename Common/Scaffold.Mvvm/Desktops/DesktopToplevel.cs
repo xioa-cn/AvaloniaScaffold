@@ -152,8 +152,21 @@ public class DesktopToplevel : IDesktopToplevel, IDisposable {
 
         var origin = window.Position;
         var scale = window.RenderScaling;
+        var targetWidthDelta = (int)Math.Round(size.Width * scale) - (int)Math.Round(start.Width * scale);
+        var targetHeightDelta = (int)Math.Round(size.Height * scale) - (int)Math.Round(start.Height * scale);
+        var nativeBounds = Win32ResizeBounds.TryCreate(window);
+        var resizeFrames = 0;
+        var lastFrameMs = 0d;
+        var longestGapMs = 0d;
         var distance = Math.Max(Math.Abs(size.Width - start.Width), Math.Abs(size.Height - start.Height));
-        var durationMs = Math.Clamp(200 + distance * 0.2, 220, 400);
+        var resizeDurationMs = Math.Clamp(200 + distance * 0.2, 220, 400);
+        const double maskDurationMs = 1400;
+        var mask = WindowResizeMask.Attach(window);
+        if (mask != null) {
+            window.Classes.Add("resizing");
+            nativeBounds?.BeginReveal(targetWidthDelta, targetHeightDelta);
+        }
+        var resizeFinished = false;
         TimeSpan? firstFrame = null;
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _cancelResize = Cancel;
@@ -169,15 +182,33 @@ public class DesktopToplevel : IDesktopToplevel, IDisposable {
                 return;
             }
             firstFrame ??= frameTime;
-            var progress = Math.Clamp((frameTime - firstFrame.Value).TotalMilliseconds / durationMs, 0, 1);
-            var eased = progress * progress * (3 - 2 * progress);
-            var width = start.Width + (size.Width - start.Width) * eased;
-            var height = start.Height + (size.Height - start.Height) * eased;
-            window.Width = width;
-            window.Height = height;
-            window.Position = new PixelPoint(origin.X + (int)Math.Round((start.Width - width) * scale / 2),
-                origin.Y + (int)Math.Round((start.Height - height) * scale / 2));
-            if (progress < 1) {
+            var elapsedMs = (frameTime - firstFrame.Value).TotalMilliseconds;
+            if (!resizeFinished) {
+                var progress = Math.Clamp(elapsedMs / resizeDurationMs, 0, 1);
+                var eased = progress * progress * (3 - 2 * progress);
+                var widthDelta = CenteredPixelDelta(targetWidthDelta, eased, progress >= 1);
+                var heightDelta = CenteredPixelDelta(targetHeightDelta, eased, progress >= 1);
+                var width = progress >= 1 ? size.Width : start.Width + widthDelta / scale;
+                var height = progress >= 1 ? size.Height : start.Height + heightDelta / scale;
+                var position = new PixelPoint(origin.X - widthDelta / 2, origin.Y - heightDelta / 2);
+                if (nativeBounds != null && !nativeBounds.TryApply(widthDelta, heightDelta)) {
+                    nativeBounds.EndReveal();
+                    nativeBounds = null;
+                }
+                if (progress >= 1) nativeBounds?.EndReveal();
+                if (nativeBounds == null || progress >= 1) {
+                    if (window.Width != width) window.Width = width;
+                    if (window.Height != height) window.Height = height;
+                    if (nativeBounds == null && window.Position != position) window.Position = position;
+                }
+                resizeFrames++;
+                longestGapMs = Math.Max(longestGapMs, elapsedMs - lastFrameMs);
+                lastFrameMs = elapsedMs;
+                resizeFinished = progress >= 1;
+                if (resizeFinished) System.Diagnostics.Debug.WriteLine($"[WindowResize] native={nativeBounds != null}, frames={resizeFrames}, elapsed={elapsedMs:F0}ms, longestGap={longestGapMs:F1}ms");
+                if (resizeFinished && mask != null) window.Classes.Remove("resizing");
+            }
+            if (!resizeFinished || (mask != null && elapsedMs < maskDurationMs)) {
                 window.RequestAnimationFrame(Tick);
                 return;
             }
@@ -198,11 +229,19 @@ public class DesktopToplevel : IDesktopToplevel, IDisposable {
         }
 
         void Stop() {
+            nativeBounds?.EndReveal();
+            if (mask != null) {
+                window.Classes.Remove("resizing");
+                mask.Detach();
+            }
             window.PropertyChanged -= OnVisibilityChanged;
             window.Closed -= OnClosed;
             _cancelResize = null;
         }
     }
+
+    private static int CenteredPixelDelta(int targetDelta, double eased, bool finished) =>
+        finished ? targetDelta : 2 * (int)Math.Round((targetDelta / 2) * eased);
 
     private void SetDraggable(Window window, bool enable) {
         window.PointerPressed -= OnWindowPointerPressed;
