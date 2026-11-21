@@ -1,4 +1,5 @@
 ﻿{
+  "LanguageSettings": { "Current": "Current display language", "Catalog": "Language directory", "Hint": "Select a language to apply it immediately. Locked languages are not yet available." },
   "Pagination": { "Summary": "Page {0} of {1}", "PageSize": "Rows per page", "Previous": "Previous", "Next": "Next", "Gap": "…" },
   "AuthPage": {
     "DescriptionColumn": "Description",

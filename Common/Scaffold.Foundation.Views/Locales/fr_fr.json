@@ -1,4 +1,5 @@
 ﻿{
+  "LanguageSettings": { "Current": "Langue d’affichage actuelle", "Catalog": "Catalogue des langues", "Hint": "Le changement de langue est immédiat. Les langues verrouillées ne sont pas encore disponibles." },
   "Pagination": { "Summary": "Page {0} sur {1}", "PageSize": "Lignes par page", "Previous": "Précédente", "Next": "Suivante", "Gap": "…" },
   "AuthPage": {
     "DescriptionColumn": "Description",

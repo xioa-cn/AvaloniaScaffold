@@ -2,10 +2,231 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:foundation="using:Scaffold.Foundation.Views"
              x:Class="Scaffold.Foundation.Views.Windows.LanguageSettings">
-    <StackPanel Margin="24" Spacing="16" HorizontalAlignment="Left">
-        <TextBlock FontSize="30" FontWeight="Bold"
+    <UserControl.Resources>
+        <DrawingImage x:Key="Flag_es_es"><DrawingGroup>
+            <GeometryDrawing Brush="#AA151B" Geometry="M0,0 H30 V20 H0Z" />
+            <GeometryDrawing Brush="#F1BF00" Geometry="M0,5 H30 V15 H0Z" />
+        </DrawingGroup></DrawingImage>
+        <DrawingImage x:Key="Flag_pt_pt"><DrawingGroup>
+            <GeometryDrawing Brush="#FF0000" Geometry="M0,0 H30 V20 H0Z" />
+            <GeometryDrawing Brush="#006600" Geometry="M0,0 H12 V20 H0Z" />
+            <GeometryDrawing Brush="#FFCC00" Geometry="M7,10 A5,5 0 1 0 17,10 A5,5 0 1 0 7,10Z" />
+            <GeometryDrawing Brush="#BB2025" Geometry="M9,7 H15 V11 Q12,16 9,11Z" />
+            <GeometryDrawing Brush="White" Geometry="M10,8 H14 V11 Q12,14 10,11Z" />
+        </DrawingGroup></DrawingImage>
+        <DrawingImage x:Key="Flag_ru_ru"><DrawingGroup>
+            <GeometryDrawing Brush="White" Geometry="M0,0 H27 V18 H0Z" />
+            <GeometryDrawing Brush="#0039A6" Geometry="M0,6 H27 V12 H0Z" />
+            <GeometryDrawing Brush="#D52B1E" Geometry="M0,12 H27 V18 H0Z" />
+        </DrawingGroup></DrawingImage>
+        <DrawingImage x:Key="Flag_ko_kr"><DrawingGroup>
+            <GeometryDrawing Brush="White" Geometry="M0,0 H30 V20 H0Z" />
+            <GeometryDrawing Brush="#CD2E3A" Geometry="M10,10 A5,5 0 1 0 20,10 A5,5 0 1 0 10,10Z" />
+            <GeometryDrawing Brush="#0047A0" Geometry="M10,10 A2.5,2.5 0 0 0 15,10 A2.5,2.5 0 0 1 20,10 A5,5 0 0 1 10,10Z" />
+            <GeometryDrawing Brush="#222222" Geometry="M4,6 l3,-4 1,.7 -3,4Z M6,7 l3,-4 1,.7 -3,4Z M20,3 l1,-.7 3,4 -1,.7Z M22,2 l1,-.7 3,4 -1,.7Z M4,14 l1,-.7 3,4 -1,.7Z M6,13 l1,-.7 3,4 -1,.7Z M20,17 l3,-4 1,.7 -3,4Z M22,18 l3,-4 1,.7 -3,4Z" />
+        </DrawingGroup></DrawingImage>
+        <DrawingImage x:Key="Flag_ar_eg"><DrawingGroup>
+            <GeometryDrawing Brush="#CE1126" Geometry="M0,0 H27 V6 H0Z" />
+            <GeometryDrawing Brush="White" Geometry="M0,6 H27 V12 H0Z" />
+            <GeometryDrawing Brush="Black" Geometry="M0,12 H27 V18 H0Z" />
+            <GeometryDrawing Brush="#C09335" Geometry="M11,7 L13,8 14,7 16,7 15,11 13.5,10 12,11Z" />
+        </DrawingGroup></DrawingImage>
+        <DrawingImage x:Key="Flag_he_il"><DrawingGroup>
+            <GeometryDrawing Brush="White" Geometry="M0,0 H28 V20 H0Z" />
+            <GeometryDrawing Brush="#0038B8" Geometry="M0,2 H28 V4 H0Z M0,16 H28 V18 H0Z" />
+            <GeometryDrawing Geometry="M14,5.5 L18,12.5 H10Z M14,14.5 L10,7.5 H18Z"><GeometryDrawing.Pen><Pen Brush="#0038B8" Thickness="0.8" /></GeometryDrawing.Pen></GeometryDrawing>
+        </DrawingGroup></DrawingImage>
+        <DrawingImage x:Key="Flag_tr_tr"><DrawingGroup>
+            <GeometryDrawing Brush="#E30A17" Geometry="M0,0 H30 V20 H0Z" />
+            <GeometryDrawing Brush="White" Geometry="M6,10 A5,5 0 1 0 16,10 A5,5 0 1 0 6,10Z" />
+            <GeometryDrawing Brush="#E30A17" Geometry="M8.5,10 A4,4 0 1 0 16.5,10 A4,4 0 1 0 8.5,10Z" />
+            <GeometryDrawing Brush="White" Geometry="M15.7,10 L17.5,9.4 17.5,7.5 18.6,9 20.4,8.4 19.3,10 20.4,11.6 18.6,11 17.5,12.5 17.5,10.6Z" />
+        </DrawingGroup></DrawingImage>
+        <DrawingImage x:Key="Flag_de_de">
+            <DrawingGroup>
+                <GeometryDrawing Brush="Black" Geometry="M0,0 H30 V6 H0Z" />
+                <GeometryDrawing Brush="#DD0000" Geometry="M0,6 H30 V12 H0Z" />
+                <GeometryDrawing Brush="#FFCE00" Geometry="M0,12 H30 V18 H0Z" />
+            </DrawingGroup>
+        </DrawingImage>
+        <DrawingImage x:Key="Flag_ja_jp">
+            <DrawingGroup>
+                <GeometryDrawing Brush="White" Geometry="M0,0 H30 V20 H0Z" />
+                <GeometryDrawing Brush="#BC002D" Geometry="M9,10 A6,6 0 1 0 21,10 A6,6 0 1 0 9,10Z" />
+            </DrawingGroup>
+        </DrawingImage>
+        <DrawingImage x:Key="Flag_it_it">
+            <DrawingGroup>
+                <GeometryDrawing Brush="#009246" Geometry="M0,0 H10 V20 H0Z" />
+                <GeometryDrawing Brush="White" Geometry="M10,0 H20 V20 H10Z" />
+                <GeometryDrawing Brush="#CE2B37" Geometry="M20,0 H30 V20 H20Z" />
+            </DrawingGroup>
+        </DrawingImage>
+        <DrawingImage x:Key="Flag_cs_cz">
+            <DrawingGroup>
+                <GeometryDrawing Brush="White" Geometry="M0,0 H30 V10 H0Z" />
+                <GeometryDrawing Brush="#D7141A" Geometry="M0,10 H30 V20 H0Z" />
+                <GeometryDrawing Brush="#11457E" Geometry="M0,0 L15,10 0,20Z" />
+            </DrawingGroup>
+        </DrawingImage>
+        <DrawingImage x:Key="Flag_fi_fi">
+            <DrawingGroup>
+                <GeometryDrawing Brush="White" Geometry="M0,0 H18 V11 H0Z" />
+                <GeometryDrawing Brush="#003580" Geometry="M5,0 H8 V4 H18 V7 H8 V11 H5 V7 H0 V4 H5Z" />
+            </DrawingGroup>
+        </DrawingImage>
+        <DrawingImage x:Key="Flag_nl_nl">
+            <DrawingGroup>
+                <GeometryDrawing Brush="#AE1C28" Geometry="M0,0 H27 V6 H0Z" />
+                <GeometryDrawing Brush="White" Geometry="M0,6 H27 V12 H0Z" />
+                <GeometryDrawing Brush="#21468B" Geometry="M0,12 H27 V18 H0Z" />
+            </DrawingGroup>
+        </DrawingImage>
+        <DrawingImage x:Key="Flag_sv_se">
+            <DrawingGroup>
+                <GeometryDrawing Brush="#006AA7" Geometry="M0,0 H16 V10 H0Z" />
+                <GeometryDrawing Brush="#FECC00" Geometry="M5,0 H7 V4 H16 V6 H7 V10 H5 V6 H0 V4 H5Z" />
+            </DrawingGroup>
+        </DrawingImage>
+        <DrawingImage x:Key="Flag_hu_hu">
+            <DrawingGroup>
+                <GeometryDrawing Brush="#CE2939" Geometry="M0,0 H30 V5 H0Z" />
+                <GeometryDrawing Brush="White" Geometry="M0,5 H30 V10 H0Z" />
+                <GeometryDrawing Brush="#477050" Geometry="M0,10 H30 V15 H0Z" />
+            </DrawingGroup>
+        </DrawingImage>
+        <DrawingImage x:Key="Flag_ro_ro">
+            <DrawingGroup>
+                <GeometryDrawing Brush="#002B7F" Geometry="M0,0 H10 V20 H0Z" />
+                <GeometryDrawing Brush="#FCD116" Geometry="M10,0 H20 V20 H10Z" />
+                <GeometryDrawing Brush="#CE1126" Geometry="M20,0 H30 V20 H20Z" />
+            </DrawingGroup>
+        </DrawingImage>
+        <DrawingImage x:Key="Flag_uk_ua">
+            <DrawingGroup>
+                <GeometryDrawing Brush="#0057B7" Geometry="M0,0 H30 V10 H0Z" />
+                <GeometryDrawing Brush="#FFDD00" Geometry="M0,10 H30 V20 H0Z" />
+            </DrawingGroup>
+        </DrawingImage>
+        <DrawingImage x:Key="Flag_et_ee">
+            <DrawingGroup>
+                <GeometryDrawing Brush="#0072CE" Geometry="M0,0 H33 V7 H0Z" />
+                <GeometryDrawing Brush="Black" Geometry="M0,7 H33 V14 H0Z" />
+                <GeometryDrawing Brush="White" Geometry="M0,14 H33 V21 H0Z" />
+            </DrawingGroup>
+        </DrawingImage>
+        <DrawingImage x:Key="Flag_pl_pl">
+            <DrawingGroup>
+                <GeometryDrawing Brush="White" Geometry="M0,0 H32 V10 H0Z" />
+                <GeometryDrawing Brush="#DC143C" Geometry="M0,10 H32 V20 H0Z" />
+            </DrawingGroup>
+        </DrawingImage>
+        <DrawingImage x:Key="Flag_vi_vn">
+            <DrawingGroup>
+                <GeometryDrawing Brush="#DA251D" Geometry="M0,0 H30 V20 H0Z" />
+                <GeometryDrawing Brush="#FFFF00"
+                                 Geometry="M15,4 L16.35,8.15 20.7,8.15 17.18,10.7 18.53,14.85 15,12.3 11.47,14.85 12.82,10.7 9.3,8.15 13.65,8.15Z" />
+            </DrawingGroup>
+        </DrawingImage>
+        <DrawingImage x:Key="Flag_zh_cn">
+            <DrawingGroup>
+                <GeometryDrawing Brush="#DE2910" Geometry="M0,0 H30 V20 H0 Z" />
+                <GeometryDrawing Brush="#FFDE00"
+                                 Geometry="M5,2 L5.7,4.1 8,4.1 6.2,5.5 6.9,7.7 5,6.3 3.1,7.7 3.8,5.5 2,4.1 4.3,4.1 Z M10,1 l.4,.7 .8,.1 -.6,.5 .1,.8 -.7,-.4 -.7,.4 .2,-.8 -.6,-.5 .8,-.1 Z M12,3 l.3,.7 .8,.1 -.6,.5 .2,.8 -.7,-.4 -.7,.4 .1,-.8 -.6,-.5 .8,-.1 Z M12,6 l.3,.7 .8,.1 -.6,.5 .2,.8 -.7,-.4 -.7,.4 .1,-.8 -.6,-.5 .8,-.1 Z M10,8 l.3,.7 .8,.1 -.6,.5 .2,.8 -.7,-.4 -.7,.4 .1,-.8 -.6,-.5 .8,-.1 Z" />
+            </DrawingGroup>
+        </DrawingImage>
+        <DrawingImage x:Key="Flag_fr_fr">
+            <DrawingGroup>
+                <GeometryDrawing Brush="White" Geometry="M0,0 H30 V20 H0 Z" />
+                <GeometryDrawing Brush="#002395" Geometry="M0,0 H10 V20 H0 Z" />
+                <GeometryDrawing Brush="#ED2939" Geometry="M20,0 H30 V20 H20 Z" />
+            </DrawingGroup>
+        </DrawingImage>
+        <DrawingImage x:Key="Flag_en_us">
+            <DrawingGroup>
+                <GeometryDrawing Brush="White" Geometry="M0,0 H25 V13 H0 Z" />
+                <GeometryDrawing Brush="#B22234"
+                                 Geometry="M0,0 H25 V1 H0 Z M0,2 H25 V3 H0 Z M0,4 H25 V5 H0 Z M0,6 H25 V7 H0 Z M0,8 H25 V9 H0 Z M0,10 H25 V11 H0 Z M0,12 H25 V13 H0 Z" />
+                <GeometryDrawing Brush="#3C3B6E" Geometry="M0,0 H10 V7 H0 Z" />
+                <GeometryDrawing Brush="White"
+                                 Geometry="M1,1 h1 v1 h-1 Z M4,1 h1 v1 h-1 Z M7,1 h1 v1 h-1 Z M2.5,3 h1 v1 h-1 Z M5.5,3 h1 v1 h-1 Z M1,5 h1 v1 h-1 Z M4,5 h1 v1 h-1 Z M7,5 h1 v1 h-1 Z" />
+            </DrawingGroup>
+        </DrawingImage>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="ListBoxItem.language">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="Tile" BorderThickness="1" CornerRadius="12" Margin="4" MinHeight="82"
+                            BorderBrush="{DynamicResource ScaffoldOutlineVariantBrush}" Background="{DynamicResource ScaffoldSurfaceBrush}" Padding="14,10">
+                        <Grid ColumnDefinitions="Auto,*,16" ColumnSpacing="10">
+                            <Border CornerRadius="8" Padding="6" VerticalAlignment="Center" Background="{DynamicResource ScaffoldSurfaceContainerLowBrush}">
+                                <ContentPresenter Content="{TemplateBinding Tag}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                                <TextBlock Name="Label" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" Text="{TemplateBinding Content}" TextWrapping="Wrap" />
+                                <TextBlock FontSize="11" Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}" Text="{Binding (AutomationProperties.AutomationId), RelativeSource={RelativeSource TemplatedParent}}" />
+                            </StackPanel>
+                            <TextBlock Name="Check" Grid.Column="2" VerticalAlignment="Center" Text="✓" Foreground="{DynamicResource ScaffoldPrimaryBrush}" IsVisible="False" />
+                            <Path Name="Lock" Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="False" Stroke="{DynamicResource ScaffoldOnSurfaceVariantBrush}" StrokeThickness="1.4" Data="M3,6 V4 A3,3 0 0 1 9,4 V6 M1,6 H11 V13 H1 Z" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="ListBoxItem.language:disabled /template/ Border#Tile">
+            <Setter Property="Background" Value="{DynamicResource ScaffoldSurfaceContainerLowBrush}" />
+        </Style>
+        <Style Selector="ListBoxItem.language:disabled /template/ ContentPresenter">
+            <Setter Property="Opacity" Value="0.65" />
+        </Style>
+        <Style Selector="ListBoxItem.language:disabled /template/ TextBlock#Label">
+            <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnSurfaceVariantBrush}" />
+        </Style>
+        <Style Selector="ListBoxItem.language:disabled /template/ Path#Lock">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="ListBoxItem.language:not(:disabled):pointerover /template/ Border#Tile">
+            <Setter Property="Background" Value="{DynamicResource ScaffoldSurfaceContainerLowBrush}" />
+        </Style>
+        <Style Selector="ListBoxItem.language:selected /template/ Border#Tile">
+            <Setter Property="Background" Value="{DynamicResource ScaffoldPrimaryContainerBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ScaffoldPrimaryBrush}" />
+        </Style>
+        <Style Selector="ListBoxItem.language:selected /template/ TextBlock#Check">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="24,16,24,24" Spacing="16">
+        <TextBlock FontSize="28" FontWeight="Bold"
                    Text="{CompiledBinding MainPage_Settings_Language, Source={x:Static foundation:LangSource.Instance}}" />
-        <ComboBox MinWidth="240" Loaded="OnLanguagePickerLoaded"
-                  AutomationProperties.Name="{CompiledBinding MainPage_Settings_Language, Source={x:Static foundation:LangSource.Instance}}" />
+        <Border CornerRadius="16" Background="{DynamicResource ScaffoldPrimaryContainerBrush}" ClipToBounds="True">
+            <Grid MinHeight="110" ColumnDefinitions="*,Auto">
+                <Viewbox Grid.Column="1" Width="78" Height="78" Margin="0,16,22,16" VerticalAlignment="Center"
+                         Stretch="Uniform" Opacity="0.16" IsHitTestVisible="False">
+                    <Path Width="48" Height="48" Stroke="{DynamicResource ScaffoldOnPrimaryContainerBrush}" StrokeThickness="1" Data="M2,24 A22,22 0 1 0 46,24 A22,22 0 1 0 2,24 Z M14,24 A10,22 0 1 0 34,24 A10,22 0 1 0 14,24 Z M3,24 H45 M6,12 H42 M6,36 H42" />
+                </Viewbox>
+                <StackPanel Margin="22,16" Spacing="5" VerticalAlignment="Center">
+                    <TextBlock FontSize="13" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Text="{CompiledBinding LanguageSettings_Current, Source={x:Static foundation:LangSource.Instance}}" />
+                    <TextBlock FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Text="{ReflectionBinding SelectedItem.Content, ElementName=Picker}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+        <StackPanel Spacing="4" Margin="0,4,0,0">
+            <TextBlock FontSize="20" FontWeight="SemiBold" Text="{CompiledBinding LanguageSettings_Catalog, Source={x:Static foundation:LangSource.Instance}}" />
+            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}" Text="{CompiledBinding LanguageSettings_Hint, Source={x:Static foundation:LangSource.Instance}}" />
+        </StackPanel>
+        <ListBox Name="Picker" Margin="-4,-4,-4,0" Padding="0" SizeChanged="OnPickerSizeChanged" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                 Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 Loaded="OnLanguagePickerLoaded"
+                 AutomationProperties.Name="{CompiledBinding MainPage_Settings_Language, Source={x:Static foundation:LangSource.Instance}}">
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="4" />
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+        </ListBox>
     </StackPanel>
+    </ScrollViewer>
 </UserControl>
