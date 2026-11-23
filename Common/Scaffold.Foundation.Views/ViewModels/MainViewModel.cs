@@ -1,5 +1,4 @@
-﻿using Avalonia.Styling;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Scaffold.Configuration.Settings;
@@ -8,7 +7,6 @@ using Scaffold.DiProvider.Attributes;
 using Scaffold.DiProvider.Gen;
 using Scaffold.Mvvm.Mvvm;
 using Scaffold.Mvvm.Region;
-using Scaffold.Resources.Themes;
 
 namespace Scaffold.Foundation.Views.ViewModels;
 
@@ -40,6 +38,5 @@ public partial class MainViewModel : ViewModelBase, IAutomaticGeneration {
         _logger.LogDebug("MainViewModel LogDebug");
         _logger.LogTrace("MainViewModel LogTrace");
         _logger.LogError("MainViewModel LogError");
-        ThemeManager.SetMode(ThemeVariant.Light);
     }
 }

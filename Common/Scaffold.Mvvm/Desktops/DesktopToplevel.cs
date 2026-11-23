@@ -164,7 +164,6 @@ public class DesktopToplevel : IDesktopToplevel, IDisposable {
         var mask = WindowResizeMask.Attach(window);
         if (mask != null) {
             window.Classes.Add("resizing");
-            nativeBounds?.BeginReveal(targetWidthDelta, targetHeightDelta);
         }
         var resizeFinished = false;
         TimeSpan? firstFrame = null;
@@ -192,10 +191,8 @@ public class DesktopToplevel : IDesktopToplevel, IDisposable {
                 var height = progress >= 1 ? size.Height : start.Height + heightDelta / scale;
                 var position = new PixelPoint(origin.X - widthDelta / 2, origin.Y - heightDelta / 2);
                 if (nativeBounds != null && !nativeBounds.TryApply(widthDelta, heightDelta)) {
-                    nativeBounds.EndReveal();
                     nativeBounds = null;
                 }
-                if (progress >= 1) nativeBounds?.EndReveal();
                 if (nativeBounds == null || progress >= 1) {
                     if (window.Width != width) window.Width = width;
                     if (window.Height != height) window.Height = height;
@@ -229,7 +226,6 @@ public class DesktopToplevel : IDesktopToplevel, IDisposable {
         }
 
         void Stop() {
-            nativeBounds?.EndReveal();
             if (mask != null) {
                 window.Classes.Remove("resizing");
                 mask.Detach();

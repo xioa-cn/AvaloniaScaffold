@@ -38,6 +38,7 @@ public static class Program {
             .UseModule()
             .UseDesktopToplevel()
             .BuildAvaloniaApp()
+            .AfterSetup(_ => Scaffold.Foundation.Views.Models.AppearancePreferences.Restore())
             .UseStartup(Scaffold.Foundation.Views.Windows.LoginStartup.SelectView)
             .UsePlatformDetect()
 #if DEBUG

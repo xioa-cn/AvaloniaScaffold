@@ -72,6 +72,7 @@ public partial class ThemesViewModel : ViewModelBase {
             if (!Design.IsDesignMode) {
                 ThemeManager.SetMode(value == 1 ? ThemeVariant.Light :
                     value == 2 ? ThemeVariant.Dark : ThemeVariant.Default);
+                AppearancePreferences.Save();
             }
 
             _selectedMode = value;
@@ -106,7 +107,10 @@ public partial class ThemesViewModel : ViewModelBase {
 
     private void ApplyColor(Color color) {
         _hasPendingColor = false;
-        if (!Design.IsDesignMode && color != ThemeManager.CurrentSeedColor) ThemeManager.SetSeedColor(color);
+        if (!Design.IsDesignMode && color != ThemeManager.CurrentSeedColor) {
+            ThemeManager.SetSeedColor(color);
+            AppearancePreferences.Save();
+        }
         _seed = color;
         Refresh(Design.IsDesignMode ? DynamicPalette.Create(color) : ThemeManager.CurrentColors);
     }

@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Scaffold.DiProvider.Attributes;
 using Scaffold.DiProvider.Gen;
 using Scaffold.Mvvm.Mvvm;
+using Scaffold.Foundation.Views.Models;
 
 namespace Scaffold.Foundation.Views.Windows;
 
@@ -71,7 +72,9 @@ public partial class LanguageSettings : UserControl {
     }
 
     private static void OnLanguageChanged(object? sender, SelectionChangedEventArgs args) {
-        if (sender is ListBox { SelectedItem: ListBoxItem { IsEnabled: true, DataContext: string key } })
+        if (sender is ListBox { SelectedItem: ListBoxItem { IsEnabled: true, DataContext: string key } }) {
             LangManager.Instance.ChangeLang(key);
+            if (!Design.IsDesignMode) AppearancePreferences.Save();
+        }
     }
 }
