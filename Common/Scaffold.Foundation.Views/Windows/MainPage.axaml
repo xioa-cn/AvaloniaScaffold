@@ -12,6 +12,7 @@
              mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="720"
              x:Class="Scaffold.Foundation.Views.Windows.MainPage">
     <UserControl.Resources>
+        <SolidColorBrush x:Key="FooterMenuRowHoverBrush" Color="#484749" />
         <StreamGeometry x:Key="SettingsGearGeometry">M19.43,12.98 C19.47,12.66 19.5,12.34 19.5,12 C19.5,11.66 19.47,11.34 19.42,11.02 L21.54,9.37 L19.54,5.91 L17.05,6.91 C16.54,6.52 15.98,6.19 15.37,5.94 L15,3.27 H11 L10.62,5.94 C10.01,6.19 9.45,6.52 8.94,6.91 L6.45,5.91 L4.45,9.37 L6.57,11.02 A7.6,7.6 0 0 0 6.57,12.98 L4.45,14.63 L6.45,18.09 L8.94,17.09 C9.45,17.48 10.01,17.81 10.62,18.06 L11,20.73 H15 L15.37,18.06 C15.98,17.81 16.54,17.48 17.05,17.09 L19.54,18.09 L21.54,14.63 Z M13,15 A3,3 0 1 1 13,9 A3,3 0 1 1 13,15 Z</StreamGeometry>
     </UserControl.Resources>
     <UserControl.Styles>
@@ -19,6 +20,28 @@
             <Setter Property="Padding" Value="0" />
             <Setter Property="Background" Value="#302F31" />
             <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Border.entryHighlight">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="ItemsControl.footerMenuEntries">
+            <Setter Property="Margin" Value="0,-1,0,0" />
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate><StackPanel Spacing="-1" /></ItemsPanelTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="ItemsControl.footerMenuEntries ContentPresenter:pointerover">
+            <Setter Property="ZIndex" Value="1" />
+        </Style>
+        <Style Selector="ItemsControl.footerMenuEntries StackPanel.entryContent">
+            <Setter Property="Margin" Value="0,1,0,0" />
+        </Style>
+        <Style Selector="ItemsControl.footerMenuEntries Grid.entryRow:pointerover > Border.entryHighlight">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource FooterMenuRowHoverBrush}" />
+        </Style>
+        <Style Selector="ItemsControl.footerMenuEntries Button:not(:disabled):pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource FooterMenuRowHoverBrush}" />
         </Style>
         <Style Selector="local|MenuReveal">
             <Setter Property="ClipToBounds" Value="True" />
@@ -238,8 +261,8 @@
                                         <Flyout Placement="RightEdgeAlignedBottom"
                                                 FlyoutPresenterClasses="settingsPanel">
                                             <ThemeVariantScope RequestedThemeVariant="Dark">
-                                                <StackPanel Width="284" Margin="16,10">
-                                                    <Grid Height="44" Margin="0,0,0,10" ColumnDefinitions="14,*,Auto"
+                                                <StackPanel Width="308" Margin="4,10">
+                                                    <Grid Height="44" Margin="12,0,12,10" ColumnDefinitions="14,*,Auto"
                                                           ColumnSpacing="8">
                                                         <PathIcon Width="14" Height="14"
                                                                   Data="{StaticResource SettingsGearGeometry}"
@@ -252,14 +275,15 @@
                                                                   Foreground="#CCCCCC"
                                                                   Data="M0,0 L4,4 L8,0 L8,2 L4,6 L0,2 Z" />
                                                     </Grid>
-                                                    <Border Height="1" Background="#555555" />
-                                                    <ItemsControl x:Name="PanelEntries" Loaded="OnSettingsMenuLoaded">
+                                                    <Border Height="1" Margin="12,0" Background="#555555" />
+                                                    <ItemsControl x:Name="PanelEntries" Classes="footerMenuEntries" Loaded="OnSettingsMenuLoaded">
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate x:DataType="local:SettingsMenuEntry">
-                                                                <StackPanel>
+                                                                <Grid Classes="entryRow">
+                                                                  <StackPanel Classes="entryContent">
                                                                     <Button Background="Transparent" CornerRadius="0"
                                                                             BorderThickness="0" Height="42"
-                                                                            Padding="2,0" HorizontalAlignment="Stretch"
+                                                                            Padding="14,0" HorizontalAlignment="Stretch"
                                                                             HorizontalContentAlignment="Stretch"
                                                                             Click="OnSettingsEntryClick"
                                                                             IsEnabled="{CompiledBinding Enabled}">
@@ -279,9 +303,13 @@
                                                                                     Text="{CompiledBinding Value}" />
                                                                         </Grid>
                                                                     </Button>
-                                                                    <Border Height="1" Background="#555555"
+                                                                    <Border Height="1" Margin="12,0" Background="#555555"
                                                                             IsVisible="{CompiledBinding Divider}" />
-                                                                </StackPanel>
+                                                                  </StackPanel>
+                                                                  <Border Classes="entryHighlight" IsHitTestVisible="False"
+                                                                          IsVisible="{CompiledBinding Enabled}"
+                                                                          BorderThickness="0,1,0,1" />
+                                                                </Grid>
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
                                                     </ItemsControl>
@@ -320,11 +348,11 @@
                                         <Button.Flyout>
                                             <Flyout Placement="RightEdgeAlignedBottom" HorizontalOffset="14" FlyoutPresenterClasses="settingsPanel">
                                                 <ThemeVariantScope RequestedThemeVariant="Dark">
-                                                    <StackPanel Width="284" Margin="16,10">
-                                                        <TextBlock Margin="2,12,0,16" FontSize="16" FontWeight="SemiBold"
+                                                    <StackPanel Width="308" Margin="4,10">
+                                                        <TextBlock Margin="14,12,12,16" FontSize="16" FontWeight="SemiBold"
                                                                    Text="{CompiledBinding AccountMenu_Title, Source={x:Static foundation:LangSource.Instance}}" />
-                                                        <Border Height="1" Background="#555555" />
-                                                        <ItemsControl x:Name="AccountEntries" Loaded="OnAccountMenuLoaded">
+                                                        <Border Height="1" Margin="12,0" Background="#555555" />
+                                                        <ItemsControl x:Name="AccountEntries" Classes="footerMenuEntries" Loaded="OnAccountMenuLoaded">
                                                             <ItemsControl.Styles>
                                                                 <Style Selector="Button:disabled">
                                                                     <Setter Property="Opacity" Value="0.48" />
