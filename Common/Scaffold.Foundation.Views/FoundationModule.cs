@@ -22,20 +22,27 @@ public partial class FoundationModule : ScaffoldModule {
     }
 
     [RouterGen(typeof(INavigationService), ScaffoldFoundationViewsCfg.Module)]
+    [RouteRegister(RegisterType = typeof(INavigationService), RegisterMethod = "CommNavigationRegister")]
     public override void OnInitialized(IServiceProvider containerProvider) {
         var navigationService = containerProvider.GetRequiredService<INavigationService>();
         navigationService.AddAccessRule(Models.SidebarFile.CanNavigate);
-        navigationService.Register<Control, SettingsAuthPage>("SettingsAuthPage", ScaffoldFoundationViewsCfg.Module, "SettingsAuthPage");
+        navigationService.Register<Control, SettingsAuthPage>("SettingsAuthPage", ScaffoldFoundationViewsCfg.Module,
+            "SettingsAuthPage");
         navigationService.Register<Control, MainPage>("MainPage", ScaffoldFoundationViewsCfg.Module, "MainPage");
         navigationService.Register<Control, AuthPage>("AuthPage", ScaffoldFoundationViewsCfg.Module, "AuthPage");
-        navigationService.Register<Control, BtnAuthPage>("BtnAuthPage", ScaffoldFoundationViewsCfg.Module, "BtnAuthPage");
-        navigationService.Register<Control, BtnAuthDemoPage>("BtnAuthDemoPage", ScaffoldFoundationViewsCfg.Module, "BtnAuthDemoPage");
+        navigationService.Register<Control, BtnAuthPage>("BtnAuthPage", ScaffoldFoundationViewsCfg.Module,
+            "BtnAuthPage");
+        navigationService.Register<Control, BtnAuthDemoPage>("BtnAuthDemoPage", ScaffoldFoundationViewsCfg.Module,
+            "BtnAuthDemoPage");
         navigationService.Register<Control, UserPage>("UserPage", ScaffoldFoundationViewsCfg.Module, "UserPage");
         navigationService.Register<Control, RoutePage>("RoutePage", ScaffoldFoundationViewsCfg.Module, "RoutePage");
-        navigationService.Register<Control, LanguageSettings>("LanguageSettings", ScaffoldFoundationViewsCfg.Module, "LanguageSettings");
-        navigationService.Register<Control, NotificationsPage>("Notifications", ScaffoldFoundationViewsCfg.Module, nameof(NotificationsPage));
+        navigationService.Register<Control, LanguageSettings>("LanguageSettings", ScaffoldFoundationViewsCfg.Module,
+            "LanguageSettings");
+        navigationService.Register<Control, NotificationsPage>("Notifications", ScaffoldFoundationViewsCfg.Module,
+            nameof(NotificationsPage));
         navigationService.Register<Control, AboutPage>("About", ScaffoldFoundationViewsCfg.Module, nameof(AboutPage));
-        navigationService.Register<Control, ProfilePage>(nameof(ProfilePage), ScaffoldFoundationViewsCfg.Module, nameof(ProfilePage));
+        navigationService.Register<Control, ProfilePage>(nameof(ProfilePage), ScaffoldFoundationViewsCfg.Module,
+            nameof(ProfilePage));
         navigationService.Register<Control, ThemesSettings>("Themes", ScaffoldFoundationViewsCfg.Module,
             "ThemesSettings");
         // var t = containerProvider.GetRequiredService<IAuthorizationPermissionService>();

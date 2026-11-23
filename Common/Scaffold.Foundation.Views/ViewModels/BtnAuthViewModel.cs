@@ -21,7 +21,7 @@ public partial class BtnAuthViewModel : ViewModelBase, INavigationAware {
     private int _revision;
     private readonly Dictionary<(string Route, string Control), ButtonPermissionChange> _pending = [];
     public bool HasPending => _pending.Count != 0;
-    public string SaveCaption => HasPending ? $"保存全部修改（{_pending.Count}）" : "保存全部修改";
+    public string SaveCaption => HasPending ? string.Format(LangSource.Instance.ButtonAccess_SaveCount, _pending.Count) : LangSource.Instance.SettingsAccess_Save;
     private void NotifyPending() {
         OnPropertyChanged(nameof(HasPending));
         OnPropertyChanged(nameof(SaveCaption));
@@ -46,7 +46,7 @@ public partial class BtnAuthViewModel : ViewModelBase, INavigationAware {
         Grades = grades;
         _pending[(route, name)] = new(route, name, restricted ? grades.Where(grade => grade.Selected).Select(grade => grade.Level).ToArray() : null);
         NotifyPending();
-        Status = "修改已暂存，可继续配置其他按钮。";
+        Status = LangSource.Instance.ButtonAccess_Draft;
     }
     [ObservableProperty] public partial bool Ready { get; set; }
     [ObservableProperty] public partial bool Saving { get; set; }
@@ -57,7 +57,7 @@ public partial class BtnAuthViewModel : ViewModelBase, INavigationAware {
         _catalog = ButtonPermissionCatalog.Snapshot();
         Pages = _catalog.Keys.ToArray();
         Page = Pages.FirstOrDefault();
-        if (Page == null) Status = "暂无接入按钮权限的页面。";
+        if (Page == null) Status = LangSource.Instance.ButtonAccess_NoPages;
     }
     public void OnNavigatedFrom(NavigationContext context) => Page = null;
 
@@ -65,7 +65,7 @@ public partial class BtnAuthViewModel : ViewModelBase, INavigationAware {
         ControlName = null;
         Controls = value != null && _catalog.TryGetValue(value, out var names) ? names : [];
         ControlName = Controls.FirstOrDefault();
-        if (ControlName == null) Status = "此页面没有可配置的命名控件。";
+        if (ControlName == null) Status = LangSource.Instance.ButtonAccess_NoControls;
     }
     partial void OnControlNameChanged(string? value) => _ = LoadRuleAsync(Page, value);
 
@@ -81,7 +81,7 @@ public partial class BtnAuthViewModel : ViewModelBase, INavigationAware {
             if (revision != _revision) return;
             Restricted = levels != null;
             Grades = grades.Select(grade => new MenuGrade(grade.Level, grade.Name, levels?.Contains(grade.Level) == true)).ToArray();
-            Status = "仅最高权限等级的用户可保存更改。";
+            Status = LangSource.Instance.ButtonAccess_SaveHint;
             Ready = true;
         } catch (Exception error) { if (revision == _revision) Status = error.Message; }
     }
@@ -94,15 +94,15 @@ public partial class BtnAuthViewModel : ViewModelBase, INavigationAware {
         try {
             var grades = await _grades.ListGradesAsync();
             if (!Online.Shared.IsSuperuser && (Online.Shared.User is not { } user || grades.Count == 0 || user.Level != grades.Min(grade => grade.Level)))
-                throw new UnauthorizedAccessException("只有最高权限等级的用户可以保存按钮权限。");
+                throw new UnauthorizedAccessException(LangSource.Instance.ButtonAccess_Denied);
             var validLevels = grades.Select(grade => grade.Level).ToHashSet();
             foreach (var change in changes)
                 if (change.Levels?.Any(level => !validLevels.Contains(level)) == true)
-                    throw new InvalidOperationException($"等级列表已变更，请重新配置 {change.Route} / {change.Control}。");
+                    throw new InvalidOperationException(string.Format(LangSource.Instance.ButtonAccess_Stale, change.Route, change.Control));
             await _permissions.SaveBatchAsync(changes);
             _pending.Clear();
             NotifyPending();
-            Status = $"已保存 {changes.Length} 个按钮的权限。";
+            Status = string.Format(LangSource.Instance.ButtonAccess_Saved, changes.Length);
         } catch (Exception error) { Status = error.Message; }
         finally { Saving = false; }
     }

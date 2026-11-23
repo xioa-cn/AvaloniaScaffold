@@ -40,15 +40,17 @@
     </UserControl.Styles>
     <Grid Margin="20,12,20,16" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="16">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" IsEnabled="{Binding !Saving}">
-            <TextBlock Text="按钮权限" FontSize="28" FontWeight="Bold" VerticalAlignment="Center" />
+            <TextBlock Text="{CompiledBinding SettingsRoutes_BtnAuthPage, Source={x:Static foundation:LangSource.Instance}}" FontSize="28" FontWeight="Bold" VerticalAlignment="Center" />
             <Button Grid.Column="1" Content="{Binding SaveCaption}" VerticalAlignment="Center" IsEnabled="{Binding HasPending}" Command="{Binding SaveCommand}"
                     Background="{DynamicResource ScaffoldPrimaryBrush}" Foreground="{DynamicResource ScaffoldOnPrimaryBrush}" />
         </Grid>
         <Border Grid.Row="1" CornerRadius="16" Background="{DynamicResource ScaffoldPrimaryContainerBrush}" ClipToBounds="True">
             <Grid MinHeight="110" ColumnDefinitions="*,Auto">
                 <StackPanel Margin="22,16" Spacing="4" VerticalAlignment="Center" TextElement.Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}">
-                    <TextBlock FontSize="13" Text="{Binding Page, TargetNullValue='当前操作控件'}" />
-                    <TextBlock FontSize="26" FontWeight="SemiBold" Text="{Binding ControlName, TargetNullValue='请选择操作控件'}"
+                    <TextBlock FontSize="13" IsVisible="{Binding Page, Converter={x:Static ObjectConverters.IsNull}}" Text="{CompiledBinding ButtonAccess_Current, Source={x:Static foundation:LangSource.Instance}}" />
+                    <TextBlock FontSize="13" IsVisible="{Binding Page, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding Page}" />
+                    <TextBlock FontSize="26" FontWeight="SemiBold" IsVisible="{Binding ControlName, Converter={x:Static ObjectConverters.IsNull}}" Text="{CompiledBinding ButtonAccess_Select, Source={x:Static foundation:LangSource.Instance}}" />
+                    <TextBlock FontSize="26" FontWeight="SemiBold" IsVisible="{Binding ControlName, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding ControlName}"
                                TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ControlName}" />
                 </StackPanel>
                 <PathIcon Grid.Column="1" Width="70" Height="70" Margin="0,16,22,16" Opacity="0.16" IsHitTestVisible="False"
@@ -58,21 +60,21 @@
         <Grid Grid.Row="2" ColumnDefinitions="0.95*,1.15*,1.5*" ColumnSpacing="12" IsEnabled="{Binding !Saving}">
             <Border Classes="pane">
                 <Grid RowDefinitions="Auto,*" RowSpacing="8">
-                    <TextBlock Classes="heading" Text="页面列表" />
-                    <ListBox Grid.Row="1" Classes="structure" AutomationProperties.Name="页面列表" ItemsSource="{Binding Pages}"
+                    <TextBlock Classes="heading" Text="{CompiledBinding ButtonAccess_Pages, Source={x:Static foundation:LangSource.Instance}}" />
+                    <ListBox Grid.Row="1" Classes="structure" AutomationProperties.Name="{CompiledBinding ButtonAccess_Pages, Source={x:Static foundation:LangSource.Instance}}" ItemsSource="{Binding Pages}"
                              SelectedItem="{Binding Page, Mode=TwoWay}" />
                 </Grid>
             </Border>
             <Border Grid.Column="1" Classes="pane">
                 <Grid RowDefinitions="Auto,*" RowSpacing="8">
-                    <TextBlock Classes="heading" Text="页面按钮" />
-                    <ListBox Grid.Row="1" Classes="structure" AutomationProperties.Name="当前页面的按钮" ItemsSource="{Binding Controls}"
+                    <TextBlock Classes="heading" Text="{CompiledBinding ButtonAccess_Controls, Source={x:Static foundation:LangSource.Instance}}" />
+                    <ListBox Grid.Row="1" Classes="structure" AutomationProperties.Name="{CompiledBinding ButtonAccess_ControlsLabel, Source={x:Static foundation:LangSource.Instance}}" ItemsSource="{Binding Controls}"
                              SelectedItem="{Binding ControlName, Mode=TwoWay}" />
                 </Grid>
             </Border>
             <Border Grid.Column="2" Classes="pane">
                 <Grid RowDefinitions="Auto,*" RowSpacing="12">
-                    <TextBlock Classes="heading" Text="操作权限" />
+                    <TextBlock Classes="heading" Text="{CompiledBinding ButtonAccess_Access, Source={x:Static foundation:LangSource.Instance}}" />
                     <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding Ready}">
                         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                           <StackPanel>

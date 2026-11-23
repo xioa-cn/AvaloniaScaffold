@@ -60,7 +60,7 @@ public partial class SettingsAuthViewModel : ViewModelBase {
         row.ApplyAccess(restricted, grades);
         _changed.Add(row);
         HasChanges = true;
-        Status = $"有 {_changed.Count} 项修改尚未保存。";
+        Status = string.Format(LangSource.Instance.ButtonAccess_SettingsPending, _changed.Count);
     }
 
     [RelayCommand]
@@ -78,7 +78,7 @@ public partial class SettingsAuthViewModel : ViewModelBase {
             _original = settings;
             _changed.Clear();
             HasChanges = false;
-            Status = "设置页权限已保存。";
+            Status = LangSource.Instance.ButtonAccess_SettingsSaved;
         } catch (Exception error) { Status = error.Message; }
     }
 }
