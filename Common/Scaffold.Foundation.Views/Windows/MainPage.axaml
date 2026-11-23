@@ -307,10 +307,10 @@
                                 </Button>
                             </Border>
                             <Border Height="52" BorderThickness="0,1,0,0"
-                                    BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}" Padding="14,0">
+                                    BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}" Padding="0,0,14,0">
                                 <Grid ColumnDefinitions="Auto,*,Auto">
                                     <TextBlock Grid.Column="1" Classes="expanded" VerticalAlignment="Center"
-                                               Margin="6,0" FontSize="13"
+                                               Margin="20,0,6,0" FontSize="13"
                                                Text="{CompiledBinding MainPage_Workspace, Source={x:Static foundation:LangSource.Instance}}" />
                                     <Button x:Name="AccountButton" Grid.Column="2" Width="30" Height="30" CornerRadius="15" Padding="0" BorderThickness="0"
                                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
@@ -318,7 +318,7 @@
                                             ToolTip.Tip="{CompiledBinding AccountMenu_Title, Source={x:Static foundation:LangSource.Instance}}"
                                             Background="{DynamicResource ScaffoldSurfaceVariantBrush}">
                                         <Button.Flyout>
-                                            <Flyout Placement="RightEdgeAlignedBottom" FlyoutPresenterClasses="settingsPanel">
+                                            <Flyout Placement="RightEdgeAlignedBottom" HorizontalOffset="14" FlyoutPresenterClasses="settingsPanel">
                                                 <ThemeVariantScope RequestedThemeVariant="Dark">
                                                     <StackPanel Width="284" Margin="16,10">
                                                         <TextBlock Margin="2,12,0,16" FontSize="16" FontWeight="SemiBold"
