@@ -129,6 +129,8 @@
     "EmptySummary": "未选择等级，无人可从此入口查看。",
     "SelectionSummary": "仅允许选中的 {0} 个等级查看。"
   },
+  "LoginPanel": { "Welcome": "欢迎回来", "Options": "注册账号", "Hint": "创建账号后，请联系管理员分配权限等级。", "Back": "返回登录" },
+  "Register": { "Confirm": "确认密码", "Mismatch": "两次输入的密码不一致。", "Unavailable": "该账号不可用，请换一个。", "Done": "注册成功。管理员分配等级后即可登录。", "Failed": "注册失败，请稍后重试。" },
   "LoginOptions": { "Remember": "记住密码", "Automatic": "自动登录", "StorageError": "无法读取或保存登录凭据。可取消记住密码后手动登录。" },
   "AccountMenu": { "Title": "账户菜单", "Profile": "个人信息", "SignOut": "退出登录", "SignedIn": "已登录" },
   "Login": { "Title": "登录工作台", "Intro": "使用管理员分配的账号登录。", "Submit": "登录", "Required": "请输入账号和密码。", "Invalid": "账号或密码不正确，或账号未获授权。", "Failed": "暂时无法登录，请稍后重试。" },

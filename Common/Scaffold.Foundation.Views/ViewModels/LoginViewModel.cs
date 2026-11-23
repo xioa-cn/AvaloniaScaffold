@@ -65,6 +65,28 @@ public partial class LoginViewModel : ViewModelBase, IAutomaticGeneration {
     [ObservableProperty] public partial string? Error { get; set; }
     [ObservableProperty] public partial bool Busy { get; set; }
 
+    [ObservableProperty] public partial string NewAccount { get; set; } = "";
+    [ObservableProperty] public partial string NewPassword { get; set; } = "";
+    [ObservableProperty] public partial string ConfirmPassword { get; set; } = "";
+    [ObservableProperty] public partial string? RegistrationMessage { get; set; }
+
+    [RelayCommand]
+    private async Task RegisterAsync() {
+        if (Busy) return;
+        var text = LangSource.Instance;
+        if (string.IsNullOrWhiteSpace(NewAccount) || string.IsNullOrWhiteSpace(NewPassword)) { RegistrationMessage = text.Login_Required; return; }
+        if (NewPassword != ConfirmPassword) { RegistrationMessage = text.Register_Mismatch; return; }
+        Busy = true;
+        try {
+            if (!await _users.RegisterAsync(NewAccount, NewPassword)) { RegistrationMessage = text.Register_Unavailable; return; }
+            Account = NewAccount.Trim();
+            NewPassword = ConfirmPassword = Password = "";
+            Error = null;
+            RegistrationMessage = text.Register_Done;
+        } catch (Exception) { RegistrationMessage = text.Register_Failed; }
+        finally { Busy = false; }
+    }
+
     [RelayCommand]
     private async Task SignInAsync() {
         if (Busy) return;

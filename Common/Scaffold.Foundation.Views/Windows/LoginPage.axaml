@@ -7,17 +7,26 @@
              x:Class="Scaffold.Foundation.Views.Windows.LoginPage" x:DataType="vm:LoginViewModel" x:CompileBindings="True"
              xmlns:shell="using:Scaffold.Foundation.Views.Windows">
     <Border CornerRadius="8" ClipToBounds="True" Background="{DynamicResource ScaffoldSurfaceBrush}">
-        <Grid RowDefinitions="Auto,*">
-            <Grid Height="36" Background="Transparent" IsVisible="{x:Static vm:MainPageViewModel.IsDesktop}">
-                <shell:WindowCloseButton HorizontalAlignment="Right" Command="{Binding CloseCommand}" />
-            </Grid>
-            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
-                <Border MaxWidth="480" Padding="28,8,28,28" VerticalAlignment="Center">
+        <Grid ColumnDefinitions="*,*" x:Name="Layout">
+            <Grid.Styles>
+                <Style Selector="Button.pill">
+                    <Setter Property="CornerRadius" Value="24" />
+                    <Setter Property="MinHeight" Value="42" />
+                    <Setter Property="Padding" Value="28,8" />
+                    <Setter Property="HorizontalAlignment" Value="Center" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                </Style>
+                <Style Selector="TextBox">
+                    <Setter Property="MinHeight" Value="42" />
+                    <Setter Property="Background" Value="{DynamicResource ScaffoldSurfaceContainerBrush}" />
+                </Style>
+            </Grid.Styles>
+            <ScrollViewer x:Name="SignInPane" HorizontalScrollBarVisibility="Disabled">
+                <Border MaxWidth="380" Padding="32,42,32,24" VerticalAlignment="Center">
             <StackPanel Spacing="16" IsEnabled="{Binding !Busy}">
                 <StackPanel Spacing="6">
-                    <TextBlock Foreground="{DynamicResource ScaffoldPrimaryBrush}" FontWeight="SemiBold" Text="{Binding MainPage_Navigation_Brand, Source={x:Static foundation:LangSource.Instance}}" />
-                    <TextBlock FontSize="26" FontWeight="Bold" TextWrapping="Wrap" Text="{Binding Login_Title, Source={x:Static foundation:LangSource.Instance}}" />
-                    <TextBlock Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}" TextWrapping="Wrap" Text="{Binding Login_Intro, Source={x:Static foundation:LangSource.Instance}}" />
+                    <TextBlock TextAlignment="Center" FontSize="30" FontWeight="Bold" TextWrapping="Wrap" Text="{Binding Login_Title, Source={x:Static foundation:LangSource.Instance}}" />
+                    <TextBlock TextAlignment="Center" Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}" TextWrapping="Wrap" Text="{Binding Login_Intro, Source={x:Static foundation:LangSource.Instance}}" />
                 </StackPanel>
                 <StackPanel Spacing="6">
                     <TextBlock Text="{Binding UserPage_Account, Source={x:Static foundation:LangSource.Instance}}" />
@@ -28,16 +37,48 @@
                     <TextBox PasswordChar="●" Text="{Binding Password, Mode=TwoWay}" AutomationProperties.Name="{Binding UserPage_Password, Source={x:Static foundation:LangSource.Instance}}" />
                 </StackPanel>
                 <WrapPanel IsEnabled="{Binding CanRemember}">
-                    <CheckBox Margin="0,0,20,0" IsChecked="{Binding RememberPassword, Mode=TwoWay}" Content="{Binding LoginOptions_Remember, Source={x:Static foundation:LangSource.Instance}}" />
+                    <CheckBox Margin="0,0,12,0" IsChecked="{Binding RememberPassword, Mode=TwoWay}" Content="{Binding LoginOptions_Remember, Source={x:Static foundation:LangSource.Instance}}" />
                     <CheckBox IsChecked="{Binding AutoLogin, Mode=TwoWay}" Content="{Binding LoginOptions_Automatic, Source={x:Static foundation:LangSource.Instance}}" />
                 </WrapPanel>
                 <TextBlock IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Foreground="{DynamicResource ScaffoldErrorBrush}" TextWrapping="Wrap" Text="{Binding Error}" />
-                <Button IsDefault="True" Command="{Binding SignInCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="40"
+                <Button Classes="pill" MinWidth="148" IsDefault="True" Command="{Binding SignInCommand}"
                         Background="{DynamicResource ScaffoldPrimaryBrush}" Foreground="{DynamicResource ScaffoldOnPrimaryBrush}" Content="{Binding Login_Submit, Source={x:Static foundation:LangSource.Instance}}" />
                 <ProgressBar Height="3" IsIndeterminate="True" IsVisible="{Binding Busy}" />
+                <Button x:Name="CompactOptions" Classes="pill" IsVisible="False" Click="TogglePane" Content="{Binding LoginPanel_Options, Source={x:Static foundation:LangSource.Instance}}" />
             </StackPanel>
                 </Border>
             </ScrollViewer>
+            <ScrollViewer x:Name="OptionsPane" Grid.Column="1" IsVisible="False" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="32,44,32,24" VerticalAlignment="Center" Spacing="12" IsEnabled="{Binding !Busy}">
+                    <TextBlock TextAlignment="Center" FontSize="28" FontWeight="Bold" TextWrapping="Wrap" Text="{Binding LoginPanel_Options, Source={x:Static foundation:LangSource.Instance}}" />
+                    <TextBlock TextAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}" Text="{Binding LoginPanel_Hint, Source={x:Static foundation:LangSource.Instance}}" />
+                    <TextBox x:Name="RegisterAccountBox" MaxLength="64" Text="{Binding NewAccount, Mode=TwoWay}" Watermark="{Binding UserPage_Account, Source={x:Static foundation:LangSource.Instance}}" AutomationProperties.Name="{Binding UserPage_Account, Source={x:Static foundation:LangSource.Instance}}" />
+                    <TextBox MaxLength="256" PasswordChar="●" Text="{Binding NewPassword, Mode=TwoWay}" Watermark="{Binding UserPage_Password, Source={x:Static foundation:LangSource.Instance}}" AutomationProperties.Name="{Binding UserPage_Password, Source={x:Static foundation:LangSource.Instance}}" />
+                    <TextBox MaxLength="256" PasswordChar="●" Text="{Binding ConfirmPassword, Mode=TwoWay}" Watermark="{Binding Register_Confirm, Source={x:Static foundation:LangSource.Instance}}" AutomationProperties.Name="{Binding Register_Confirm, Source={x:Static foundation:LangSource.Instance}}" />
+                    <TextBlock IsVisible="{Binding RegistrationMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Text="{Binding RegistrationMessage}" TextWrapping="Wrap" />
+                    <Button Classes="pill" MinWidth="148" IsDefault="True" Command="{Binding RegisterCommand}" Background="{DynamicResource ScaffoldPrimaryBrush}" Foreground="{DynamicResource ScaffoldOnPrimaryBrush}" Content="{Binding LoginPanel_Options, Source={x:Static foundation:LangSource.Instance}}" />
+                    <Button x:Name="CompactBack" Classes="pill" IsVisible="False" Click="TogglePane" Content="{Binding LoginPanel_Back, Source={x:Static foundation:LangSource.Instance}}" />
+                </StackPanel>
+            </ScrollViewer>
+            <Border x:Name="Cover" Grid.Column="1" Padding="24" ClipToBounds="True">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Offset="0" Color="{DynamicResource ScaffoldPrimaryColor}" />
+                        <GradientStop Offset="1" Color="{DynamicResource ScaffoldSecondaryColor}" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <StackPanel VerticalAlignment="Center" Spacing="16" TextElement.Foreground="{DynamicResource ScaffoldOnPrimaryBrush}">
+                    <TextBlock TextAlignment="Center" FontWeight="SemiBold" Text="{Binding MainPage_Navigation_Brand, Source={x:Static foundation:LangSource.Instance}}" />
+                    <TextBlock FontSize="36" FontWeight="Bold" TextAlignment="Center" TextWrapping="Wrap" Text="{Binding LoginPanel_Welcome, Source={x:Static foundation:LangSource.Instance}}" />
+                    <Button x:Name="SwitchButton" Classes="pill" Click="TogglePane" IsEnabled="{Binding !Busy}" Background="Transparent" BorderThickness="1" BorderBrush="{DynamicResource ScaffoldOnPrimaryBrush}" Foreground="{DynamicResource ScaffoldOnPrimaryBrush}">
+                        <Grid>
+                            <TextBlock x:Name="OptionsLabel" Text="{Binding LoginPanel_Options, Source={x:Static foundation:LangSource.Instance}}" />
+                            <TextBlock x:Name="BackLabel" IsVisible="False" Text="{Binding LoginPanel_Back, Source={x:Static foundation:LangSource.Instance}}" />
+                        </Grid>
+                    </Button>
+                </StackPanel>
+            </Border>
+            <shell:WindowCloseButton Grid.ColumnSpan="2" HorizontalAlignment="Right" VerticalAlignment="Top" Height="36" IsVisible="{x:Static vm:MainPageViewModel.IsDesktop}" Command="{Binding CloseCommand}" />
         </Grid>
     </Border>
 </UserControl>

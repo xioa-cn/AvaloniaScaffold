@@ -129,6 +129,8 @@
     "EmptySummary": "No levels selected. Nobody can use this entry.",
     "SelectionSummary": "Access is limited to the selected levels ({0})."
   },
+  "LoginPanel": { "Welcome": "Welcome back", "Options": "Sign up", "Hint": "After registration, ask an administrator to assign an access level.", "Back": "Back to sign in" },
+  "Register": { "Confirm": "Confirm password", "Mismatch": "The passwords do not match.", "Unavailable": "This account name is unavailable.", "Done": "Account created. You can sign in once an administrator assigns your access level.", "Failed": "Registration failed. Try again later." },
   "LoginOptions": { "Remember": "Remember password", "Automatic": "Sign in automatically", "StorageError": "Could not read or save credentials. Uncheck Remember password to sign in manually." },
   "AccountMenu": { "Title": "Account menu", "Profile": "Profile", "SignOut": "Sign out", "SignedIn": "Signed in" },
   "Login": { "Title": "Sign in to your workspace", "Intro": "Use the account assigned by your administrator.", "Submit": "Sign in", "Required": "Enter your account and password.", "Invalid": "Invalid credentials or account not authorized.", "Failed": "Sign-in is unavailable. Please try again later." },

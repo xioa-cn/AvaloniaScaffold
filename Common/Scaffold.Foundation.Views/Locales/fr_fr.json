@@ -129,6 +129,8 @@
     "EmptySummary": "Aucun niveau sélectionné. Personne ne peut utiliser cette entrée.",
     "SelectionSummary": "Accès limité aux niveaux sélectionnés ({0})."
   },
+  "LoginPanel": { "Welcome": "Bon retour", "Options": "Créer un compte", "Hint": "Après l’inscription, demandez un niveau d’accès à un administrateur.", "Back": "Revenir à la connexion" },
+  "Register": { "Confirm": "Confirmer le mot de passe", "Mismatch": "Les mots de passe ne correspondent pas.", "Unavailable": "Cet identifiant est indisponible.", "Done": "Compte créé. Un administrateur doit vous attribuer un niveau d’accès avant la connexion.", "Failed": "Échec de l’inscription. Réessayez plus tard." },
   "LoginOptions": { "Remember": "Mémoriser le mot de passe", "Automatic": "Connexion automatique", "StorageError": "Impossible de lire ou d’enregistrer les identifiants. Décochez la mémorisation pour vous connecter manuellement." },
   "AccountMenu": { "Title": "Menu du compte", "Profile": "Mon profil", "SignOut": "Se déconnecter", "SignedIn": "Connecté" },
   "Login": { "Title": "Connexion à votre espace", "Intro": "Utilisez le compte attribué par votre administrateur.", "Submit": "Se connecter", "Required": "Saisissez votre identifiant et votre mot de passe.", "Invalid": "Identifiants incorrects ou compte non autorisé.", "Failed": "Connexion indisponible. Réessayez plus tard." },

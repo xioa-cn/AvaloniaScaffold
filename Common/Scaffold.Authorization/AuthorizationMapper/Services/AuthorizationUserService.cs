@@ -2,6 +2,7 @@
 using Scaffold.Authorization.Utils;
 using Scaffold.Authorization.AuthorizationMapper.Repositories;
 using SqlSugar;
+using System.Security.Cryptography;
 
 namespace Scaffold.Authorization.AuthorizationMapper.Services;
 
@@ -16,6 +17,22 @@ public sealed class UserSummary {
 
 public sealed class AuthorizationUserService(AuthorizationDbContext context, IAuthorizationGradeRepository grades) {
     private const string LegacyHashPrefix = "pbkdf2-sha256$600000$";
+    private const string RegistrationHashPrefix = "signup-v1$";
+    internal const int PendingRegistrationLevel = int.MinValue;
+
+    public async Task<bool> RegisterAsync(string account, string password) {
+        account = account.Trim();
+        if (account.Length is 0 or > 64 || string.Equals(account, Online.SuperuserAccount, StringComparison.OrdinalIgnoreCase) ||
+            string.IsNullOrWhiteSpace(password) || password.Length > 256) return false;
+        grades.EnsureSchemaReady();
+        var salt = RandomNumberGenerator.GetBytes(16);
+        var hash = await Task.Run(() => Rfc2898DeriveBytes.Pbkdf2(password, salt, 600000, HashAlgorithmName.SHA256, 32));
+        return await context.Database.Ado.ExecuteCommandAsync("""
+            INSERT INTO AuthorizationUser (Account, Name, Level, PasswordHash) VALUES (@account,@account,@level,@hash)
+            ON CONFLICT(Account) DO NOTHING
+            """, new SugarParameter("@account", account), new SugarParameter("@level", PendingRegistrationLevel),
+            new SugarParameter("@hash", RegistrationHashPrefix + Convert.ToBase64String(salt) + "$" + Convert.ToBase64String(hash))) == 1;
+    }
 
     public async Task<bool> SignInAsync(string account, string password) {
         Online.Shared.SignOut();
@@ -24,8 +41,15 @@ public sealed class AuthorizationUserService(AuthorizationDbContext context, IAu
         account = account.Trim();
         var user = await context.Users.Where(user => user.Account == account &&
             (user.Account == Online.SuperuserAccount || SqlFunc.Subqueryable<AuthorizationGrade>().Where(grade => grade.Level == user.Level).Any())).FirstAsync();
-        if (user == null || password.StartsWith(LegacyHashPrefix, StringComparison.Ordinal) ||
-            !string.Equals(user.Password, password, StringComparison.Ordinal)) return false;
+        if (user == null || user.Level == PendingRegistrationLevel) return false;
+        if (user.Password.StartsWith(RegistrationHashPrefix, StringComparison.Ordinal)) {
+            var parts = user.Password.Split('$');
+            if (parts.Length != 3) return false;
+            var salt = Convert.FromBase64String(parts[1]);
+            var actual = await Task.Run(() => Rfc2898DeriveBytes.Pbkdf2(password, salt, 600000, HashAlgorithmName.SHA256, 32));
+            if (!CryptographicOperations.FixedTimeEquals(actual, Convert.FromBase64String(parts[2]))) return false;
+        } else if (password.StartsWith(LegacyHashPrefix, StringComparison.Ordinal) ||
+                   !string.Equals(user.Password, password, StringComparison.Ordinal)) return false;
         Online.Shared.SignIn(new OnlineUser(user.Id, user.Account, user.Name, user.Level));
         return true;
     }
@@ -47,7 +71,7 @@ public sealed class AuthorizationUserService(AuthorizationDbContext context, IAu
         if (account.Length > 64 || name.Length > 64 || (id == null || password.Length != 0) && string.IsNullOrWhiteSpace(password))
             throw new ArgumentException("Invalid account details.");
         grades.EnsureSchemaReady();
-        if (password.StartsWith(LegacyHashPrefix, StringComparison.Ordinal))
+        if (password.StartsWith(LegacyHashPrefix, StringComparison.Ordinal) || password.StartsWith(RegistrationHashPrefix, StringComparison.Ordinal))
             throw new ArgumentException("密码不能以旧版密码哈希标识开头。", nameof(password));
         var database = context.Database;
         var user = new AuthorizationUser { Id = id.GetValueOrDefault(), Account = account, Name = name, Level = level, Password = password };
