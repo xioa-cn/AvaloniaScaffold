@@ -19,7 +19,9 @@
     <Project Path="Gen/Scaffold.DiProvider.Gen/Scaffold.DiProvider.Gen.csproj" />
     <Project Path="Gen/Scaffold.Lang.Gen/Scaffold.Lang.Gen.csproj" />
   </Folder>
-  <Folder Name="/Scaffold.Module/" />
+  <Folder Name="/Scaffold.Module/">
+    <Project Path="Project/PGTableServices/PGTableServices.csproj" />
+  </Folder>
   <Folder Name="/Scaffold.Test/" />
   <Project Path="ScaffoldStartup/ScaffoldStartup.csproj" />
 </Solution>
