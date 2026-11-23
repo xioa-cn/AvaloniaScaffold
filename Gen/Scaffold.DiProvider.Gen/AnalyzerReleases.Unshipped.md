@@ -32,3 +32,4 @@ SDI027 | Scaffold.DependencyInjection | Error | Missing or incompatible construc
 SDI028 | Scaffold.DependencyInjection | Error | Invalid module name or conflicting module configuration type
 SDI029 | Scaffold.DependencyInjection | Error | ScaffoldConstructor requires Component on its declaring type
 SDI030 | Scaffold.DependencyInjection | Error | Component requires a ScaffoldConstructor on its own constructor
+SDI031 | Scaffold.DependencyInjection | Error | Invalid declarative route registration or duplicate page target
