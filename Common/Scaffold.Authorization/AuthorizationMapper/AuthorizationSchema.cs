@@ -14,6 +14,7 @@ public static class AuthorizationSchema {
         try {
             // 生成器为每个匹配的实体生成 Database.CodeFirst.InitTables<实体>()，这里不需要维护第二份表清单。
             context.InitializeTables();
+            ado.ExecuteCommand(Repositories.ButtonPermissionRepository.CreateTable);
             ado.ExecuteCommand("""
                 CREATE TABLE IF NOT EXISTS AuthorizationSchemaComment (
                     TableName TEXT NOT NULL, ColumnName TEXT NOT NULL, Description TEXT NOT NULL,

@@ -1,0 +1,132 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Scaffold.Foundation.Views.ViewModels"
+             xmlns:ursa="using:Ursa.Controls"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             x:Class="Scaffold.Foundation.Views.Windows.BtnAuthDemoPage"
+             x:DataType="vm:BtnAuthDemoViewModel" x:CompileBindings="True"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
+    <UserControl.Styles>
+        <Style Selector="Grid.examples">
+            <Setter Property="Margin" Value="8,20,8,16" />
+            <Setter Property="ColumnSpacing" Value="12" />
+            <Setter Property="RowSpacing" Value="16" />
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector=":is(Control).action">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid Margin="16" MaxWidth="960" RowDefinitions="Auto,*" RowSpacing="16">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="按钮权限演示" FontSize="24" FontWeight="SemiBold" />
+                <TextBlock Text="在「设置 → 按钮权限」选择 BtnAuthDemoPage，配置后回到这里验证。" TextWrapping="Wrap" />
+            </StackPanel>
+            <Border Grid.Column="1" Padding="14,6" CornerRadius="8" BorderThickness="1"
+                    BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="演示计数" FontSize="12" />
+                    <TextBlock Text="{Binding Count}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <TabControl Grid.Row="1" SelectedIndex="0">
+            <TabItem Header="按钮">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto">
+                    <Grid Classes="examples" HorizontalAlignment="Left" ColumnDefinitions="80,128,128,128" RowDefinitions="36,36,36,36">
+                        <TextBlock Classes="label" Text="计数操作" />
+                        <Button Grid.Column="1" Classes="action" x:Name="IncrementButton" Content="增加计数" Command="{Binding IncrementCommand}" />
+                        <RepeatButton Grid.Column="2" Classes="action" x:Name="HoldRepeatButton" Content="按住连续加一" Command="{Binding IncrementCommand}" />
+                        <Button Grid.Column="3" Classes="action" x:Name="ResetButton" Content="清零" Command="{Binding ResetCommand}" />
+                        <TextBlock Grid.Row="1" Classes="label" Text="切换状态" />
+                        <ToggleButton Grid.Row="1" Grid.Column="1" Classes="action" x:Name="PreviewToggleButton" Content="预览模式" />
+                        <ToggleSplitButton Grid.Row="1" Grid.Column="2" Classes="action" x:Name="ModeToggleSplitButton" Content="标记">
+                            <ToggleSplitButton.Flyout>
+                                <Flyout><TextBlock Text="点击主按钮切换标记状态。" /></Flyout>
+                            </ToggleSplitButton.Flyout>
+                        </ToggleSplitButton>
+                        <TextBlock Grid.Row="2" Classes="label" Text="下拉操作" />
+                        <SplitButton Grid.Row="2" Grid.Column="1" Classes="action" x:Name="CountSplitButton" Content="加一" Command="{Binding IncrementCommand}">
+                            <SplitButton.Flyout>
+                                <MenuFlyout><MenuItem Header="计数归零" Command="{Binding ResetCommand}" /></MenuFlyout>
+                            </SplitButton.Flyout>
+                        </SplitButton>
+                        <DropDownButton Grid.Row="2" Grid.Column="2" Classes="action" x:Name="CountDropDownButton" Content="计数操作">
+                            <DropDownButton.Flyout>
+                                <MenuFlyout><MenuItem Header="增加一次" Command="{Binding IncrementCommand}" /></MenuFlyout>
+                            </DropDownButton.Flyout>
+                        </DropDownButton>
+                        <TextBlock Grid.Row="3" Classes="label" Text="链接操作" />
+                        <HyperlinkButton Grid.Row="3" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="0" MinHeight="0" VerticalContentAlignment="Center" x:Name="CountHyperlinkButton"
+                                         Content="增加一次计数" Command="{Binding IncrementCommand}" />
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="菜单">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <Grid Classes="examples" ColumnDefinitions="80,*" RowDefinitions="36,Auto">
+                        <TextBlock Classes="label" Text="菜单命令" />
+                        <Menu Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center"><MenuItem Header="计数菜单">
+                            <MenuItem x:Name="CountMenuItem" Header="增加一次" Command="{Binding IncrementCommand}" />
+                        </MenuItem></Menu>
+                        <TextBlock Grid.Row="1" Classes="label" Text="导航入口" />
+                        <ursa:NavMenu Grid.Row="1" Grid.Column="1" Width="268" MinHeight="36" HorizontalAlignment="Left">
+                            <ursa:NavMenuItem x:Name="DemoNavMenuItem" Header="演示导航入口" />
+                        </ursa:NavMenu>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="选择">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <Grid Classes="examples" ColumnDefinitions="80,*" RowDefinitions="Auto,36,36,36,Auto">
+                        <TextBlock Classes="label" Text="详情" />
+                        <StackPanel Grid.Column="1" Spacing="4" MinHeight="36" VerticalAlignment="Center">
+                            <CheckBox x:Name="DetailsCheckBox" Content="显示详情" />
+                            <TextBlock IsVisible="{Binding #DetailsCheckBox.IsChecked}" Text="本页不会修改业务数据。" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <TextBlock Grid.Row="1" Classes="label" Text="模式" />
+                        <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                            <RadioButton GroupName="DemoMode" Content="标准模式" IsChecked="True" />
+                            <RadioButton x:Name="AdvancedRadioButton" GroupName="DemoMode" Content="高级模式" />
+                        </StackPanel>
+                        <TextBlock Grid.Row="2" Classes="label" Text="提醒" />
+                        <ToggleSwitch Grid.Row="2" Grid.Column="1" x:Name="ReminderToggleSwitch" OnContent="已开启" OffContent="已关闭" />
+                        <TextBlock Grid.Row="3" Classes="label" Text="报告格式" />
+                        <ComboBox Grid.Row="3" Grid.Column="1" Width="268" HorizontalAlignment="Left" SelectedIndex="0" AutomationProperties.Name="报告格式">
+                            <ComboBoxItem Content="普通报告" />
+                            <ComboBoxItem x:Name="DetailedComboBoxItem" Content="详细报告" />
+                        </ComboBox>
+                        <TextBlock Grid.Row="4" Classes="label" Text="工作区" />
+                        <ListBox Grid.Row="4" Grid.Column="1" Width="268" HorizontalAlignment="Left" SelectedIndex="0" AutomationProperties.Name="工作区">
+                            <ListBoxItem Content="公共工作区" />
+                            <ListBoxItem x:Name="AdminListBoxItem" Content="管理工作区" />
+                        </ListBox>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="内容入口">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <Grid Classes="examples" ColumnDefinitions="80,*" RowDefinitions="Auto,Auto">
+                        <TextBlock Classes="label" Text="选项卡" />
+                        <TabControl Grid.Column="1" MaxWidth="408" HorizontalAlignment="Left" Width="408" SelectedIndex="0">
+                            <TabItem Header="概览"><TextBlock Margin="8" Text="此选项卡不受限制。" /></TabItem>
+                            <TabItem x:Name="AuditTabItem" Header="审计记录"><TextBlock Margin="8" Text="已进入审计记录演示区。" TextWrapping="Wrap" /></TabItem>
+                        </TabControl>
+                        <TextBlock Grid.Row="1" Classes="label" Text="折叠面板" />
+                        <Expander Grid.Row="1" Grid.Column="1" Width="408" HorizontalAlignment="Left" x:Name="AdvancedExpander" Header="高级设置">
+                            <TextBlock Text="已展开高级设置演示区。" TextWrapping="Wrap" />
+                        </Expander>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

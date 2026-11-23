@@ -1,4 +1,12 @@
-﻿# DbSet 映射生成器
+﻿# 页面按钮权限生成器
+
+页面项目以 Analyzer 引用本项目（写法见下节）。给顶层 `partial` 页面加 `[AuthorizationScaffoldPage("RoutePage")]`，在 AXAML 中为参与授权的操作控件设置稳定的 `x:Name`。生成代码直接引用 Avalonia 的命名字段，不反射，也不遍历控件树；模板实例、匿名按钮不列入集合。
+
+页面不需要注入权限仓储、调用初始化方法或订阅事件。生成器实现 `INavigationButtonAuthorization`；区域导航在激活新建或复用的页面前检查此接口，只有受管页面才解析仓储并准备权限。读取权限期间默认禁用受管控件，随后仅解除允许项的限制，不覆盖原有绑定。账号变化和本进程通过仓储修改规则后自动重新检查。直接 `new` 页面并自行展示不经过区域导航，不会触发这个入口。
+
+在服务作用域内解析 `IButtonPermissionRepository`，例如 `await repo.SetAllowedLevelsAsync("RoutePage", "SaveButton", [1, 3]);`。仅精确匹配的等级可操作；空数组禁止所有人，`null` 删除规则（恢复不限等级）。路由标识和控件名是数据库主键的一部分，重命名时需迁移旧规则。此功能只控制 UI，敏感命令和业务操作仍需独立鉴权。
+
+# DbSet 映射生成器
 
 在使用 `[DbSetMapper(typeof(BaseEntity))]` 的项目中以 Analyzer 引用本项目：
 

@@ -19,7 +19,7 @@ public static class RepositoryServiceCollectionExtensions {
     /// 不同 TContext 可分别注册；同一 TContext 不允许重复注册。
     /// 仓储通过 IRepository&lt;TContext, T&gt; 解析，工作单元通过 IUnitOfWork&lt;TContext&gt; 解析。
     /// 不注册无类型的 AppDbContext 别名，避免多个数据库之间发生覆盖。
-    /// 桌面 ViewModel 应通过 IServiceScopeFactory 为每次业务操作创建作用域，避免从根容器长期持有仓储。
+    /// 桌面 ViewModel 直接注入业务依赖，作用域的创建与释放由调用方负责。
     /// 独立模块容器需各自注册，禁止把 DbContext 或仓储加入 SharedServiceCollection 单例共享集合。
     /// </remarks>
     public static IServiceCollection AddRepositories<TContext>(this IServiceCollection services,

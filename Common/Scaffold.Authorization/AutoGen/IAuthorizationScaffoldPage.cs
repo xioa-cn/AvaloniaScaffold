@@ -58,6 +58,7 @@ public static class AuthorizationInclude {
 /// 此接口仅定义数据契约，不执行权限校验；命令或业务服务仍需独立校验权限，不能只依赖 UI 禁用。
 /// </remarks>
 public interface IAuthorizationScaffoldPage {
+    string AuthorizationRoute { get; }
     /// <summary>页面内控件名称到实际权限目标的映射；没有权限目标时返回空集合而不是 null。</summary>
     IReadOnlyDictionary<string, InputElement> InputElements { get; }
 

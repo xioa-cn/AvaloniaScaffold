@@ -1,0 +1,103 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Scaffold.Foundation.Views.ViewModels"
+             xmlns:foundation="using:Scaffold.Foundation.Views"
+             xmlns:model="using:Scaffold.Foundation.Views.Models"
+             x:DataType="vm:BtnAuthViewModel" x:CompileBindings="True"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Scaffold.Foundation.Views.Windows.BtnAuthPage">
+    <UserControl.Styles>
+        <Style Selector="Border.pane">
+            <Setter Property="BorderBrush" Value="{DynamicResource ScaffoldSurfaceVariantBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Background" Value="{DynamicResource ScaffoldSurfaceBrush}" />
+            <Setter Property="Padding" Value="16" />
+        </Style>
+        <Style Selector="TextBlock.heading">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource ScaffoldPrimaryBrush}" />
+        </Style>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnSurfaceVariantBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="ListBox.structure ListBoxItem">
+            <Setter Property="BorderThickness" Value="3,0,0,0" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Margin" Value="0,1" />
+            <Setter Property="CornerRadius" Value="5" />
+        </Style>
+        <Style Selector="ListBox.structure ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="BorderBrush" Value="{DynamicResource ScaffoldPrimaryBrush}" />
+            <Setter Property="Background" Value="{DynamicResource ScaffoldPrimaryContainerBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
+        </Style>
+    </UserControl.Styles>
+    <Grid Margin="20,12,20,16" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="16">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" IsEnabled="{Binding !Saving}">
+            <TextBlock Text="按钮权限" FontSize="28" FontWeight="Bold" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="{Binding SaveCaption}" VerticalAlignment="Center" IsEnabled="{Binding HasPending}" Command="{Binding SaveCommand}"
+                    Background="{DynamicResource ScaffoldPrimaryBrush}" Foreground="{DynamicResource ScaffoldOnPrimaryBrush}" />
+        </Grid>
+        <Border Grid.Row="1" CornerRadius="16" Background="{DynamicResource ScaffoldPrimaryContainerBrush}" ClipToBounds="True">
+            <Grid MinHeight="110" ColumnDefinitions="*,Auto">
+                <StackPanel Margin="22,16" Spacing="4" VerticalAlignment="Center" TextElement.Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}">
+                    <TextBlock FontSize="13" Text="{Binding Page, TargetNullValue='当前操作控件'}" />
+                    <TextBlock FontSize="26" FontWeight="SemiBold" Text="{Binding ControlName, TargetNullValue='请选择操作控件'}"
+                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ControlName}" />
+                </StackPanel>
+                <PathIcon Grid.Column="1" Width="70" Height="70" Margin="0,16,22,16" Opacity="0.16" IsHitTestVisible="False"
+                          Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Data="M12,1 L21,5 V11 Q21,18 12,23 Q3,18 3,11 V5 Z M7,11 L11,15 L17,8 L15.5,6.8 L11,12 L8.5,9.5 Z" />
+            </Grid>
+        </Border>
+        <Grid Grid.Row="2" ColumnDefinitions="0.95*,1.15*,1.5*" ColumnSpacing="12" IsEnabled="{Binding !Saving}">
+            <Border Classes="pane">
+                <Grid RowDefinitions="Auto,*" RowSpacing="8">
+                    <TextBlock Classes="heading" Text="页面列表" />
+                    <ListBox Grid.Row="1" Classes="structure" AutomationProperties.Name="页面列表" ItemsSource="{Binding Pages}"
+                             SelectedItem="{Binding Page, Mode=TwoWay}" />
+                </Grid>
+            </Border>
+            <Border Grid.Column="1" Classes="pane">
+                <Grid RowDefinitions="Auto,*" RowSpacing="8">
+                    <TextBlock Classes="heading" Text="页面按钮" />
+                    <ListBox Grid.Row="1" Classes="structure" AutomationProperties.Name="当前页面的按钮" ItemsSource="{Binding Controls}"
+                             SelectedItem="{Binding ControlName, Mode=TwoWay}" />
+                </Grid>
+            </Border>
+            <Border Grid.Column="2" Classes="pane">
+                <Grid RowDefinitions="Auto,*" RowSpacing="12">
+                    <TextBlock Classes="heading" Text="操作权限" />
+                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding Ready}">
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                          <StackPanel>
+                            <TextBlock Text="{Binding AccessHint}" IsVisible="{Binding AccessHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            <ItemsControl ItemsSource="{Binding AllowedGrades}">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="model:MenuGrade">
+                                        <Border Margin="0,3,6,3" CornerRadius="4" ClipToBounds="True" ToolTip.Tip="{Binding Label}" AutomationProperties.Name="{Binding Label}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Padding="8,3" Background="#50545B"><TextBlock MaxWidth="150" FontSize="12" Foreground="White" Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></Border>
+                                                <Border Padding="7,3" Background="{DynamicResource ScaffoldPrimaryBrush}"><TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ScaffoldOnPrimaryBrush}" Text="{Binding Level}" /></Border>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </StackPanel>
+                        </ScrollViewer>
+                        <Button Grid.Column="1" VerticalAlignment="Top" Content="{CompiledBinding RouteEditor_Configure, Source={x:Static foundation:LangSource.Instance}}"
+                                Background="{DynamicResource ScaffoldPrimaryContainerBrush}" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Click="OnConfigureAccess" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+        <TextBlock Grid.Row="3" Classes="hint" Text="{Binding Status}" />
+    </Grid>
+</UserControl>

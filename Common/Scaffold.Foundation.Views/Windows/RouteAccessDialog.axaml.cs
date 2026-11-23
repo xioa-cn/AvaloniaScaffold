@@ -10,6 +10,7 @@ namespace Scaffold.Foundation.Views.Windows;
 
 public sealed partial class RouteAccessSelection : ObservableObject {
     public string Title { get; }
+    public string DialogTitle { get; }
     public MenuGrade[] Grades { get; }
     public bool Restricted { get; private set; }
     public string Summary => !Restricted ? LangSource.Instance.RouteEditor_AllSummary : Grades.Count(grade => grade.Selected) switch {
@@ -18,10 +19,13 @@ public sealed partial class RouteAccessSelection : ObservableObject {
     };
     internal bool Accepted { get; set; }
 
-    public RouteAccessSelection(NavigationDraft page) {
-        Title = page.Title;
-        Restricted = page.Restricted;
-        Grades = page.Grades.Select(grade => grade.Copy()).ToArray();
+    public RouteAccessSelection(NavigationDraft page) : this(LangSource.Instance.RouteEditor_DialogTitle, page.Title, page.Restricted, page.Grades) { }
+
+    public RouteAccessSelection(string dialogTitle, string title, bool restricted, IEnumerable<MenuGrade> grades) {
+        DialogTitle = dialogTitle;
+        Title = title;
+        Restricted = restricted;
+        Grades = grades.Select(grade => grade.Copy()).ToArray();
         foreach (var grade in Grades) {
             if (!Restricted) grade.Selected = false;
             grade.PropertyChanged += (_, _) => {

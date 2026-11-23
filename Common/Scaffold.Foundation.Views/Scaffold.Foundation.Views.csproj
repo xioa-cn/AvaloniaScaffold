@@ -11,6 +11,7 @@
       <ProjectReference Include="..\..\Gen\Scaffold.DiProvider.Gen\Scaffold.DiProvider.Gen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
       <ProjectReference Include="..\..\Gen\Scaffold.Lang.Gen\Scaffold.Lang.Gen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
       <CompilerVisibleProperty Include="MSBuildProjectDirectory" />
+      <ProjectReference Include="..\..\Gen\Scaffold.Authorization.Gen\Scaffold.Authorization.Gen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
       <AdditionalFiles Include="@(None->WithMetadataValue('Extension', '.json'))" />
       <ProjectReference Include="..\Scaffold.Authorization\Scaffold.Authorization.csproj" />
       <ProjectReference Include="..\Scaffold.Common.Package\Scaffold.Common.Package.csproj" />

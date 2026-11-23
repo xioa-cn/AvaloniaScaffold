@@ -95,6 +95,9 @@ public sealed class RegionNavigationService : IRegionNavigationService {
                         throw new InvalidOperationException("等待导航确认期间，区域活动视图发生了变化。");
                     }
                     var view = FindTarget(region, registration, context);
+                    if (view is INavigationButtonAuthorization secured) {
+                        secured.PrepareButtonAuthorization(NavigationRegistry.ResolveProvider(registration.ContainerName));
+                    }
                     foreach (var participant in activeViews.SelectMany(GetParticipants).OfType<INavigationAware>()
                                  .Distinct<INavigationAware>(ReferenceEqualityComparer.Instance)) {
                         participant.OnNavigatedFrom(context);

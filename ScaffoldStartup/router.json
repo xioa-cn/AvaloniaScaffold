@@ -6,6 +6,17 @@
     "fr_fr": "Portail d’administration"
   },
   "groups": [
+    {
+      "title": "演示",
+      "titles": { "en_us": "Demos", "fr_fr": "Démonstrations" },
+      "items": [{
+        "title": "按钮权限演示",
+        "titles": { "en_us": "Button permission demo", "fr_fr": "Démonstration des permissions" },
+        "module": "Common",
+        "target": "BtnAuthDemoPage",
+        "serviceKey": "BtnAuthDemoPage"
+      }]
+    }
   ],
   "settings": [
     {
@@ -37,6 +48,13 @@
       "module": "Common",
       "target": "AuthPage",
       "serviceKey": "AuthPage"
+    },
+    {
+      "title": "按钮权限",
+      "titles": { "en_us": "Button permissions", "fr_fr": "Autorisations des boutons" },
+      "module": "Common",
+      "target": "BtnAuthPage",
+      "serviceKey": "BtnAuthPage"
     },
     {
       "title": "主题设置",
