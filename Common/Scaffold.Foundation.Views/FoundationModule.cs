@@ -1,6 +1,7 @@
 ﻿using Avalonia.Controls;
 using Microsoft.Extensions.DependencyInjection;
 using Scaffold.Common.Package.Startup;
+using Scaffold.DependencyInjection.Attributes;
 using Scaffold.DiProvider.Attributes;
 using Scaffold.DiProvider.Gen;
 using Scaffold.Foundation.Views.Windows;
@@ -10,6 +11,7 @@ using Scaffold.Mvvm.Navigation;
 
 namespace Scaffold.Foundation.Views;
 
+[DependencyGraph(RelativePath = "./DependencyGraph.md")]
 [LanguageDetection(Source = "Locales", Instance = true, Generator = "LangSource")]
 [SingletonModule]
 [ModuleName("Common", GeneratorClassName = "ScaffoldFoundationViewsCfg")]
