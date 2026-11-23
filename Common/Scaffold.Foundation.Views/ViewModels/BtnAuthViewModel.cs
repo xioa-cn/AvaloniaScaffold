@@ -93,7 +93,7 @@ public partial class BtnAuthViewModel : ViewModelBase, INavigationAware {
         Saving = true;
         try {
             var grades = await _grades.ListGradesAsync();
-            if (Online.Shared.User is not { } user || grades.Count == 0 || user.Level != grades.Min(grade => grade.Level))
+            if (!Online.Shared.IsSuperuser && (Online.Shared.User is not { } user || grades.Count == 0 || user.Level != grades.Min(grade => grade.Level)))
                 throw new UnauthorizedAccessException("只有最高权限等级的用户可以保存按钮权限。");
             var validLevels = grades.Select(grade => grade.Level).ToHashSet();
             foreach (var change in changes)

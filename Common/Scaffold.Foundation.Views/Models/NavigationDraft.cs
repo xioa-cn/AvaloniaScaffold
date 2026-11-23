@@ -46,10 +46,12 @@ public sealed partial class NavigationDraft : ObservableObject {
         OnPropertyChanged(nameof(AccessHint));
     }
 
-    internal NavigationDraft(JsonObject source, NavigationDraft? parent, IReadOnlyList<AuthorizationGrade> grades) {
+    public PageCaption? FixedCaption { get; }
+    internal NavigationDraft(JsonObject source, NavigationDraft? parent, IReadOnlyList<AuthorizationGrade> grades, PageCaption? fixedCaption = null) {
         _source = source;
         Parent = parent;
-        Title = (string?)source["title"] ?? throw new InvalidDataException(LangSource.Instance.RouteEditor_MissingName);
+        FixedCaption = fixedCaption;
+        Title = fixedCaption?.Text ?? (string?)source["title"] ?? throw new InvalidDataException(LangSource.Instance.RouteEditor_MissingName);
         Container = parent == null || source["items"] is JsonArray { Count: > 0 } || source["target"] == null;
         var titles = source["titles"]?.AsObject() ?? new JsonObject();
         Translations = LangSource.SupportedLanguages

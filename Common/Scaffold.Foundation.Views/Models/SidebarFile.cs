@@ -10,8 +10,7 @@ internal static class SidebarFile {
     internal static JsonObject Read() => JsonNode.Parse(File.ReadAllText(PathName))?.AsObject()
         ?? throw new InvalidDataException(LangSource.Instance.RouteEditor_InvalidFile);
 
-    internal static HashSet<string> SettingsTargets(JsonObject document) =>
-        (document["settings"]?.AsArray() ?? []).Select(item => (string?)item?["target"]).OfType<string>().ToHashSet(StringComparer.Ordinal);
+    internal static HashSet<string> SettingsTargets() => SettingPage.All.Select(page => page.Target).ToHashSet(StringComparer.Ordinal);
 
     internal static bool ExcludeSettings(JsonArray items, HashSet<string> targets) {
         var changed = false;
@@ -31,8 +30,27 @@ internal static class SidebarFile {
     internal static void Save(JsonArray groups, JsonArray original) {
         var document = Read();
         if (!JsonNode.DeepEquals(document["groups"], original)) throw new IOException(LangSource.Instance.RouteEditor_Conflict);
-        if (ExcludeSettings((JsonArray)groups.DeepClone(), SettingsTargets(document))) throw new IOException(LangSource.Instance.RouteEditor_Conflict);
+        if (ExcludeSettings((JsonArray)groups.DeepClone(), SettingsTargets())) throw new IOException(LangSource.Instance.RouteEditor_Conflict);
         document["groups"] = groups;
+        Write(document);
+    }
+
+    internal static bool CanNavigate(string target) {
+        if (!Route.IsAllowed(target, null)) return false;
+        if (Scaffold.Authorization.Utils.Online.Shared.IsSuperuser) return true;
+        var page = SettingPage.All.FirstOrDefault(page => page.Target == target);
+        return page == null || page.ToRoute(Read()["settings"]?.AsArray()).Allowed;
+    }
+
+    internal static void SaveSettings(JsonArray original, JsonArray settings) {
+        if (!Scaffold.Authorization.Utils.Online.Shared.IsSuperuser) throw new UnauthorizedAccessException();
+        var document = Read();
+        if (!JsonNode.DeepEquals(document["settings"] ?? new JsonArray(), original)) throw new IOException(LangSource.Instance.RouteEditor_Conflict);
+        document["settings"] = settings.DeepClone();
+        Write(document);
+    }
+
+    private static void Write(JsonObject document) {
         var temp = PathName + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try {
             using (var stream = File.Create(temp))

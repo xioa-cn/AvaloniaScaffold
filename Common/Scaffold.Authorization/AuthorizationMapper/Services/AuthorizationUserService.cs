@@ -23,7 +23,7 @@ public sealed class AuthorizationUserService(AuthorizationDbContext context, IAu
         grades.EnsureSchemaReady();
         account = account.Trim();
         var user = await context.Users.Where(user => user.Account == account &&
-            SqlFunc.Subqueryable<AuthorizationGrade>().Where(grade => grade.Level == user.Level).Any()).FirstAsync();
+            (user.Account == Online.SuperuserAccount || SqlFunc.Subqueryable<AuthorizationGrade>().Where(grade => grade.Level == user.Level).Any())).FirstAsync();
         if (user == null || password.StartsWith(LegacyHashPrefix, StringComparison.Ordinal) ||
             !string.Equals(user.Password, password, StringComparison.Ordinal)) return false;
         Online.Shared.SignIn(new OnlineUser(user.Id, user.Account, user.Name, user.Level));
@@ -43,6 +43,7 @@ public sealed class AuthorizationUserService(AuthorizationDbContext context, IAu
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         account = account.Trim();
         name = name.Trim();
+        if (!Online.Shared.IsSuperuser && account == Online.SuperuserAccount) throw new UnauthorizedAccessException("不能修改保留账户。");
         if (account.Length > 64 || name.Length > 64 || (id == null || password.Length != 0) && string.IsNullOrWhiteSpace(password))
             throw new ArgumentException("Invalid account details.");
         grades.EnsureSchemaReady();
@@ -56,6 +57,7 @@ public sealed class AuthorizationUserService(AuthorizationDbContext context, IAu
             if (await grades.ExistsByLevelAsync(level)) {
                 if (id.HasValue) {
                     var update = database.Updateable(user);
+                    if (!Online.Shared.IsSuperuser) update = update.Where(row => row.Id == user.Id && row.Account != Online.SuperuserAccount);
                     if (password.Length == 0) update = update.IgnoreColumns(row => row.Password);
                     affected = await update.ExecuteCommandAsync();
                 } else {
@@ -72,6 +74,6 @@ public sealed class AuthorizationUserService(AuthorizationDbContext context, IAu
 
     public async Task<bool> DeleteAsync(int id) {
         grades.EnsureSchemaReady();
-        return await context.Database.Deleteable<AuthorizationUser>().Where(user => user.Id == id).ExecuteCommandAsync() == 1;
+        return await context.Database.Deleteable<AuthorizationUser>().Where(user => user.Id == id && user.Account != Online.SuperuserAccount).ExecuteCommandAsync() == 1;
     }
 }

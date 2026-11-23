@@ -55,7 +55,7 @@ public partial class RouteViewModel : ViewModelBase, INavigationAware {
                 .Where(container => _modules.UsingModules?.ContainsKey(container.ModuleName) == true)
                 .Select(container => container.ContainerName).ToHashSet();
             var document = SidebarFile.Read();
-            var reserved = SidebarFile.SettingsTargets(document);
+            var reserved = SidebarFile.SettingsTargets();
             Pages = _regions.GetRegisteredModuleRoutes().Where(page => active.Contains(page.Container) && !reserved.Contains(page.Target)).ToArray();
             Page = Pages.FirstOrDefault();
             _grades = await ReadGradesAsync();
@@ -187,8 +187,8 @@ public partial class RouteViewModel : ViewModelBase, INavigationAware {
         Ready = false;
         try {
             var grades = await ReadGradesAsync();
-            if (Online.Shared.User is not { } user || grades.Count == 0 ||
-                user.Level != grades.Min(grade => grade.Level))
+            if (!Online.Shared.IsSuperuser && (Online.Shared.User is not { } user || grades.Count == 0 ||
+                user.Level != grades.Min(grade => grade.Level)))
                 throw new UnauthorizedAccessException(LangSource.Instance.RouteEditor_SaveDenied);
             var groups = new JsonArray(_roots.Select(node => (JsonNode)node.Export()).ToArray());
             SidebarFile.Save(groups, _original);

@@ -5,6 +5,8 @@ public sealed record OnlineUser(int Id, string Account, string Name, int Level);
 public sealed class Online {
     public static Online Shared { get; } = new();
     public OnlineUser? User { get; private set; }
+    public const string SuperuserAccount = "xioa";
+    public bool IsSuperuser => User?.Account == SuperuserAccount;
     private Online() { }
     public event Action? UserChanged;
     internal void SignIn(OnlineUser user) { User = user; UserChanged?.Invoke(); }

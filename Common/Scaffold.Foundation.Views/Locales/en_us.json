@@ -1,4 +1,6 @@
 ﻿{
+  "SettingsAccess": { "Current": "Current settings page", "Pages": "Settings pages", "Save": "Save all changes" },
+  "SettingsRoutes": { "SettingsAuthPage": "Settings permissions", "BtnAuthPage": "Button permissions" },
   "RouteEditor": {
     "Reload": "Reload",
     "Save": "Save navigation",

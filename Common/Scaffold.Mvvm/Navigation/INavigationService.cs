@@ -4,6 +4,7 @@ namespace Scaffold.Mvvm.Navigation;
 
 /// <summary>提供导航页面注册入口；区域导航请求仍通过 IRegionManager 或 IRegionNavigationService 发起。</summary>
 public interface INavigationService {
+    void AddAccessRule(Func<string, bool> rule);
     /// <summary>以指定服务类型注册容器中已有的具体页面，不会向 DI 添加服务。</summary>
     /// <typeparam name="TService">DI 注册的服务类型。</typeparam>
     /// <typeparam name="TImplementation">实际页面类型，用于校验解析结果和页面复用。</typeparam>

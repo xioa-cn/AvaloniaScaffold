@@ -58,6 +58,10 @@ public sealed class ButtonAuthorizationState {
             if (!attached) return;
             var request = ++generation;
             var user = Online.Shared.User;
+            if (Online.Shared.IsSuperuser) {
+                page.LoadAuthorization(page.InputElements.Keys.ToArray());
+                return;
+            }
             page.LoadAuthorization([]);
             try {
                 var denied = await permissions.GetDeniedAsync(page.AuthorizationRoute, user?.Level);

@@ -1,4 +1,6 @@
 ﻿{
+  "SettingsAccess": { "Current": "Page de paramètres sélectionnée", "Pages": "Pages de paramètres", "Save": "Enregistrer les modifications" },
+  "SettingsRoutes": { "SettingsAuthPage": "Autorisations des paramètres", "BtnAuthPage": "Autorisations des boutons" },
   "RouteEditor": {
     "Reload": "Recharger",
     "Save": "Enregistrer la navigation",

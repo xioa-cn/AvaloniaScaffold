@@ -24,6 +24,8 @@ public partial class FoundationModule : ScaffoldModule {
     [RouterGen(typeof(INavigationService), ScaffoldFoundationViewsCfg.Module)]
     public override void OnInitialized(IServiceProvider containerProvider) {
         var navigationService = containerProvider.GetRequiredService<INavigationService>();
+        navigationService.AddAccessRule(Models.SidebarFile.CanNavigate);
+        navigationService.Register<Control, SettingsAuthPage>("SettingsAuthPage", ScaffoldFoundationViewsCfg.Module, "SettingsAuthPage");
         navigationService.Register<Control, MainPage>("MainPage", ScaffoldFoundationViewsCfg.Module, "MainPage");
         navigationService.Register<Control, AuthPage>("AuthPage", ScaffoldFoundationViewsCfg.Module, "AuthPage");
         navigationService.Register<Control, BtnAuthPage>("BtnAuthPage", ScaffoldFoundationViewsCfg.Module, "BtnAuthPage");

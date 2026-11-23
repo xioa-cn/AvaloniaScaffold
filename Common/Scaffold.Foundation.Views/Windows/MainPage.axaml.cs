@@ -60,9 +60,9 @@ public partial class MainPage : UserControl {
         }
 
         var theme = ActualThemeVariant == ThemeVariant.Dark ? lang.ThemesSettings_Modes_Dark : lang.ThemesSettings_Modes_Light;
-        PanelEntries.ItemsSource = (SettingsMenuEntry[])[
-            .. vm.SettingsRoutes.Select(route => new SettingsMenuEntry(route.Target,
-                route.Target == "Themes" ? lang.MainPage_Settings_Theme : route.Caption.Text,
+        SettingsMenuEntry[] entries = [
+            .. vm.SettingsRoutes.Where(route => route.Allowed).Select(route => new SettingsMenuEntry(route.Target,
+                route.Caption.Text,
                 route.Target == "Themes" ? theme : "›", route.Icon, true, route.CanNavigate, route)),
             new(nameof(LanguageSettings), lang.MainPage_Settings_LanguageLabel, language,
                 Geometry.Parse(
@@ -73,6 +73,7 @@ public partial class MainPage : UserControl {
             new("About", lang.MainPage_Settings_About, "›",
                 Geometry.Parse("M12 2 A10 10 0 1 0 12 22 A10 10 0 1 0 12 2 Z M11 6 H13 V8 H11 Z M11 10 H13 V18 H11 Z"))
         ];
+        PanelEntries.ItemsSource = entries.Where(entry => entry.Route != null || !vm.SettingsRoutes.Any(route => route.Target == entry.Target)).ToArray();
     }
 
     private void RefreshAccountEntries() {

@@ -19,52 +19,11 @@
     }
   ],
   "settings": [
-    {
-      "title": "用户管理",
-      "titles": {
-        "en_us": "User management",
-        "fr_fr": "Gestion des utilisateurs"
-      },
-      "module": "Common",
-      "target": "UserPage",
-      "serviceKey": "UserPage"
-    },
-    {
-      "title": "路由管理",
-      "titles": {
-        "en_us": "Route management",
-        "fr_fr": "Gestion des routes"
-      },
-      "module": "Common",
-      "target": "RoutePage",
-      "serviceKey": "RoutePage"
-    },
-    {
-      "title": "权限",
-      "titles": {
-        "en_us": "Permissions",
-        "fr_fr": "Autorisations"
-      },
-      "module": "Common",
-      "target": "AuthPage",
-      "serviceKey": "AuthPage"
-    },
-    {
-      "title": "按钮权限",
-      "titles": { "en_us": "Button permissions", "fr_fr": "Autorisations des boutons" },
-      "module": "Common",
-      "target": "BtnAuthPage",
-      "serviceKey": "BtnAuthPage"
-    },
-    {
-      "title": "主题设置",
-      "titles": {
-        "en_us": "Theme settings",
-        "fr_fr": "Paramètres du thème"
-      },
-      "module": "Common",
-      "target": "Themes",
-      "serviceKey": "ThemesSettings"
-    }
+    { "target": "SettingsAuthPage" },
+    { "target": "UserPage" },
+    { "target": "RoutePage" },
+    { "target": "AuthPage" },
+    { "target": "BtnAuthPage" },
+    { "target": "Themes" }
   ]
 }

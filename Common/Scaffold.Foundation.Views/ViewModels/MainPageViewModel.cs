@@ -114,11 +114,11 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
         try {
                 var document = SidebarFile.Read();
                 if (document["groups"] is System.Text.Json.Nodes.JsonArray groups)
-                    SidebarFile.ExcludeSettings(groups, SidebarFile.SettingsTargets(document));
+                    SidebarFile.ExcludeSettings(groups, SidebarFile.SettingsTargets());
+                var settings = SettingPage.All.Select(page => page.ToRoute(document["settings"]?.AsArray())).ToArray();
                 var config = System.Text.Json.JsonSerializer.Deserialize(document, RouteJsonContext.Default.SidebarConfig)
                     ?? throw new InvalidDataException(LangSource.Instance.RouteEditor_InvalidFile);
-                if (config.Settings == null || !config.Settings.All(item => IsValid(item) && !item.IsFolder) ||
-                    config.Groups == null || config.Groups.Any(group =>
+                if (config.Groups == null || config.Groups.Any(group =>
                         group?.Title == null || group.Items == null || !group.Items.All(IsValid))) {
                     _invalidRoutes = true;
                     OnPropertyChanged(nameof(Notice));
@@ -131,7 +131,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
                 var modules = _modules.UsingModules;
                 var containers =
                     _moduleKeys.Containers.ToDictionary(entry => entry.ContainerName, entry => entry.ModuleName);
-                foreach (var item in Leaves(config.Groups.SelectMany(group => group.Items)).Concat(config.Settings)) {
+                foreach (var item in Leaves(config.Groups.SelectMany(group => group.Items)).Concat(settings)) {
                     var module = containers.TryGetValue(item.Module, out var name)
                         ? modules?.GetValueOrDefault(name)
                         : null;
@@ -142,7 +142,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
                 }
 
                 _groups = config.Groups;
-                SettingsRoutes = config.Settings;
+                SettingsRoutes = settings;
                 if (_current != null) {
                     _current = Leaves(_groups.SelectMany(group => group.Items)).FirstOrDefault(item => item.Target == _current.Target && item.Allowed);
                     if (_current != null) _current.IsCurrent = true;

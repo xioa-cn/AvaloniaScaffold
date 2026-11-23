@@ -9,6 +9,14 @@ namespace Scaffold.Mvvm.Navigation.Services;
 public sealed class NavigationRegistry : INavigationService {
     private readonly Dictionary<string, Registration> _registrations = new(StringComparer.Ordinal);
     private readonly object _sync = new();
+    private readonly List<Func<string, bool>> _accessRules = [];
+    public void AddAccessRule(Func<string, bool> rule) {
+        lock (_sync) _accessRules.Add(rule);
+    }
+    internal bool Allows(Uri target) {
+        var name = target.OriginalString.Split('?', '#')[0];
+        lock (_sync) return _accessRules.All(rule => rule(name));
+    }
 
     internal PageRegistration[] GetModulePages() {
         lock (_sync) {

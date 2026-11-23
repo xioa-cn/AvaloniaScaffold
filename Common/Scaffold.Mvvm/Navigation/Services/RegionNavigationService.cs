@@ -94,6 +94,7 @@ public sealed class RegionNavigationService : IRegionNavigationService {
                             !region.ActiveViews.Any(current => ReferenceEquals(current, active)))) {
                         throw new InvalidOperationException("等待导航确认期间，区域活动视图发生了变化。");
                     }
+                    if (!_registry.Allows(target)) throw new UnauthorizedAccessException("没有访问该页面的权限。");
                     var view = FindTarget(region, registration, context);
                     if (view is INavigationButtonAuthorization secured) {
                         secured.PrepareButtonAuthorization(NavigationRegistry.ResolveProvider(registration.ContainerName));

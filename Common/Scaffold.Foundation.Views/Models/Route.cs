@@ -9,8 +9,11 @@ public sealed class Route : ObservableObject {
     public required string Title { get; init; }
     public Dictionary<string,string>? Titles { get; init; }
     public int[]? AllowedLevels { get; init; }
-    [JsonIgnore] public bool Allowed => AllowedLevels == null || (Scaffold.Authorization.Utils.Online.Shared.User is { } user && AllowedLevels.Contains(user.Level));
-    [JsonIgnore] public PageCaption Caption => field ??= PageCaption.ForNavigation(Title, Titles);
+    [JsonIgnore] public bool Allowed => IsAllowed(Target, AllowedLevels);
+    internal static bool IsAllowed(string target, int[]? levels) => Scaffold.Authorization.Utils.Online.Shared.IsSuperuser ||
+        (target != nameof(Windows.SettingsAuthPage) && (levels == null || Scaffold.Authorization.Utils.Online.Shared.User is { } user && levels.Contains(user.Level)));
+    internal PageCaption? FixedCaption { get; init; }
+    [JsonIgnore] public PageCaption Caption => field ??= FixedCaption ?? PageCaption.ForNavigation(Title, Titles);
     public string Module { get; init; } = "";
     public string Target { get; init; } = "";
     public Route[] Items { get; init => field = value ?? []; } = [];
@@ -69,7 +72,6 @@ public sealed class RouteGroup(string title, Route[] items) : ObservableObject {
 }
 public sealed record SidebarConfig(string Brand, RouteGroup[] Groups) {
     public Dictionary<string, string>? BrandTitles { get; init; }
-    public Route[] Settings { get; init; } = [];
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]

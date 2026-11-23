@@ -9,7 +9,7 @@ public sealed class PageCaption : ObservableObject {
 
     private PageCaption(Func<string> read) => this.read = read;
 
-    private static PageCaption Bind(string key, Func<LangSource, string> select) {
+    internal static PageCaption Bind(string key, Func<LangSource, string> select) {
         var source = LangSource.Instance;
         var caption = new PageCaption(() => select(source));
         source.PropertyChanged += (_, args) => {
