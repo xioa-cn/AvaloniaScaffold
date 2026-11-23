@@ -10,11 +10,30 @@
         <Grid ColumnDefinitions="*,*" x:Name="Layout">
             <Grid.Styles>
                 <Style Selector="Button.pill">
-                    <Setter Property="CornerRadius" Value="24" />
-                    <Setter Property="MinHeight" Value="42" />
+                    <Setter Property="CornerRadius" Value="20" />
+                    <Setter Property="Height" Value="40" />
+                    <Setter Property="MinWidth" Value="144" />
                     <Setter Property="Padding" Value="28,8" />
                     <Setter Property="HorizontalAlignment" Value="Center" />
                     <Setter Property="FontWeight" Value="SemiBold" />
+                    <Setter Property="Template">
+                        <ControlTemplate>
+                            <ContentPresenter Name="PillSurface" CornerRadius="{TemplateBinding CornerRadius}"
+                                              Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                              BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}"
+                                              HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                              Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </ControlTemplate>
+                    </Setter>
+                </Style>
+                <Style Selector="Button.pill:pointerover /template/ ContentPresenter#PillSurface">
+                    <Setter Property="Opacity" Value="0.90" />
+                </Style>
+                <Style Selector="Button.pill:pressed /template/ ContentPresenter#PillSurface">
+                    <Setter Property="Opacity" Value="0.78" />
+                </Style>
+                <Style Selector="Button.pill:disabled /template/ ContentPresenter#PillSurface">
+                    <Setter Property="Opacity" Value="0.55" />
                 </Style>
                 <Style Selector="TextBox">
                     <Setter Property="MinHeight" Value="42" />
