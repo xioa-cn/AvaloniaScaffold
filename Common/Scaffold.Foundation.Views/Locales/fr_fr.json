@@ -1,4 +1,5 @@
 ﻿{
+  "Welcome": { "Title": "Espace d’équipe", "Intro": "Recherchez dans le menu un projet, un flux de travail ou les paramètres d’autorisation.", "Start": "Rechercher dans le menu", "Demo": "Voir la démo" },
   "BtnDemo": {
     "Title": "Démonstration des autorisations des boutons",
     "Intro": "Dans Paramètres → Autorisations des boutons, sélectionnez BtnAuthDemoPage puis revenez ici tester vos modifications.",

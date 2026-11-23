@@ -22,6 +22,7 @@
 
     <ItemGroup>
       <Compile Remove="LangIncrementalProbe731.cs" />
+      <Compile Remove="Windows\WelcomeScene.CloudMesh.cs" />
     </ItemGroup>
 
 </Project>

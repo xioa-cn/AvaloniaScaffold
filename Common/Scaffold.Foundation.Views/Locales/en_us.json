@@ -1,4 +1,5 @@
 ﻿{
+  "Welcome": { "Title": "Team workspace", "Intro": "Search the menu to open projects, workflows or permission settings.", "Start": "Search menu", "Demo": "View demo" },
   "BtnDemo": {
     "Title": "Button permissions demo",
     "Intro": "Select BtnAuthDemoPage under Settings → Button permissions, then return here to test your changes.",

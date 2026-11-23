@@ -34,6 +34,14 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     public PageCaption BrandCaption { get; private set; } = PageCaption.ForNavigation("Admin Portal");
     public string VersionLabel => $"V {typeof(MainPageViewModel).Assembly.GetName().Version?.ToString(3)}";
     public IReadOnlyList<Route> SettingsRoutes { get; private set; } = [];
+    public Route? WelcomeDemo => FindDemo(_groups.SelectMany(group => group.Items));
+    private static Route? FindDemo(IEnumerable<Route> items) {
+        foreach (var item in items.Where(item => item.Allowed)) {
+            if (item.Target == nameof(Windows.BtnAuthDemoPage) && item.CanNavigate) return item;
+            if (item.IsFolder && FindDemo(item.Items) is { } child) return child;
+        }
+        return null;
+    }
 
     public string? Notice {
         get => _invalidRoutes ? LangSource.Instance.MainPage_Errors_InvalidRoutes : _readError != null
@@ -65,6 +73,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
         var query = Search?.Trim() ?? "";
         foreach (var group in _groups) group.Filter(query);
         OnPropertyChanged(nameof(VisibleGroups));
+        OnPropertyChanged(nameof(WelcomeDemo));
     }
 
     [RelayCommand]

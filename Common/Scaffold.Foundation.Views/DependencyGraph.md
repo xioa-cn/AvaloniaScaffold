@@ -1,3 +1,5 @@
+> 本文件由代码生成器 `DependencyGraphGenerator` 自动生成，请勿手动修改。
+
 # 容器依赖清单：Scaffold.Foundation.Views
 
 来源：无标记为手写；✓ 为生成扩展有调用点；○ 为未发现调用点。仅统计本项目，不代表运行时已执行。
@@ -11,7 +13,7 @@
 - N5：`Avalonia.Controls`
 - N6：`Scaffold.Foundation.Views.`<br>`FoundationModuleRouteExtensions`
 
-## 容器服务（27 条）
+## 容器服务（28 条）
 
 | 实现 / 工厂 | 服务 | 注册方式 | 键 | 来源 |
 | --- | --- | --- | --- | --- |
@@ -30,6 +32,7 @@
 | `N1.SettingsAuthPage` | `N5.Control` | `AddKeyedTransient` | `SettingsAuthPage` | `N4.AddSettingsAuthPage` ✓ |
 | `N1.ThemesSettings` | `N5.Control` | `AddKeyedTransient` | `ThemesSettings` | `N4.AddThemesSettings` ✓ |
 | `N1.UserPage` | `N5.Control` | `AddKeyedTransient` | `UserPage` | `N4.AddUserPage` ✓ |
+| `N1.Welcome` | `N5.Control` | `AddKeyedSingleton` | `Welcome` | `N4.AddWelcome` ✓ |
 | `N3.AuthViewModel` | 自身 | `AddKeyedTransient` | `AuthViewModel` | `N4.AddAuthViewModel` ✓ |
 | `N3.BtnAuthDemoViewModel` | 自身 | `AddKeyedTransient` | `BtnAuthDemoViewModel` | `N4.AddBtnAuthDemoViewModel` ✓ |
 | `N3.BtnAuthViewModel` | 自身 | `AddKeyedTransient` | `BtnAuthViewModel` | `N4.AddBtnAuthViewModel` ✓ |
@@ -43,7 +46,7 @@
 | `N3.ThemesViewModel` | 自身 | `AddKeyedTransient` | `ThemesViewModel` | `N4.AddThemesViewModel` ✓ |
 | `N3.UserViewModel` | 自身 | `AddKeyedTransient` | `UserViewModel` | `N4.AddUserViewModel` ✓ |
 
-## 页面 / 视图控件（14 条）
+## 页面 / 视图控件（15 条）
 
 | 页面 | 服务 | 键 | 来源 |
 | --- | --- | --- | --- |
@@ -61,6 +64,7 @@
 | `N1.SettingsAuthPage` | `N5.Control` | `SettingsAuthPage` | `N4.AddSettingsAuthPage` ✓ |
 | `N1.ThemesSettings` | `N5.Control` | `ThemesSettings` | `N4.AddThemesSettings` ✓ |
 | `N1.UserPage` | `N5.Control` | `UserPage` | `N4.AddUserPage` ✓ |
+| `N1.Welcome` | `N5.Control` | `Welcome` | `N4.AddWelcome` ✓ |
 
 ## 导航路由（12 条）
 

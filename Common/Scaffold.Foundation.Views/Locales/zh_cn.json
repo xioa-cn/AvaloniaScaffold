@@ -1,4 +1,5 @@
 ﻿{
+  "Welcome": { "Title": "团队工作区", "Intro": "通过功能搜索打开项目、工作流或权限管理页面。", "Start": "搜索功能", "Demo": "查看演示" },
   "BtnDemo": {
     "Title": "按钮权限演示",
     "Intro": "在「设置 → 按钮权限」选择 BtnAuthDemoPage，配置后回到这里验证。",

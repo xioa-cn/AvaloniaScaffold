@@ -28,6 +28,10 @@ public partial class MainPage : UserControl {
     }
 
     private readonly IServiceProvider _services;
+    internal void FocusMenuSearch() {
+        if (DataContext is MainPageViewModel vm) vm.Collapsed = false;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => MenuSearch.Focus(), Avalonia.Threading.DispatcherPriority.Loaded);
+    }
 
     private void OnAccountMenuLoaded(object? sender, RoutedEventArgs args) {
         AccountEntries.ItemTemplate = PanelEntries.ItemTemplate;

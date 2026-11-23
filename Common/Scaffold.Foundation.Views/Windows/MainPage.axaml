@@ -144,7 +144,7 @@
                             </StackPanel>
                         </Grid>
                         <Grid Grid.Row="1" Classes="expanded" Margin="19,3,18,8">
-                            <TextBox Height="32" MinHeight="0" CornerRadius="6" FontSize="12" Padding="26,0,6,0"
+                            <TextBox x:Name="MenuSearch" Height="32" MinHeight="0" CornerRadius="6" FontSize="12" Padding="26,0,6,0"
                                      VerticalContentAlignment="Center"
                                      BorderThickness="1" BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}"
                                      Background="{DynamicResource ScaffoldSurfaceBrush}"
@@ -493,7 +493,8 @@
                     Background="{DynamicResource ScaffoldSurfaceBrush}"
                     CornerRadius="0,0,8,0">
                 <VisualLayerManager x:Name="WorkspaceContent" EnableAdornerLayer="True">
-                    <ContentControl Padding="0,24" ClipToBounds="True" HorizontalContentAlignment="Stretch"
+                    <Grid>
+                    <ContentControl x:Name="WorkspaceHost" Padding="0,24" ClipToBounds="True" HorizontalContentAlignment="Stretch"
                                     VerticalContentAlignment="Stretch" regions:RegionManager.RegionName="MainContent">
                         <regions:RegionManager.RegionAnimation>
                             <local:NavigationMask Background="{DynamicResource ScaffoldSurfaceBrush}"
@@ -502,6 +503,8 @@
                             </local:NavigationMask>
                         </regions:RegionManager.RegionAnimation>
                     </ContentControl>
+                    <local:Welcome IsVisible="{Binding #WorkspaceHost.Content, Converter={x:Static ObjectConverters.IsNull}}" />
+                    </Grid>
                 </VisualLayerManager>
             </Border>
             <ursa:OverlayDialogHost HostId="MainDialogs" Grid.ColumnSpan="2" Grid.RowSpan="3" ZIndex="1000" />

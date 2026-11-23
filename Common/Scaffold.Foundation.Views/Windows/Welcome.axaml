@@ -1,0 +1,55 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:foundation="using:Scaffold.Foundation.Views"
+             xmlns:local="using:Scaffold.Foundation.Views.Windows"
+             xmlns:foundationVm="using:Scaffold.Foundation.Views.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Scaffold.Foundation.Views.Windows.Welcome">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <LinearGradientBrush x:Key="WelcomeCanvas" StartPoint="0%,80%" EndPoint="100%,20%">
+                        <GradientStop Color="#FAFBFC" Offset="0"/><GradientStop Color="#F7F9FB" Offset="0.52"/><GradientStop Color="#EEF2F5" Offset="1"/>
+                    </LinearGradientBrush>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <LinearGradientBrush x:Key="WelcomeCanvas" StartPoint="0%,25%" EndPoint="100%,85%">
+                        <GradientStop Color="#13191F" Offset="0"/><GradientStop Color="#182027" Offset="0.52"/><GradientStop Color="#202B34" Offset="1"/>
+                    </LinearGradientBrush>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <ScrollViewer Background="{DynamicResource WelcomeCanvas}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <Grid x:Name="Hero" MaxWidth="1460" ColumnDefinitions="0.46*,0.54*" RowDefinitions="Auto,Auto" VerticalAlignment="Center">
+            <StackPanel x:Name="Copy" Margin="56,36,8,36" VerticalAlignment="Center" Spacing="20">
+                <TextBlock x:Name="Headline" FontSize="36" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldOnSurfaceBrush}"
+                           Text="{CompiledBinding Welcome_Title, Source={x:Static foundation:LangSource.Instance}}" />
+                <TextBlock MaxWidth="430" HorizontalAlignment="Left" FontSize="17" TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}"
+                           Text="{CompiledBinding Welcome_Intro, Source={x:Static foundation:LangSource.Instance}}" />
+                <WrapPanel Margin="0,4,0,0">
+                    <Button Click="Start" MinHeight="40" Padding="20,8" CornerRadius="6" Margin="0,0,10,6" Background="{DynamicResource ScaffoldPrimaryBrush}" Foreground="{DynamicResource ScaffoldOnPrimaryBrush}"
+                            Content="{CompiledBinding Welcome_Start, Source={x:Static foundation:LangSource.Instance}}" />
+                    <Button Click="Demo" IsVisible="{Binding WelcomeDemo, x:DataType=foundationVm:MainPageViewModel, Converter={x:Static ObjectConverters.IsNotNull}}" MinHeight="40" Padding="20,8" CornerRadius="6" Margin="0,0,0,6" BorderThickness="1" BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}"
+                            Content="{CompiledBinding Welcome_Demo, Source={x:Static foundation:LangSource.Instance}}" />
+                </WrapPanel>
+            </StackPanel>
+            <Viewbox x:Name="Artwork" Grid.Column="1" Stretch="Uniform" MaxHeight="550">
+                <Grid Width="700" Height="480">
+                    <local:WelcomeScene IsHitTestVisible="False" />
+                    <Canvas>
+                        <local:WelcomeCard Canvas.Left="98" Canvas.Top="66" Width="102" Height="65" Kind="Project" />
+                        <local:WelcomeCard Canvas.Left="308" Canvas.Top="29" Width="100" Height="52" Kind="Team" />
+                        <local:WelcomeCard Canvas.Left="531" Canvas.Top="94" Width="114" Height="86" Kind="Workflow" />
+                        <local:WelcomeCard Canvas.Left="48" Canvas.Top="318" Width="98" Height="63" Kind="Sync" />
+                        <local:WelcomeCard Canvas.Left="458" Canvas.Top="362" Width="114" Height="86" Kind="Chart" />
+                    </Canvas>
+                    <local:WelcomeCloud />
+                </Grid>
+            </Viewbox>
+        </Grid>
+    </ScrollViewer>
+</UserControl>
