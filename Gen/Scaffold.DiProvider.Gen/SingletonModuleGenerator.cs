@@ -127,9 +127,12 @@ public sealed partial class ScaffoldConstructorGenerator {
             return;
         }
         var moduleName = attribute.ConstructorArguments.FirstOrDefault().Value as string;
+        string? configuredClassName = null;
         foreach (var argument in attribute.NamedArguments) {
             if (argument.Key == "ModuleName") {
                 moduleName = argument.Value.Value as string;
+            } else if (argument.Key == "GeneratorClassName") {
+                configuredClassName = argument.Value.Value as string;
             }
         }
         var assemblyName = new string((compilation.AssemblyName ?? "Assembly")
@@ -140,10 +143,12 @@ public sealed partial class ScaffoldConstructorGenerator {
         if (!SyntaxFacts.IsIdentifierStartCharacter(assemblyName[0])) {
             assemblyName = "_" + assemblyName;
         }
-        var className = assemblyName + "Cfg";
+        var className = string.IsNullOrWhiteSpace(configuredClassName) ? assemblyName + "Cfg" : configuredClassName!;
         string? reason = null;
         if (string.IsNullOrWhiteSpace(moduleName)) {
             reason = "ModuleName 必须是非空模块名称";
+        } else if (!SyntaxFacts.IsValidIdentifier(className) || SyntaxFacts.GetKeywordKind(className) != SyntaxKind.None || className == "Module") {
+            reason = "GeneratorClassName 必须是合法的类名，且不能与 Module 常量同名";
         } else if (moduleType.ContainingNamespace.GetMembers(className).Any()) {
             reason = "命名空间内已存在 '" + className + "'，请重命名冲突的类型或命名空间";
         }

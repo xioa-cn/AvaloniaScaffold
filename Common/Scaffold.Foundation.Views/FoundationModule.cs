@@ -12,7 +12,7 @@ namespace Scaffold.Foundation.Views;
 
 [LanguageDetection(Source = "Locales", Instance = true, Generator = "LangSource")]
 [SingletonModule]
-[ModuleName("Common")]
+[ModuleName("Common", GeneratorClassName = "ScaffoldFoundationViewsCfg")]
 public partial class FoundationModule : ScaffoldModule {
     public override void StartupCommand(StartupCommand? command = null) {
     }
@@ -36,7 +36,7 @@ public partial class FoundationModule : ScaffoldModule {
         //     "BtnAuthDemoPage");
 
         navigationService.CommNavigationRegister();
-        
+
         navigationService.Register<Control, UserPage>("UserPage", ScaffoldFoundationViewsCfg.Module, "UserPage");
         navigationService.Register<Control, RoutePage>("RoutePage", ScaffoldFoundationViewsCfg.Module, "RoutePage");
         navigationService.Register<Control, LanguageSettings>("LanguageSettings", ScaffoldFoundationViewsCfg.Module,
