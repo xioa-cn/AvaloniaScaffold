@@ -6,6 +6,7 @@
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Scaffold.Foundation.Views.Windows.MainWindow"
         xmlns:windows="using:Scaffold.Foundation.Views.Windows"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
         xmlns:desktop="using:Scaffold.Mvvm.Desktops"
         xmlns:vm="using:Scaffold.Foundation.Views.ViewModels"
         x:DataType="vm:MainViewModel"
@@ -20,6 +21,17 @@
         TransparencyLevelHint="Transparent"
         Title="{CompiledBinding MainPage_Navigation_Brand, Source={x:Static foundation:LangSource.Instance}}">
     <Window.Styles>
+        <Style Selector=":is(Window)[WindowState=FullScreen]">
+            <Setter Property="WindowDecorationsTheme">
+                <ControlTheme TargetType="chrome:WindowDrawnDecorations">
+                    <Setter Property="Template">
+                        <WindowDrawnDecorationsTemplate>
+                            <chrome:WindowDrawnDecorationsContent />
+                        </WindowDrawnDecorationsTemplate>
+                    </Setter>
+                </ControlTheme>
+            </Setter>
+        </Style>
         <Style Selector="Window.resizing > :is(UserControl)">
             <Setter Property="IsVisible" Value="False" />
         </Style>

@@ -27,6 +27,8 @@ public sealed class LoginWorkspaceHost {
 
     public void ConfigureLoginWindow() {
         if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime) return;
+        if (_desktop.GetCurrentState() is WindowState.Maximized or WindowState.FullScreen)
+            _desktop.SetWindowState(WindowState.Normal);
         _workspaceDecorations ??= _desktop.SetDecorations(WindowDecorations.None);
         _desktop.ChangeSize(new Size(420, 400));
         _desktop.SetDraggable(true);
