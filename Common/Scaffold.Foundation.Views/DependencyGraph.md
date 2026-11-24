@@ -13,7 +13,7 @@
 - N5：`Avalonia.Controls`
 - N6：`Scaffold.Foundation.Views.`<br>`FoundationModuleRouteExtensions`
 
-## 容器服务（30 条）
+## 容器服务（31 条）
 
 | 实现 / 工厂 | 服务 | 注册方式 | 键 | 来源 |
 | --- | --- | --- | --- | --- |
@@ -41,6 +41,7 @@
 | `N3.MainPageViewModel` | 自身 | `AddKeyedSingleton` | `MainPageViewModel` | `N4.AddMainPageViewModel` ✓ |
 | `N3.MainViewModel` | 自身 | `AddKeyedSingleton` | `Main` | `N4.AddMainViewModel` ✓ |
 | `N3.ModulePageViewModel` | 自身 | `AddKeyedTransient` | `ModulePageViewModel` | `N4.AddModulePageViewModel` ✓ |
+| `N3.NotificationsPageViewModel` | 自身 | `AddKeyedTransient` | `NotificationsPageViewModel` | `N4.AddNotificationsPageViewModel` ✓ |
 | `N3.ProfileViewModel` | 自身 | `AddKeyedTransient` | `ProfileViewModel` | `N4.AddProfileViewModel` ✓ |
 | `N3.RouteViewModel` | 自身 | `AddKeyedTransient` | `RouteViewModel` | `N4.AddRouteViewModel` ✓ |
 | `N3.SettingsAuthViewModel` | 自身 | `AddKeyedTransient` | `SettingsAuthViewModel` | `N4.AddSettingsAuthViewModel` ✓ |

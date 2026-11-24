@@ -33,6 +33,7 @@ public partial class MvvmModule : Module.ScaffoldModule {
     /// <summary>在 AddSharedService 封存注册表之前登记共享单例，所有实例由父容器工厂创建。</summary>
     static MvvmModule() {
         SharedServiceCollection.Instance
+            .Register<INotificationMessage>(_ => new NotificationMessage())
             .Register<IDesktopToplevel>(sp => {
                 var desktopToplevel = new DesktopToplevel();
                 return desktopToplevel;

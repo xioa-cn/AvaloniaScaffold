@@ -1,4 +1,5 @@
 ﻿{
+  "NotificationDemo": { "Intro": "选择通知形式和等级，发送一条示例消息。", "Kind": "提示形式", "Level": "消息等级", "Message": "消息内容", "Sample": "这是一条示例通知。", "Buttons": "显示「是 / 否」按钮", "Send": "发送示例通知", "Result": "返回结果：" },
   "ModuleEditor": { "Title": "模块配置", "Hint": "编辑启动模块配置，保存后重启应用生效。", "Saved": "配置已保存，重启应用后生效。", "Conflict": "文件已被其他程序修改。请先复制需要保留的编辑，再刷新。", "Dirty": "有未保存的修改" },
   "ContrastSettings": { "Title": "高级颜色调整", "Target": "最低目标对比度", "Actual": "实际对比度", "Preset": "对比度档位", "Standard": "标准 · 4.5:1", "Medium": "中 · 7:1", "High": "高 · 12:1", "Custom": "自定义", "Scope": "调整范围", "All": "全部语义颜色对", "Primary": "仅主色系", "Secondary": "仅辅助色系" },
   "ProfileEdit": { "Name": "修改名称", "Password": "修改密码", "InvalidName": "请输入显示名称和当前密码。", "InvalidPassword": "请输入当前密码和有效的新密码。" },

@@ -1,7 +1,30 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:foundation="using:Scaffold.Foundation.Views" x:Class="Scaffold.Foundation.Views.Windows.NotificationsPage">
-    <StackPanel Margin="24" Spacing="16">
-        <TextBlock FontSize="30" FontWeight="Bold" Text="{CompiledBinding MainPage_Settings_Notifications, Source={x:Static foundation:LangSource.Instance}}" />
-        <TextBlock Text="{CompiledBinding MainPage_Settings_EmptyNotifications, Source={x:Static foundation:LangSource.Instance}}" />
-    </StackPanel>
+             xmlns:foundation="using:Scaffold.Foundation.Views" xmlns:vm="using:Scaffold.Foundation.Views.ViewModels"
+             x:Class="Scaffold.Foundation.Views.Windows.NotificationsPage" x:DataType="vm:NotificationsPageViewModel" x:CompileBindings="True">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,16,24,24" Spacing="16">
+            <TextBlock FontSize="28" FontWeight="Bold" Text="{Binding MainPage_Settings_Notifications, Source={x:Static foundation:LangSource.Instance}}" />
+            <Border Padding="20" CornerRadius="16" Background="{DynamicResource ScaffoldPrimaryContainerBrush}">
+                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Text="{Binding NotificationDemo_Intro, Source={x:Static foundation:LangSource.Instance}}" />
+            </Border>
+            <Border Padding="20" CornerRadius="12" BorderThickness="1" BorderBrush="{DynamicResource ScaffoldOutlineVariantBrush}" Background="{DynamicResource ScaffoldSurfaceContainerLowBrush}">
+                <StackPanel Spacing="10">
+                    <TextBlock x:Name="KindLabel" Text="{Binding NotificationDemo_Kind, Source={x:Static foundation:LangSource.Instance}}" />
+                    <ComboBox AutomationProperties.LabeledBy="{Binding #KindLabel}" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind, Mode=TwoWay}" />
+                    <TextBlock x:Name="LevelLabel" Text="{Binding NotificationDemo_Level, Source={x:Static foundation:LangSource.Instance}}" />
+                    <ComboBox AutomationProperties.LabeledBy="{Binding #LevelLabel}" ItemsSource="{Binding Levels}" SelectedItem="{Binding Level, Mode=TwoWay}" />
+                    <TextBlock x:Name="MessageLabel" Text="{Binding NotificationDemo_Message, Source={x:Static foundation:LangSource.Instance}}" />
+                    <TextBox AutomationProperties.LabeledBy="{Binding #MessageLabel}" Text="{Binding Message, Mode=TwoWay}"
+                             AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72" MaxHeight="180"
+                             Padding="12,10" VerticalContentAlignment="Top" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                    <CheckBox IsVisible="{Binding SupportsButtons}" IsChecked="{Binding WithButtons, Mode=TwoWay}" Content="{Binding NotificationDemo_Buttons, Source={x:Static foundation:LangSource.Instance}}" />
+                    <Button Command="{Binding PreviewCommand}" Content="{Binding NotificationDemo_Send, Source={x:Static foundation:LangSource.Instance}}" Background="{DynamicResource ScaffoldPrimaryBrush}" Foreground="{DynamicResource ScaffoldOnPrimaryBrush}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding NotificationDemo_Result, Source={x:Static foundation:LangSource.Instance}}" />
+                        <TextBlock Text="{Binding Result}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

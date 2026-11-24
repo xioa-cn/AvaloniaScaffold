@@ -27,7 +27,7 @@ public partial class UserPage : UserControl {
         else vm.EditCommand.Execute(row);
         try {
             await OverlayDialog.ShowCustomAsync<UserManagementDialog, UserViewModel, object>(vm, "MainDialogs",
-                new OverlayDialogOptions { CanLightDismiss = false, ShowCloseButton = false });
+                new OverlayDialogOptions { CanLightDismiss = false, IsCloseButtonVisible = false });
         } finally {
             if (!vm.Browsing) vm.CancelCommand.Execute(null);
         }

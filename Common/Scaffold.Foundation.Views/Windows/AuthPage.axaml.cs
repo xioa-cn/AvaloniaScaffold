@@ -45,7 +45,7 @@ public partial class AuthPage : UserControl {
             vm.RequestDeleteCommand.Execute(row);
             try {
                 await OverlayDialog.ShowCustomAsync<AuthDeleteDialog, AuthViewModel, object>(vm, "MainDialogs",
-                    new OverlayDialogOptions { CanLightDismiss = false, ShowCloseButton = false });
+                    new OverlayDialogOptions { CanLightDismiss = false, IsCloseButtonVisible = false });
             } finally {
                 if (vm.Deleting) vm.CancelCommand.Execute(null);
             }
