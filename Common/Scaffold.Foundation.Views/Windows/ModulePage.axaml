@@ -1,0 +1,67 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:edit="using:AvaloniaEdit" xmlns:editing="using:AvaloniaEdit.Editing" xmlns:local="using:Scaffold.Foundation.Views.Windows" xmlns:vm="using:Scaffold.Foundation.Views.ViewModels"
+             xmlns:foundation="using:Scaffold.Foundation.Views" x:DataType="vm:ModulePageViewModel" x:CompileBindings="True"
+             x:Class="Scaffold.Foundation.Views.Windows.ModulePage">
+    <UserControl.Resources>
+      <ResourceDictionary>
+        <ResourceDictionary.ThemeDictionaries>
+            <ResourceDictionary x:Key="Default">
+                <SolidColorBrush x:Key="XmlTagBrush" Color="#07559A" />
+                <SolidColorBrush x:Key="XmlAttributeBrush" Color="#783895" />
+                <SolidColorBrush x:Key="XmlValueBrush" Color="#934100" />
+                <SolidColorBrush x:Key="XmlCommentBrush" Color="#36633C" />
+                <SolidColorBrush x:Key="XmlMarkupBrush" Color="#006668" />
+                <SolidColorBrush x:Key="XmlErrorBrush" Color="#AF2038" />
+            </ResourceDictionary>
+            <ResourceDictionary x:Key="Dark">
+                <SolidColorBrush x:Key="XmlTagBrush" Color="#86CDFF" />
+                <SolidColorBrush x:Key="XmlAttributeBrush" Color="#D9ABFF" />
+                <SolidColorBrush x:Key="XmlValueBrush" Color="#FFC283" />
+                <SolidColorBrush x:Key="XmlCommentBrush" Color="#A4CE98" />
+                <SolidColorBrush x:Key="XmlMarkupBrush" Color="#74DECC" />
+                <SolidColorBrush x:Key="XmlErrorBrush" Color="#FF99A8" />
+            </ResourceDictionary>
+        </ResourceDictionary.ThemeDictionaries>
+        <x:Double x:Key="ControlContentThemeFontSize">14</x:Double>
+        <FontFamily x:Key="ContentControlThemeFontFamily">Default</FontFamily>
+      </ResourceDictionary>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
+        <Style Selector="edit|TextEditor">
+            <Setter Property="LineNumbersForeground" Value="{DynamicResource ScaffoldOnSurfaceVariantBrush}" />
+        </Style>
+        <Style Selector="editing|TextArea">
+            <Setter Property="SelectionBrush" Value="{DynamicResource ScaffoldPrimaryBrush}" />
+            <Setter Property="SelectionForeground" Value="{DynamicResource ScaffoldOnPrimaryBrush}" />
+        </Style>
+        <Style Selector="editing|LineNumberMargin">
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+    </UserControl.Styles>
+    <UserControl.KeyBindings><KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}" /></UserControl.KeyBindings>
+    <Grid Margin="24,16,24,24" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="16">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <TextBlock FontSize="28" FontWeight="Bold" VerticalAlignment="Center" Text="{Binding ModuleEditor_Title, Source={x:Static foundation:LangSource.Instance}}" />
+            <Button Grid.Column="1" Content="{Binding AuthPage_Refresh, Source={x:Static foundation:LangSource.Instance}}" Command="{Binding ReloadCommand}" />
+            <Button Grid.Column="2" Content="{Binding AuthPage_Save, Source={x:Static foundation:LangSource.Instance}}" Command="{Binding SaveCommand}" Background="{DynamicResource ScaffoldPrimaryBrush}" Foreground="{DynamicResource ScaffoldOnPrimaryBrush}" />
+        </Grid>
+        <Border Grid.Row="1" CornerRadius="16" Padding="22,16" MinHeight="110" Background="{DynamicResource ScaffoldPrimaryContainerBrush}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <StackPanel VerticalAlignment="Center" Spacing="5">
+                    <TextBlock Text="module.config" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
+                    <TextBlock Text="{Binding ModuleEditor_Hint, Source={x:Static foundation:LangSource.Instance}}" TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" FontFamily="Consolas" FontSize="48" Opacity="0.2" VerticalAlignment="Center" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Text="&lt;/&gt;" />
+            </Grid>
+        </Border>
+        <Border Grid.Row="2" Padding="16,16,0,16" CornerRadius="12" BorderThickness="1" BorderBrush="{DynamicResource ScaffoldOutlineVariantBrush}" Background="{DynamicResource ScaffoldSurfaceContainerLowBrush}">
+            <local:ModuleXmlEditor x:Name="Editor" Document="{Binding Document}" ShowLineNumbers="True" FontFamily="Consolas, monospace" FontSize="14" FontWeight="Bold" Background="Transparent" Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" />
+        </Border>
+        <TextBlock Grid.Row="3" Text="{Binding Status}" TextWrapping="Wrap" />
+    </Grid>
+</UserControl>

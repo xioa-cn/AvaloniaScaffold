@@ -6,7 +6,9 @@ namespace Scaffold.Mvvm.Module;
 
 public sealed record ContainerModule(string ContainerName, string ModuleName);
 
-public record UsingModuleKeys(IReadOnlyList<ContainerModule> Containers);
+public record UsingModuleKeys(IReadOnlyList<ContainerModule> Containers) {
+    public string ConfigurationPath { get; init; } = Path.Combine(AppContext.BaseDirectory, "module.config");
+}
 
 public static class UsingModuleKeysExtensions {
     /// <summary>
@@ -28,6 +30,15 @@ public static class UsingModuleKeysExtensions {
         UsingModuleKeys moduleKeys;
         try {
             using var stream = File.OpenRead(fullPath);
+            moduleKeys = ParseConfiguration(stream) with { ConfigurationPath = fullPath };
+        } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or XmlException) {
+            throw new InvalidOperationException($"加载模块配置 '{fullPath}' 失败：{exception.Message}", exception);
+        }
+        serviceCollection.AddSingleton(moduleKeys);
+        return serviceCollection;
+    }
+
+    public static UsingModuleKeys ParseConfiguration(Stream stream) {
             using var reader = XmlReader.Create(stream, new XmlReaderSettings {
                 DtdProcessing = DtdProcessing.Prohibit,
                 XmlResolver = null
@@ -62,12 +73,7 @@ public static class UsingModuleKeysExtensions {
 
                 containers.Add(new ContainerModule(containerName, moduleName));
             }
-            moduleKeys = new UsingModuleKeys(containers.AsReadOnly());
-        } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or XmlException) {
-            throw new InvalidOperationException($"加载模块配置 '{fullPath}' 失败：{exception.Message}", exception);
-        }
-        serviceCollection.AddSingleton(moduleKeys);
-        return serviceCollection;
+            return new UsingModuleKeys(containers.AsReadOnly());
     }
 
     /// <summary>

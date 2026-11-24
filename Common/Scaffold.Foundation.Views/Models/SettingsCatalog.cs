@@ -4,6 +4,7 @@ namespace Scaffold.Foundation.Views.Models;
 
 internal sealed record SettingPage(string Target, string ServiceKey, PageCaption Caption) {
     internal static readonly SettingPage[] All = [
+        new(nameof(Windows.ModulePage), nameof(Windows.ModulePage), PageCaption.Bind(nameof(LangSource.ModuleEditor_Title), lang => lang.ModuleEditor_Title)),
         new("SettingsAuthPage", "SettingsAuthPage", PageCaption.Bind(nameof(LangSource.SettingsRoutes_SettingsAuthPage), lang => lang.SettingsRoutes_SettingsAuthPage)),
         new("UserPage", "UserPage", PageCaption.Bind(nameof(LangSource.MainPage_Navigation_Users), lang => lang.MainPage_Navigation_Users)),
         new("RoutePage", "RoutePage", PageCaption.Bind(nameof(LangSource.MainPage_Navigation_Routes), lang => lang.MainPage_Navigation_Routes)),

@@ -13,7 +13,7 @@
 - N5：`Avalonia.Controls`
 - N6：`Scaffold.Foundation.Views.`<br>`FoundationModuleRouteExtensions`
 
-## 容器服务（28 条）
+## 容器服务（30 条）
 
 | 实现 / 工厂 | 服务 | 注册方式 | 键 | 来源 |
 | --- | --- | --- | --- | --- |
@@ -26,6 +26,7 @@
 | `N1.LoginWorkspaceHost` | 自身 | `AddTransient` | `—` | `N4.AddLoginWorkspaceHost` ✓ |
 | `N1.MainPage` | `N5.Control` | `AddKeyedTransient` | `MainPage` | `N4.AddMainPage` ✓ |
 | `N1.MainWindow` | `N5.Window` | `AddKeyedTransient` | `MainWindow` | `N4.AddMainWindow` ✓ |
+| `N1.ModulePage` | `N5.Control` | `AddKeyedTransient` | `ModulePage` | `N4.AddModulePage` ✓ |
 | `N1.NotificationsPage` | `N5.Control` | `AddKeyedTransient` | `NotificationsPage` | `N4.AddNotificationsPage` ✓ |
 | `N1.ProfilePage` | `N5.Control` | `AddKeyedTransient` | `ProfilePage` | `N4.AddProfilePage` ✓ |
 | `N1.RoutePage` | `N5.Control` | `AddKeyedTransient` | `RoutePage` | `N4.AddRoutePage` ✓ |
@@ -39,6 +40,7 @@
 | `N3.LoginViewModel` | 自身 | `AddKeyedTransient` | `LoginViewModel` | `N4.AddLoginViewModel` ✓ |
 | `N3.MainPageViewModel` | 自身 | `AddKeyedSingleton` | `MainPageViewModel` | `N4.AddMainPageViewModel` ✓ |
 | `N3.MainViewModel` | 自身 | `AddKeyedSingleton` | `Main` | `N4.AddMainViewModel` ✓ |
+| `N3.ModulePageViewModel` | 自身 | `AddKeyedTransient` | `ModulePageViewModel` | `N4.AddModulePageViewModel` ✓ |
 | `N3.ProfileViewModel` | 自身 | `AddKeyedTransient` | `ProfileViewModel` | `N4.AddProfileViewModel` ✓ |
 | `N3.RouteViewModel` | 自身 | `AddKeyedTransient` | `RouteViewModel` | `N4.AddRouteViewModel` ✓ |
 | `N3.SettingsAuthViewModel` | 自身 | `AddKeyedTransient` | `SettingsAuthViewModel` | `N4.AddSettingsAuthViewModel` ✓ |
@@ -46,7 +48,7 @@
 | `N3.ThemesViewModel` | 自身 | `AddKeyedTransient` | `ThemesViewModel` | `N4.AddThemesViewModel` ✓ |
 | `N3.UserViewModel` | 自身 | `AddKeyedTransient` | `UserViewModel` | `N4.AddUserViewModel` ✓ |
 
-## 页面 / 视图控件（15 条）
+## 页面 / 视图控件（16 条）
 
 | 页面 | 服务 | 键 | 来源 |
 | --- | --- | --- | --- |
@@ -58,6 +60,7 @@
 | `N1.LoginPage` | `N5.Control` | `LoginPage` | `N4.AddLoginPage` ✓ |
 | `N1.MainPage` | `N5.Control` | `MainPage` | `N4.AddMainPage` ✓ |
 | `N1.MainWindow` | `N5.Window` | `MainWindow` | `N4.AddMainWindow` ✓ |
+| `N1.ModulePage` | `N5.Control` | `ModulePage` | `N4.AddModulePage` ✓ |
 | `N1.NotificationsPage` | `N5.Control` | `NotificationsPage` | `N4.AddNotificationsPage` ✓ |
 | `N1.ProfilePage` | `N5.Control` | `ProfilePage` | `N4.AddProfilePage` ✓ |
 | `N1.RoutePage` | `N5.Control` | `RoutePage` | `N4.AddRoutePage` ✓ |
@@ -66,7 +69,7 @@
 | `N1.UserPage` | `N5.Control` | `UserPage` | `N4.AddUserPage` ✓ |
 | `N1.Welcome` | `N5.Control` | `Welcome` | `N4.AddWelcome` ✓ |
 
-## 导航路由（12 条）
+## 导航路由（13 条）
 
 | 目标 | 页面 / 工厂 | 容器 | 键 | 来源 |
 | --- | --- | --- | --- | --- |
@@ -76,6 +79,7 @@
 | `BtnAuthPage` | `N1.BtnAuthPage` | `Common` | `BtnAuthPage` | `N2.OnInitialized` |
 | `LanguageSettings` | `N1.LanguageSettings` | `Common` | `LanguageSettings` | `N2.OnInitialized` |
 | `MainPage` | `N1.MainPage` | `Common` | `MainPage` | `N2.OnInitialized` |
+| `ModulePage` | `N1.ModulePage` | `Common` | `ModulePage` | `N6.CommNavigationRegister` ✓ |
 | `Notifications` | `N1.NotificationsPage` | `Common` | `NotificationsPage` | `N2.OnInitialized` |
 | `ProfilePage` | `N1.ProfilePage` | `Common` | `ProfilePage` | `N2.OnInitialized` |
 | `RoutePage` | `N1.RoutePage` | `Common` | `RoutePage` | `N2.OnInitialized` |

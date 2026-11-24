@@ -11,7 +11,8 @@ public sealed class Route : ObservableObject {
     public int[]? AllowedLevels { get; init; }
     [JsonIgnore] public bool Allowed => IsAllowed(Target, AllowedLevels);
     internal static bool IsAllowed(string target, int[]? levels) => Scaffold.Authorization.Utils.Online.Shared.IsSuperuser ||
-        (target != nameof(Windows.SettingsAuthPage) && (levels == null || Scaffold.Authorization.Utils.Online.Shared.User is { } user && levels.Contains(user.Level)));
+        (!IsSuperuserOnly(target) && (levels == null || Scaffold.Authorization.Utils.Online.Shared.User is { } user && levels.Contains(user.Level)));
+    internal static bool IsSuperuserOnly(string target) => target is nameof(Windows.SettingsAuthPage) or nameof(Windows.ModulePage);
     internal PageCaption? FixedCaption { get; init; }
     [JsonIgnore] public PageCaption Caption => field ??= FixedCaption ?? PageCaption.ForNavigation(Title, Titles);
     public string Module { get; init; } = "";

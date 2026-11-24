@@ -45,7 +45,7 @@ public partial class SettingsAuthViewModel : ViewModelBase {
             if (revision != _revision || !Online.Shared.IsSuperuser) return;
             var settings = SidebarFile.Read()["settings"]?.AsArray() ?? [];
             foreach (var page in SettingPage.All) {
-                if (page.Target == nameof(Windows.SettingsAuthPage)) continue;
+                if (Route.IsSuperuserOnly(page.Target)) continue;
                 var rule = new JsonObject { ["target"] = page.Target, ["allowedLevels"] = page.Rule(settings)?["allowedLevels"]?.DeepClone() };
                 _pages.Add(new NavigationDraft(rule, null, grades, page.Caption), page);
             }
