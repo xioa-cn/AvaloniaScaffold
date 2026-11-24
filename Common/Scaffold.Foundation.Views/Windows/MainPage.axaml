@@ -12,6 +12,7 @@
              mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="720"
              x:Class="Scaffold.Foundation.Views.Windows.MainPage">
     <UserControl.Resources>
+        <GridLength x:Key="FooterIconColumnWidth">55</GridLength>
         <SolidColorBrush x:Key="FooterMenuRowHoverBrush" Color="#484749" />
         <StreamGeometry x:Key="SettingsGearGeometry">M19.43,12.98 C19.47,12.66 19.5,12.34 19.5,12 C19.5,11.66 19.47,11.34 19.42,11.02 L21.54,9.37 L19.54,5.91 L17.05,6.91 C16.54,6.52 15.98,6.19 15.37,5.94 L15,3.27 H11 L10.62,5.94 C10.01,6.19 9.45,6.52 8.94,6.91 L6.45,5.91 L4.45,9.37 L6.57,11.02 A7.6,7.6 0 0 0 6.57,12.98 L4.45,14.63 L6.45,18.09 L8.94,17.09 C9.45,17.48 10.01,17.81 10.62,18.06 L11,20.73 H15 L15.37,18.06 C15.98,17.81 16.54,17.48 17.05,17.09 L19.54,18.09 L21.54,14.63 Z M13,15 A3,3 0 1 1 13,9 A3,3 0 1 1 13,15 Z</StreamGeometry>
     </UserControl.Resources>
@@ -254,7 +255,7 @@
                                     BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}">
                                 <Button Classes="footerSettings" HorizontalAlignment="Stretch"
                                         VerticalAlignment="Stretch"
-                                        HorizontalContentAlignment="Stretch" Padding="14,0" Background="Transparent"
+                                        HorizontalContentAlignment="Stretch" Padding="0" Background="Transparent"
                                         BorderThickness="0" CornerRadius="0" x:Name="SettingsButton"
                                         AutomationProperties.Name="{CompiledBinding MainPage_Settings_Title, Source={x:Static foundation:LangSource.Instance}}">
                                     <Button.Flyout>
@@ -325,8 +326,9 @@
                                             <Setter Property="ToolTip.VerticalOffset" Value="0" />
                                         </Style>
                                     </Button.Styles>
-                                    <Grid ColumnDefinitions="*,26">
-                                        <TextBlock Classes="expanded" Margin="6,0" VerticalAlignment="Center"
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="{StaticResource FooterIconColumnWidth}"/></Grid.ColumnDefinitions>
+                                        <TextBlock Classes="expanded" Margin="20,0,6,0" VerticalAlignment="Center"
                                                    FontSize="13"
                                                    Text="{CompiledBinding MainPage_Settings_Title, Source={x:Static foundation:LangSource.Instance}}" />
                                         <PathIcon Grid.Column="1" Width="17" Height="17" HorizontalAlignment="Center"
@@ -335,16 +337,23 @@
                                 </Button>
                             </Border>
                             <Border Height="52" BorderThickness="0,1,0,0"
-                                    BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}" Padding="0,0,14,0">
-                                <Grid ColumnDefinitions="Auto,*,Auto">
-                                    <TextBlock Grid.Column="1" Classes="expanded" VerticalAlignment="Center"
+                                    BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="{StaticResource FooterIconColumnWidth}"/></Grid.ColumnDefinitions>
+                                    <TextBlock Classes="expanded" VerticalAlignment="Center"
                                                Margin="20,0,6,0" FontSize="13"
                                                Text="{CompiledBinding MainPage_Workspace, Source={x:Static foundation:LangSource.Instance}}" />
-                                    <Button x:Name="AccountButton" Grid.Column="2" Width="30" Height="30" CornerRadius="15" Padding="0" BorderThickness="0"
+                                    <Button x:Name="AccountButton" Grid.Column="1" HorizontalAlignment="Center" MinWidth="0" MinHeight="0" CornerRadius="15" Padding="0" BorderThickness="0"
                                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                             AutomationProperties.Name="{CompiledBinding AccountMenu_Title, Source={x:Static foundation:LangSource.Instance}}"
-                                            ToolTip.Tip="{CompiledBinding AccountMenu_Title, Source={x:Static foundation:LangSource.Instance}}"
-                                            Background="{DynamicResource ScaffoldSurfaceVariantBrush}">
+                                            Background="Transparent"
+                                            Foreground="{DynamicResource ScaffoldOnPrimaryBrush}">
+                                        <Button.Template>
+                                            <ControlTemplate><ContentPresenter Content="{TemplateBinding Content}" Background="Transparent" /></ControlTemplate>
+                                        </Button.Template>
+                                        <Button.Styles>
+                                            <Style Selector="Button:pointerover Ellipse"><Setter Property="Opacity" Value="0.85" /></Style>
+                                        </Button.Styles>
                                         <Button.Flyout>
                                             <Flyout Placement="RightEdgeAlignedBottom" HorizontalOffset="14" FlyoutPresenterClasses="settingsPanel">
                                                 <ThemeVariantScope RequestedThemeVariant="Dark">
@@ -363,9 +372,30 @@
                                                 </ThemeVariantScope>
                                             </Flyout>
                                         </Button.Flyout>
-                                        <PathIcon Width="16" Height="16"
-                                                  Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}"
-                                                  Data="M8,1 A3,3 0 1 0 8,7 A3,3 0 1 0 8,1 Z M1,15 C1,7 15,7 15,15 Z" />
+                                        <Grid Classes="footerAvatar" Classes.compact="{CompiledBinding Collapsed}" VerticalAlignment="Center">
+                                            <Grid.Styles>
+                                                <Style Selector="Grid.footerAvatar"><Setter Property="Width" Value="36"/><Setter Property="Height" Value="36"/></Style>
+                                                <Style Selector="Grid.footerAvatar.compact"><Setter Property="Width" Value="30"/><Setter Property="Height" Value="30"/></Style>
+                                            </Grid.Styles>
+                                            <Grid>
+                                                <Ellipse Fill="{DynamicResource ScaffoldPrimaryBrush}" Stretch="Uniform" />
+                                                <TextBlock FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource ScaffoldOnPrimaryBrush}" Text="{CompiledBinding AvatarInitial}" />
+                                            </Grid>
+                                            <Panel Classes="expanded" HorizontalAlignment="Center" VerticalAlignment="Bottom">
+                                                <ursa:Badge x:Name="PermissionBadge" MaxWidth="33" Height="11" Header="{CompiledBinding AvatarGradeName}"
+                                                            IsVisible="{CompiledBinding AvatarGradeName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                                    <ursa:Badge.Template>
+                                                        <ControlTemplate>
+                                                            <Border Background="#F7BE64" BorderBrush="{DynamicResource ScaffoldSurfaceBrush}" BorderThickness="1" CornerRadius="6" Padding="2,0">
+                                                                <TextBlock Text="{TemplateBinding Header}" FontSize="8" LineHeight="9" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextAlignment="Center" VerticalAlignment="Center"
+                                                                           Foreground="#291800" />
+                                                            </Border>
+                                                        </ControlTemplate>
+                                                    </ursa:Badge.Template>
+                                                </ursa:Badge>
+                                            </Panel>
+                                        </Grid>
                                     </Button>
                                 </Grid>
                             </Border>

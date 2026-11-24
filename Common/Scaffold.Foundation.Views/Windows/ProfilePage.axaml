@@ -1,17 +1,51 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:foundation="using:Scaffold.Foundation.Views" xmlns:vm="using:Scaffold.Foundation.Views.ViewModels"
-             x:Class="Scaffold.Foundation.Views.Windows.ProfilePage" x:DataType="vm:ProfileViewModel">
-    <ScrollViewer>
-        <StackPanel Margin="24" Spacing="16">
-            <TextBlock FontSize="30" FontWeight="Bold" Text="{CompiledBinding AccountMenu_Profile, Source={x:Static foundation:LangSource.Instance}}" />
-            <Border Padding="20" CornerRadius="12" BorderThickness="1" BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}">
-                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="24" RowSpacing="16">
-                    <TextBlock Text="{CompiledBinding UserPage_Account, Source={x:Static foundation:LangSource.Instance}}" />
-                    <TextBlock Grid.Column="1" Text="{CompiledBinding User.Account}" TextWrapping="Wrap" />
-                    <TextBlock Grid.Row="1" Text="{CompiledBinding UserPage_Name, Source={x:Static foundation:LangSource.Instance}}" />
-                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{CompiledBinding User.Name}" TextWrapping="Wrap" />
-                    <TextBlock Grid.Row="2" Text="{CompiledBinding UserPage_Grade, Source={x:Static foundation:LangSource.Instance}}" />
-                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{CompiledBinding User.Level}" />
+             x:Class="Scaffold.Foundation.Views.Windows.ProfilePage" x:DataType="vm:ProfileViewModel" x:CompileBindings="True">
+    <UserControl.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="CornerRadius" Value="16"/><Setter Property="Padding" Value="20"/>
+            <Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="{DynamicResource ScaffoldOutlineVariantBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource ScaffoldSurfaceContainerLowBrush}"/>
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,16,24,24" Spacing="16" IsEnabled="{Binding !Busy}">
+            <TextBlock FontSize="28" FontWeight="Bold" VerticalAlignment="Center" Text="{Binding AccountMenu_Profile, Source={x:Static foundation:LangSource.Instance}}"/>
+            <Border CornerRadius="16" MinHeight="110" Padding="22,16" ClipToBounds="True" Background="{DynamicResource ScaffoldPrimaryContainerBrush}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" VerticalAlignment="Center">
+                    <Border Width="72" Height="72" CornerRadius="36" Background="{DynamicResource ScaffoldPrimaryBrush}">
+                        <TextBlock FontSize="32" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource ScaffoldOnPrimaryBrush}" Text="{Binding AvatarInitial}"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                        <TextBlock FontSize="26" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Text="{Binding AvatarName}"/>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <TextBlock Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Text="{Binding UserPage_Account, Source={x:Static foundation:LangSource.Instance}}"/>
+                            <TextBlock Grid.Column="1" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Text="{Binding User.Account}"/>
+                        </Grid>
+                    </StackPanel>
+                    <Viewbox Grid.Column="2" Width="78" Height="78" Opacity="0.16" IsHitTestVisible="False">
+                        <Path Width="48" Height="48" Stroke="{DynamicResource ScaffoldOnPrimaryContainerBrush}" StrokeThickness="1.5"
+                              Data="M24,3 A21,21 0 1 1 24,45 A21,21 0 1 1 24,3 Z M24,11 A7,7 0 1 1 24,25 A7,7 0 1 1 24,11 Z M9,38 C12,25 36,25 39,38"/>
+                    </Viewbox>
+                </Grid>
+            </Border>
+            <Border Classes="card">
+                <StackPanel Spacing="8">
+                    <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding Profile_Details, Source={x:Static foundation:LangSource.Instance}}"/>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <TextBlock VerticalAlignment="Center" Text="{Binding UserPage_Name, Source={x:Static foundation:LangSource.Instance}}"/>
+                        <TextBlock Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding User.Name}"/>
+                        <Button Grid.Column="2" Click="OnEditName" Content="{Binding ProfileEdit_Name, Source={x:Static foundation:LangSource.Instance}}"/>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding UserPage_Grade, Source={x:Static foundation:LangSource.Instance}}"/><TextBlock Text="{Binding User.Level}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <Border Classes="card">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock VerticalAlignment="Center" FontSize="20" FontWeight="SemiBold" Text="{Binding Profile_Security, Source={x:Static foundation:LangSource.Instance}}"/>
+                    <Button Grid.Column="1" Click="OnEditPassword" Content="{Binding ProfileEdit_Password, Source={x:Static foundation:LangSource.Instance}}"/>
                 </Grid>
             </Border>
         </StackPanel>

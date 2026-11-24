@@ -94,6 +94,8 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     }
 
     public static bool IsDesktop => Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime;
+    public string AvatarInitial => UserAvatar.Initial(Scaffold.Authorization.Utils.Online.Shared.User);
+    public string? AvatarGradeName => Scaffold.Authorization.Utils.Online.Shared.User?.GradeName;
 
     [InjectionConstructor]
     [ScaffoldConstructor(ServiceKeyed = nameof(MainPageViewModel), ServiceLifetime = ServiceLifetime.Singleton)]
@@ -101,7 +103,11 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
 
     public void ConstructionInitialization() {
         SidebarFile.Saved += LoadSidebar;
-        Scaffold.Authorization.Utils.Online.Shared.UserChanged += () => Avalonia.Threading.Dispatcher.UIThread.Post(FilterGroups);
+        Scaffold.Authorization.Utils.Online.Shared.UserChanged += () => Avalonia.Threading.Dispatcher.UIThread.Post(() => {
+            OnPropertyChanged(nameof(AvatarInitial));
+            OnPropertyChanged(nameof(AvatarGradeName));
+            FilterGroups();
+        });
         LangSource.Instance.PropertyChanged += (_, args) => {
             if ((_invalidRoutes && args.PropertyName == nameof(LangSource.MainPage_Errors_InvalidRoutes)) ||
                 (_readError != null && args.PropertyName == nameof(LangSource.MainPage_Errors_RouteReadError)))

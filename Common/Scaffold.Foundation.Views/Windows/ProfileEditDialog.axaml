@@ -1,0 +1,27 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:foundation="using:Scaffold.Foundation.Views" xmlns:vm="using:Scaffold.Foundation.Views.ViewModels"
+             x:Class="Scaffold.Foundation.Views.Windows.ProfileEditDialog" x:DataType="vm:ProfileViewModel" x:CompileBindings="True" Width="420">
+    <ScrollViewer MaxHeight="560" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24" Spacing="12" IsEnabled="{Binding !Busy}">
+            <StackPanel Spacing="8" IsVisible="{Binding !EditingPassword}">
+                <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding ProfileEdit_Name, Source={x:Static foundation:LangSource.Instance}}"/>
+                <TextBlock x:Name="NameLabel" Text="{Binding UserPage_Name, Source={x:Static foundation:LangSource.Instance}}"/>
+                <TextBox AutomationProperties.LabeledBy="{Binding #NameLabel}" MaxLength="64" Text="{Binding DisplayName}"/>
+            </StackPanel>
+            <TextBlock FontSize="20" FontWeight="SemiBold" IsVisible="{Binding EditingPassword}" Text="{Binding ProfileEdit_Password, Source={x:Static foundation:LangSource.Instance}}"/>
+            <TextBlock x:Name="CurrentLabel" Text="{Binding Profile_Current, Source={x:Static foundation:LangSource.Instance}}"/>
+            <TextBox AutomationProperties.LabeledBy="{Binding #CurrentLabel}" PasswordChar="●" Text="{Binding CurrentPassword}"/>
+            <StackPanel Spacing="8" IsVisible="{Binding EditingPassword}">
+                <TextBlock x:Name="NewLabel" Text="{Binding Profile_New, Source={x:Static foundation:LangSource.Instance}}"/>
+                <TextBox AutomationProperties.LabeledBy="{Binding #NewLabel}" PasswordChar="●" MaxLength="256" Text="{Binding NewPassword}"/>
+                <TextBlock x:Name="ConfirmLabel" Text="{Binding Profile_Confirm, Source={x:Static foundation:LangSource.Instance}}"/>
+                <TextBox AutomationProperties.LabeledBy="{Binding #ConfirmLabel}" PasswordChar="●" MaxLength="256" Text="{Binding Confirmation}"/>
+            </StackPanel>
+            <TextBlock IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Text="{Binding Message}" TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldErrorBrush}"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button Click="OnCancel" Content="{Binding AuthPage_Cancel, Source={x:Static foundation:LangSource.Instance}}"/>
+                <Button Click="OnSave" Background="{DynamicResource ScaffoldPrimaryBrush}" Foreground="{DynamicResource ScaffoldOnPrimaryBrush}" Content="{Binding AuthPage_Save, Source={x:Static foundation:LangSource.Instance}}"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

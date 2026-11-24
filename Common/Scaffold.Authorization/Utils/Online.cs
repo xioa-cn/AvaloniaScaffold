@@ -1,6 +1,8 @@
 ﻿namespace Scaffold.Authorization.Utils;
 
-public sealed record OnlineUser(int Id, string Account, string Name, int Level);
+public sealed record OnlineUser(int Id, string Account, string Name, int Level) {
+    public string? GradeName { get; init; }
+}
 
 public sealed class Online {
     public static Online Shared { get; } = new();
