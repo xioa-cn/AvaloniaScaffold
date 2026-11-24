@@ -22,6 +22,7 @@ public partial class ThemesViewModel : ViewModelBase {
     private bool _hasError;
     private int _selectedMode;
     private ThemePreset? _selectedPreset;
+    private ContrastAdjustment _adjustment = new();
     private IReadOnlyList<ThemeSwatch> _lightSwatches = Array.Empty<ThemeSwatch>();
     private IReadOnlyList<ThemeSwatch> _darkSwatches = Array.Empty<ThemeSwatch>();
 
@@ -29,17 +30,44 @@ public partial class ThemesViewModel : ViewModelBase {
     public ThemesViewModel() {
         ApplySeedCommand = new ThemeCommand(ApplyText);
         ResetCommand = new ThemeCommand(() => {
+            SetAdjustment(new());
             ApplyColor(Color.Parse("#6750A4"));
             SelectedMode = 0;
         });
         _selectedMode = Application.Current?.RequestedThemeVariant == ThemeVariant.Dark ? 2
             : Application.Current?.RequestedThemeVariant == ThemeVariant.Light ? 1 : 0;
         _seed = Design.IsDesignMode ? Color.Parse("#6750A4") : ThemeManager.CurrentSeedColor;
+        if (!Design.IsDesignMode) _adjustment = ThemeManager.CurrentColors.Adjustment;
         Refresh(Design.IsDesignMode ? DynamicPalette.Create(_seed) : ThemeManager.CurrentColors);
     }
 
     public ICommand ApplySeedCommand { get; }
     public ICommand ResetCommand { get; }
+    public bool AdjustmentEnabled { get => _adjustment.Enabled; set => SetAdjustment(_adjustment with { Enabled = value }); }
+    public double TargetRatio { get => _adjustment.Ratio; set => SetAdjustment(_adjustment with { Ratio = value }); }
+    public int ScopeIndex {
+        get => (int)_adjustment.Scope;
+        set { if (value is >= 0 and <= 2) SetAdjustment(_adjustment with { Scope = (ContrastScope)value }); }
+    }
+    public int ContrastPreset {
+        get => TargetRatio switch { 4.5 => 0, 7 => 1, 12 => 2, _ => 3 };
+        set { if (value is >= 0 and <= 2) TargetRatio = value switch { 0 => 4.5, 1 => 7, _ => 12 }; }
+    }
+
+    private void SetAdjustment(ContrastAdjustment next) {
+        next = next.Normalize();
+        if (next == _adjustment) return;
+        _adjustment = next;
+        if (!Design.IsDesignMode) {
+            ThemeManager.SetContrast(next);
+            AppearancePreferences.Save();
+        }
+        Refresh(Design.IsDesignMode ? DynamicPalette.Create(_seed, next) : ThemeManager.CurrentColors);
+        OnPropertyChanged(nameof(AdjustmentEnabled));
+        OnPropertyChanged(nameof(TargetRatio));
+        OnPropertyChanged(nameof(ScopeIndex));
+        OnPropertyChanged(nameof(ContrastPreset));
+    }
     public IReadOnlyList<ThemePreset> Presets { get; } = ThemePalettes.All.Select(preset => new ThemePreset(preset)).ToArray();
     public IReadOnlyList<ThemeSwatch> LightSwatches => _lightSwatches;
     public IReadOnlyList<ThemeSwatch> DarkSwatches => _darkSwatches;
@@ -164,6 +192,7 @@ public sealed class ThemeSwatch(string name, Color background, Color foreground)
     public string Name { get; } = name;
     public PageCaption Caption { get; } = PageCaption.ForTheme(name);
     public string Hex => $"#{Background.Color.R:X2}{Background.Color.G:X2}{Background.Color.B:X2}";
+    public string ActualRatio => $"{ContrastAdjustment.Measure(Background.Color, Foreground.Color):0.00}:1";
     public SolidColorBrush Background { get; } = new(background);
     public SolidColorBrush Foreground { get; } = new(foreground);
 
@@ -173,5 +202,6 @@ public sealed class ThemeSwatch(string name, Color background, Color foreground)
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Hex)));
         }
         Foreground.Color = foreground;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ActualRatio)));
     }
 }

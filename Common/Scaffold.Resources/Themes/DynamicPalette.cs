@@ -20,7 +20,9 @@ public sealed class DynamicPalette {
     private readonly object _syncRoot = new();
     private static readonly TonalPalette Gray = TonalPalette.FromHueAndChroma(0, 0);
 
-    private DynamicPalette(Color seedColor) {
+    public ContrastAdjustment Adjustment { get; }
+    private DynamicPalette(Color seedColor, ContrastAdjustment adjustment) {
+        Adjustment = adjustment.Normalize();
         SeedColor = seedColor;
         var seed = Hct.FromInt(seedColor.ToUInt32());
         _families = new Dictionary<ThemeColorFamily, TonalPalette> {
@@ -39,12 +41,12 @@ public sealed class DynamicPalette {
     public IReadOnlyDictionary<string, Color> Light { get; }
     public IReadOnlyDictionary<string, Color> Dark { get; }
 
-    public static DynamicPalette Create(Color seedColor) {
+    public static DynamicPalette Create(Color seedColor, ContrastAdjustment? adjustment = null) {
         if (seedColor.A != byte.MaxValue) {
             throw new ArgumentException("种子色必须是不透明颜色，请使用 #RRGGBB 或 #FFRRGGBB。", nameof(seedColor));
         }
 
-        return new DynamicPalette(seedColor);
+        return new DynamicPalette(seedColor, adjustment ?? new());
     }
 
     public Color GetTone(ThemeColorFamily family, int tone) {
@@ -81,6 +83,11 @@ public sealed class DynamicPalette {
             colors["On" + name + "Solid"] = GetTone(family, 100);
         }
 
+        var primaryText = ContrastAdjustment.Measure(SeedColor, Colors.Black) > ContrastAdjustment.Measure(SeedColor, Colors.White)
+            ? Colors.Black : Colors.White;
+        colors["Primary"] = colors["PrimarySolid"] = SeedColor;
+        colors["OnPrimary"] = colors["OnPrimarySolid"] = primaryText;
+
         static Color GrayLevel(byte level) => Color.FromRgb(level, level, level);
 
         colors["Background"] = dark ? GrayLevel(0x1E) : Colors.White;
@@ -105,6 +112,9 @@ public sealed class DynamicPalette {
         colors["SurfaceTint"] = colors["Primary"];
         colors["Scrim"] = GetTone(ThemeColorFamily.Neutral, 0);
         colors["Shadow"] = colors["Scrim"];
+        Adjustment.Apply(colors);
+        colors["SurfaceTint"] = colors["Primary"];
+        colors["SidebarSurface"] = colors["Surface"];
         return new ReadOnlyDictionary<string, Color>(colors);
     }
 }

@@ -10,6 +10,7 @@ using Scaffold.Resources.Themes;
 namespace Scaffold.Foundation.Views.Models;
 
 public sealed record AppearancePreferences(string? ThemeMode, string? SeedColor, string? Language) {
+    public ContrastAdjustment? Contrast { get; init; }
     private static readonly string FilePath = Path.Combine(AppContext.BaseDirectory, "appearance.json");
 
     public static void Restore() {
@@ -23,6 +24,7 @@ public sealed record AppearancePreferences(string? ThemeMode, string? SeedColor,
             if (mode is not null) ThemeManager.SetMode(mode);
             if (settings.SeedColor is { Length: 7 } hex && hex[0] == '#' && Color.TryParse(hex, out var color))
                 ThemeManager.SetSeedColor(color);
+            if (settings.Contrast is { } contrast) ThemeManager.SetContrast(contrast);
             if (settings.Language is { } language && LangSource.SupportedLanguages.Contains(language, StringComparer.OrdinalIgnoreCase))
                 LangManager.Instance.ChangeLang(language);
         } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) {
@@ -34,7 +36,7 @@ public sealed record AppearancePreferences(string? ThemeMode, string? SeedColor,
         var variant = Application.Current?.RequestedThemeVariant;
         var mode = variant == ThemeVariant.Dark ? "Dark" : variant == ThemeVariant.Light ? "Light" : "Default";
         var seed = ThemeManager.CurrentSeedColor;
-        var settings = new AppearancePreferences(mode, $"#{seed.R:X2}{seed.G:X2}{seed.B:X2}", LangManager.Instance.CurrentLanguage);
+        var settings = new AppearancePreferences(mode, $"#{seed.R:X2}{seed.G:X2}{seed.B:X2}", LangManager.Instance.CurrentLanguage) { Contrast = ThemeManager.CurrentColors.Adjustment };
         var temp = $"{FilePath}.{Guid.NewGuid():N}.tmp";
         try {
             try {

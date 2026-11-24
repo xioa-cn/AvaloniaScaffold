@@ -40,6 +40,10 @@
                 <StackPanel Spacing="4">
                     <TextBlock Text="{Binding Caption.Text}" Foreground="{Binding Foreground}" TextTrimming="CharacterEllipsis" />
                     <TextBlock Text="{Binding Hex}" Foreground="{Binding Foreground}" />
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBlock Text="{Binding ContrastSettings_Actual, Source={x:Static foundation:LangSource.Instance}}" Foreground="{Binding Foreground}" />
+                        <TextBlock Text="{Binding ActualRatio}" Foreground="{Binding Foreground}" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
         </DataTemplate>
@@ -108,6 +112,27 @@
                         </ComboBox.ItemTemplate>
                     </ComboBox>
                     <TextBlock Classes="note" Text="{CompiledBinding ThemesSettings_PickerHelp, Source={x:Static foundation:LangSource.Instance}}" />
+                    <CheckBox Content="{Binding ContrastSettings_Title, Source={x:Static foundation:LangSource.Instance}}" IsChecked="{Binding AdjustmentEnabled, Mode=TwoWay}" />
+                    <StackPanel Spacing="8" IsVisible="{Binding AdjustmentEnabled}">
+                        <TextBlock x:Name="RatioLabel" Text="{Binding ContrastSettings_Target, Source={x:Static foundation:LangSource.Instance}}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <Slider Minimum="1" Maximum="21" TickFrequency="0.1" IsSnapToTickEnabled="True" SmallChange="0.1" Value="{Binding TargetRatio, Mode=TwoWay}" AutomationProperties.LabeledBy="{Binding #RatioLabel}" />
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding TargetRatio, StringFormat='{}{0:0.0}:1'}" />
+                        </Grid>
+                        <TextBlock x:Name="PresetLabel" Text="{Binding ContrastSettings_Preset, Source={x:Static foundation:LangSource.Instance}}" />
+                        <ComboBox HorizontalAlignment="Stretch" SelectedIndex="{Binding ContrastPreset, Mode=TwoWay}" AutomationProperties.LabeledBy="{Binding #PresetLabel}">
+                            <ComboBoxItem Content="{Binding ContrastSettings_Standard, Source={x:Static foundation:LangSource.Instance}}" />
+                            <ComboBoxItem Content="{Binding ContrastSettings_Medium, Source={x:Static foundation:LangSource.Instance}}" />
+                            <ComboBoxItem Content="{Binding ContrastSettings_High, Source={x:Static foundation:LangSource.Instance}}" />
+                            <ComboBoxItem IsEnabled="False" Content="{Binding ContrastSettings_Custom, Source={x:Static foundation:LangSource.Instance}}" />
+                        </ComboBox>
+                        <TextBlock x:Name="ScopeLabel" Text="{Binding ContrastSettings_Scope, Source={x:Static foundation:LangSource.Instance}}" />
+                        <ComboBox HorizontalAlignment="Stretch" SelectedIndex="{Binding ScopeIndex, Mode=TwoWay}" AutomationProperties.LabeledBy="{Binding #ScopeLabel}">
+                            <ComboBoxItem Content="{Binding ContrastSettings_All, Source={x:Static foundation:LangSource.Instance}}" />
+                            <ComboBoxItem Content="{Binding ContrastSettings_Primary, Source={x:Static foundation:LangSource.Instance}}" />
+                            <ComboBoxItem Content="{Binding ContrastSettings_Secondary, Source={x:Static foundation:LangSource.Instance}}" />
+                        </ComboBox>
+                    </StackPanel>
                 </StackPanel>
             </Border>
             <StackPanel x:Name="PreviewColumn" Grid.Row="1" Margin="0,16,0,0" Spacing="16">

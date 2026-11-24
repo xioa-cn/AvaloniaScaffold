@@ -31,14 +31,19 @@ public partial class UrsaResources : Styles {
     public void ApplyPalette(ThemePalette palette) {
         Dispatcher.UIThread.VerifyAccess();
         var definition = ThemePalettes.Get(palette);
-        ApplyColors(DynamicPalette.Create(definition.SeedColor));
+        ApplyColors(DynamicPalette.Create(definition.SeedColor, _colors.Adjustment));
         _palette = palette;
     }
 
     public void ApplySeedColor(Color seedColor) {
         Dispatcher.UIThread.VerifyAccess();
-        ApplyColors(DynamicPalette.Create(seedColor));
+        ApplyColors(DynamicPalette.Create(seedColor, _colors.Adjustment));
         _palette = ThemePalette.Custom;
+    }
+
+    public void ApplyContrast(ContrastAdjustment adjustment) {
+        Dispatcher.UIThread.VerifyAccess();
+        ApplyColors(DynamicPalette.Create(SeedColor, adjustment));
     }
 
     private void ApplyColors(DynamicPalette colors) {
@@ -103,7 +108,7 @@ public partial class UrsaResources : Styles {
 
     private void ApplyAccent(ThemeColorFamily family, DynamicPalette palette, ThemeVariant variant, bool dark) {
         var name = family.ToString();
-        SetSemiBrush($"SemiColor{name}", palette.GetTone(family, 40), variant);
+        SetSemiBrush($"SemiColor{name}", (dark ? palette.Dark : palette.Light)[name + "Solid"], variant);
         SetSemiBrush($"SemiColor{name}Pointerover", palette.GetTone(family, 35), variant);
         SetSemiBrush($"SemiColor{name}Active", palette.GetTone(family, 30), variant);
         if (family != ThemeColorFamily.Tertiary) {

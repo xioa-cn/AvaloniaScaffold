@@ -14,6 +14,7 @@ public static class ThemeManager {
     public static Color CurrentSeedColor => GetTheme().SeedColor;
 
     public static DynamicPalette CurrentColors => GetTheme().Colors;
+    public static void SetContrast(ContrastAdjustment adjustment) => GetTheme().ApplyContrast(adjustment);
 
     public static void SetSeedColor(Color seedColor) => GetTheme().ApplySeedColor(seedColor);
 
