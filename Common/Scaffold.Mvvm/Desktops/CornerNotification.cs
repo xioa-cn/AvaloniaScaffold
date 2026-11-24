@@ -30,9 +30,7 @@ internal static class CornerNotification {
         var root = new Grid { Width = 314, Background = Brushes.Transparent };
         var panel = new DockPanel { Margin = new Thickness(32, 14, 14, 14) };
         if (canClose) {
-            var close = new Button { Content = "×", Width = 24, Height = 24, MinWidth = 0, MinHeight = 0, Padding = default,
-                Background = Brushes.Transparent, VerticalAlignment = VerticalAlignment.Top };
-            close.Bind(Button.ForegroundProperty, new DynamicResourceExtension("ScaffoldOnSurfaceVariantBrush"));
+            var close = new NotificationCloseButton { CornerRadius = new CornerRadius(OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000) ? 12 : 0) };
             close.Click += (_, _) => completion.TrySetResult(MessageBoxResult.None);
             DockPanel.SetDock(close, Dock.Right);
             panel.Children.Add(close);

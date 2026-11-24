@@ -25,9 +25,7 @@ internal sealed class DesktopToast : Window {
         };
         var panel = new DockPanel();
         if (canClose) {
-            var close = new Button { Content = "×", Width = 24, Height = 24, MinWidth = 0, MinHeight = 0,
-                Margin = new Thickness(4, 0, 0, 0), Padding = default, Background = Brushes.Transparent, VerticalAlignment = VerticalAlignment.Top };
-            close.Bind(Button.ForegroundProperty, new DynamicResourceExtension("ScaffoldOnSurfaceVariantBrush"));
+            var close = new NotificationCloseButton { Margin = new Thickness(4, 0, 0, 0) };
             close.Click += (_, _) => result.TrySetResult(MessageBoxResult.None);
             DockPanel.SetDock(close, Dock.Right);
             panel.Children.Add(close);

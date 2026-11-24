@@ -16,12 +16,15 @@ public partial class NotificationsPageViewModel : ViewModelBase, IAutomaticGener
     [Inject, FromContainer] private readonly INotificationMessage _notifications;
     public NotificationKind[] Kinds { get; } = Enum.GetValues<NotificationKind>();
     public NotificationType[] Levels { get; } = Enum.GetValues<NotificationType>();
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(SupportsButtons))] public partial NotificationKind Kind { get; set; } = NotificationKind.Message;
-    public bool SupportsButtons => Kind is not (NotificationKind.Message or NotificationKind.Snackbar);
+    public MessageBoxButton[] ButtonOptions { get; } = Enum.GetValues<MessageBoxButton>();
+    [ObservableProperty] public partial MessageBoxButton SelectedButtons { get; set; } = MessageBoxButton.OK;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ButtonsOptional), nameof(ShowButtonOptions))] public partial NotificationKind Kind { get; set; } = NotificationKind.Message;
+    public bool ButtonsOptional => Kind is NotificationKind.TNotification or NotificationKind.BNotification or NotificationKind.ToastNotification;
+    public bool ShowButtonOptions => Kind is NotificationKind.Alert or NotificationKind.Modal || ButtonsOptional && WithButtons;
     [ObservableProperty] public partial NotificationType Level { get; set; } = NotificationType.Information;
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(PreviewCommand))]
     public partial string Message { get; set; } = string.Empty;
-    [ObservableProperty] public partial bool WithButtons { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowButtonOptions))] public partial bool WithButtons { get; set; }
     [ObservableProperty] public partial string Result { get; set; } = "—";
 
     [InjectionConstructor]
@@ -37,12 +40,15 @@ public partial class NotificationsPageViewModel : ViewModelBase, IAutomaticGener
     [RelayCommand(CanExecute = nameof(CanPreview), AllowConcurrentExecutions = true)]
     private async Task PreviewAsync() {
         var preview = ++_latestPreview;
-        var needsAnswer = Kind is NotificationKind.Alert or NotificationKind.Modal || SupportsButtons && WithButtons;
+        var needsAnswer = ShowButtonOptions;
         if (needsAnswer) { _awaitingAnswer = true; PreviewCommand.NotifyCanExecuteChanged(); }
         Result = needsAnswer ? "…" : "—";
         try {
-            var result = await _notifications.ShowAsync(Level, Message, LangSource.Instance.MainPage_Settings_Notifications,
-                SupportsButtons && WithButtons ? MessageBoxButton.YesNo : null, notification: Kind);
+            var lang = LangSource.Instance;
+            var result = await _notifications.ShowAsync(Level, Message, lang.MainPage_Settings_Notifications,
+                needsAnswer ? SelectedButtons : null, notification: Kind, buttonText: needsAnswer ? new NotificationButtonText(
+                    OK: lang.NotificationButtons_OK, Cancel: lang.NotificationButtons_Cancel,
+                    Yes: lang.NotificationButtons_Yes, No: lang.NotificationButtons_No) : null);
             if (needsAnswer && preview == _latestPreview) Result = result.ToString();
         } catch (InvalidOperationException error) { if (preview == _latestPreview) Result = error.Message; }
         finally { if (needsAnswer) { _awaitingAnswer = false; PreviewCommand.NotifyCanExecuteChanged(); } }

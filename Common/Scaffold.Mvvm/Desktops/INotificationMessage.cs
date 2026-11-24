@@ -40,6 +40,8 @@ public enum NotificationKind {
     Snackbar,
 }
 
+public sealed record NotificationButtonText(string? OK = null, string? Cancel = null, string? Yes = null, string? No = null);
+
 public interface INotificationMessage {
     public NotificationKind Notification { get; }
 
@@ -53,8 +55,9 @@ public interface INotificationMessage {
     /// <param name="showTime">显示时间</param>
     /// <param name="canClose">是都可关闭</param>
     /// <param name="notification">消息类型 如果是空直接调用 Notification属性值</param>
+    /// <param name="buttonText">覆盖所选按钮的显示文字；未指定或仅含空白时使用默认文字，不改变返回值。</param>
     /// <returns></returns>
     Task<MessageBoxResult> ShowAsync(NotificationType notificationType, string message, string title,
         MessageBoxButton? messageBoxButton = null, int showTime = 3000, bool canClose = true,
-        NotificationKind? notification = null);
+        NotificationKind? notification = null, NotificationButtonText? buttonText = null);
 }

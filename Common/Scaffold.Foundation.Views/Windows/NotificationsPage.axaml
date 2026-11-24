@@ -17,7 +17,11 @@
                     <TextBox AutomationProperties.LabeledBy="{Binding #MessageLabel}" Text="{Binding Message, Mode=TwoWay}"
                              AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72" MaxHeight="180"
                              Padding="12,10" VerticalContentAlignment="Top" ScrollViewer.VerticalScrollBarVisibility="Auto" />
-                    <CheckBox IsVisible="{Binding SupportsButtons}" IsChecked="{Binding WithButtons, Mode=TwoWay}" Content="{Binding NotificationDemo_Buttons, Source={x:Static foundation:LangSource.Instance}}" />
+                    <CheckBox IsVisible="{Binding ButtonsOptional}" IsChecked="{Binding WithButtons, Mode=TwoWay}" Content="{Binding NotificationDemo_Buttons, Source={x:Static foundation:LangSource.Instance}}" />
+                    <StackPanel IsVisible="{Binding ShowButtonOptions}" Spacing="10">
+                        <TextBlock x:Name="ButtonOptionsLabel" Text="{Binding NotificationDemo_ButtonOptions, Source={x:Static foundation:LangSource.Instance}}" />
+                        <ComboBox AutomationProperties.LabeledBy="{Binding #ButtonOptionsLabel}" ItemsSource="{Binding ButtonOptions}" SelectedItem="{Binding SelectedButtons, Mode=TwoWay}" />
+                    </StackPanel>
                     <Button Command="{Binding PreviewCommand}" Content="{Binding NotificationDemo_Send, Source={x:Static foundation:LangSource.Instance}}" Background="{DynamicResource ScaffoldPrimaryBrush}" Foreground="{DynamicResource ScaffoldOnPrimaryBrush}" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBlock Text="{Binding NotificationDemo_Result, Source={x:Static foundation:LangSource.Instance}}" />

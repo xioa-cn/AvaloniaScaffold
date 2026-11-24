@@ -30,14 +30,14 @@ public class NotificationMessage : INotificationMessage {
 
     public async Task<MessageBoxResult> ShowAsync(NotificationType notificationType, string message, string title,
         MessageBoxButton? messageBoxButton = null, int showTime = 3000, bool canClose = true,
-        NotificationKind? notification = null) {
+        NotificationKind? notification = null, NotificationButtonText? buttonText = null) {
         ArgumentOutOfRangeException.ThrowIfNegative(showTime);
         return await Dispatcher.UIThread.InvokeAsync(() => ShowCoreAsync(notification ?? Notification,
-            notificationType, message, title, messageBoxButton, showTime, canClose));
+            notificationType, message, title, messageBoxButton, showTime, canClose, buttonText));
     }
 
     private static async Task<MessageBoxResult> ShowCoreAsync(NotificationKind kind, NotificationType type,
-        string message, string title, MessageBoxButton? buttons, int milliseconds, bool canClose) {
+        string message, string title, MessageBoxButton? buttons, int milliseconds, bool canClose, NotificationButtonText? buttonText) {
         var desktop = Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime;
         if (kind == NotificationKind.ToastNotification && desktop == null) return MessageBoxResult.None;
         var owner = desktop?.Windows.LastOrDefault(window =>
@@ -63,8 +63,9 @@ public class NotificationMessage : INotificationMessage {
                 HorizontalAlignment = HorizontalAlignment.Right
             };
 
-            void AddAction(string label, MessageBoxResult result) {
-                var button = new Button { Content = label };
+            void AddAction(MessageBoxResult result, string? label, string defaultLabel) {
+                var button = new Button { Content = string.IsNullOrWhiteSpace(label) ? defaultLabel : label };
+                button.Bind(Button.ForegroundProperty, new DynamicResourceExtension("ScaffoldOnSurfaceBrush"));
                 if (compact) {
                     button.MinHeight = 24;
                     button.Padding = new Thickness(9, 2);
@@ -80,14 +81,14 @@ public class NotificationMessage : INotificationMessage {
                 actions.Children.Add(button);
             }
 
-            if (buttons is MessageBoxButton.OK or MessageBoxButton.OKCancel) AddAction("确定", MessageBoxResult.OK);
+            if (buttons is MessageBoxButton.OK or MessageBoxButton.OKCancel) AddAction(MessageBoxResult.OK, buttonText?.OK, "确定");
             else {
-                AddAction("是", MessageBoxResult.Yes);
-                AddAction("否", MessageBoxResult.No);
+                AddAction(MessageBoxResult.Yes, buttonText?.Yes, "是");
+                AddAction(MessageBoxResult.No, buttonText?.No, "否");
             }
 
             if (buttons is MessageBoxButton.OKCancel or MessageBoxButton.YesNoCancel)
-                AddAction("取消", MessageBoxResult.Cancel);
+                AddAction(MessageBoxResult.Cancel, buttonText?.Cancel, "取消");
             if (kind == NotificationKind.Alert)
                 return await ShowAlertAsync(owner, type, content, actions, completion);
             (toast ?? content).Children.Add(actions);
