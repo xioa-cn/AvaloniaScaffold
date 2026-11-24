@@ -28,6 +28,7 @@ public partial class FoundationModule : ScaffoldModule {
     public override void OnInitialized(IServiceProvider containerProvider) {
         var navigationService = containerProvider.GetRequiredService<INavigationService>();
         navigationService.AddAccessRule(Models.SidebarFile.CanNavigate);
+        navigationService.Register<Control, Welcome>(nameof(Welcome), ScaffoldFoundationViewsCfg.Module, nameof(Welcome));
         navigationService.Register<Control, SettingsAuthPage>("SettingsAuthPage", ScaffoldFoundationViewsCfg.Module,
             "SettingsAuthPage");
         navigationService.Register<Control, MainPage>("MainPage", ScaffoldFoundationViewsCfg.Module, "MainPage");

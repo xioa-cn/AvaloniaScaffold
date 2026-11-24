@@ -1,4 +1,5 @@
-﻿using Avalonia.Controls;
+﻿using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Microsoft.Extensions.DependencyInjection;
 using Scaffold.Authorization.Utils;
@@ -25,9 +26,39 @@ public partial class MainPage : UserControl {
     public MainPage(IServiceProvider services) {
         _services = services;
         InitializeComponent();
+        BreadcrumbArea.AddHandler(PointerWheelChangedEvent, OnTabWheel, RoutingStrategies.Tunnel);
     }
 
     private readonly IServiceProvider _services;
+    private void OnTabWheel(object? sender, PointerWheelEventArgs args) {
+        if (args.Delta.X != 0 || args.Delta.Y == 0 || args.KeyModifiers != KeyModifiers.None) return;
+        var maximum = TabScroller.ScrollBarMaximum.X;
+        if (maximum <= 0) return;
+        var offset = TabScroller.Offset;
+        var target = Math.Clamp(offset.X - args.Delta.Y * 48, 0, maximum);
+        if (target == offset.X) return;
+        TabScroller.Offset = new Vector(target, offset.Y);
+        args.Handled = true;
+    }
+
+    private (Route Route, double Left, double Width, double Viewport, double Extent)? _lastTabLayout;
+    private void OnWorkspaceTabLayoutUpdated(object? sender, EventArgs args) {
+        if (sender is not Border { DataContext: Route { IsCurrent: true } route } tab) return;
+        TabIndicator.Follow(tab);
+        var viewport = TabScroller.Viewport.Width;
+        var extent = TabScroller.Extent.Width;
+        if (viewport <= 0 || tab.Bounds.Width <= 0 || tab.TranslatePoint(default, TabIndicator) is not { } position) return;
+        var layout = (route, position.X, tab.Bounds.Width, viewport, extent);
+        if (_lastTabLayout == layout) return;
+        _lastTabLayout = layout;
+        const double gutter = 6;
+        var left = position.X - gutter;
+        var right = position.X + tab.Bounds.Width + gutter;
+        var offset = TabScroller.Offset.X;
+        var target = left < offset || right - left > viewport ? left : Math.Max(offset, right - viewport);
+        target = Math.Clamp(target, 0, Math.Max(0, extent - viewport));
+        if (target != offset) TabScroller.Offset = new Avalonia.Vector(target, 0);
+    }
     internal void FocusMenuSearch() {
         if (DataContext is MainPageViewModel vm) vm.Collapsed = false;
         Avalonia.Threading.Dispatcher.UIThread.Post(() => MenuSearch.Focus(), Avalonia.Threading.DispatcherPriority.Loaded);
@@ -114,10 +145,23 @@ public partial class MainPage : UserControl {
                 return;
         }
 
-        var route = entry.Route ?? new Route { Title = entry.Label, Target = entry.Target, CanNavigate = true };
+        var route = entry.Route ?? CreateSettingsRoute(entry);
         if (!route.CanNavigate) return;
         SettingsButton.Flyout?.Hide();
         vm.NavigateCommand.Execute(route);
+    }
+
+    private static Route CreateSettingsRoute(SettingsMenuEntry entry) {
+        var caption = entry.Target switch {
+            nameof(LanguageSettings) => PageCaption.Bind(nameof(LangSource.MainPage_Settings_LanguageLabel),
+                lang => lang.MainPage_Settings_LanguageLabel),
+            "Notifications" => PageCaption.Bind(nameof(LangSource.MainPage_Settings_Notifications),
+                lang => lang.MainPage_Settings_Notifications),
+            "About" => PageCaption.Bind(nameof(LangSource.MainPage_Settings_About),
+                lang => lang.MainPage_Settings_About),
+            _ => PageCaption.ForNavigation(entry.Label)
+        };
+        return new Route { Title = entry.Label, FixedCaption = caption, Target = entry.Target, CanNavigate = entry.Enabled };
     }
 
     private void OnCompactGroupClick(object? sender, RoutedEventArgs args) {

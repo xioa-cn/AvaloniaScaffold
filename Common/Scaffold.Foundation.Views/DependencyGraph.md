@@ -70,7 +70,7 @@
 | `N1.UserPage` | `N5.Control` | `UserPage` | `N4.AddUserPage` ✓ |
 | `N1.Welcome` | `N5.Control` | `Welcome` | `N4.AddWelcome` ✓ |
 
-## 导航路由（13 条）
+## 导航路由（14 条）
 
 | 目标 | 页面 / 工厂 | 容器 | 键 | 来源 |
 | --- | --- | --- | --- | --- |
@@ -87,3 +87,4 @@
 | `SettingsAuthPage` | `N1.SettingsAuthPage` | `Common` | `SettingsAuthPage` | `N2.OnInitialized` |
 | `Themes` | `N1.ThemesSettings` | `Common` | `ThemesSettings` | `N2.OnInitialized` |
 | `UserPage` | `N1.UserPage` | `Common` | `UserPage` | `N2.OnInitialized` |
+| `Welcome` | `N1.Welcome` | `Common` | `Welcome` | `N2.OnInitialized` |

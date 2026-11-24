@@ -1,4 +1,5 @@
 ﻿using Avalonia;
+using System.Collections.ObjectModel;
 using Avalonia.Controls.ApplicationLifetimes;
 using Microsoft.Extensions.DependencyInjection;
 using Scaffold.DependencyInjection.Attributes;
@@ -25,6 +26,9 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     [Inject] [FromContainer] private readonly NavigationRegistry _navigation;
     private RouteGroup[] _groups = [];
     private Route? _current;
+    private readonly Route _home = new() { Title = "Workspace", Target = nameof(Windows.Welcome), CanNavigate = true,
+        FixedCaption = PageCaption.Bind(nameof(LangSource.Welcome_Title), lang => lang.Welcome_Title) };
+    public ObservableCollection<Route> OpenTabs { get; } = [];
     private string? _search;
     private bool _collapsed;
     private string? _notice;
@@ -84,13 +88,28 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
             return;
         }
         if (!item.Allowed || !item.CanNavigate) return;
+        if (item.Target == _current?.Target) return;
         var result = await _regions.RequestNavigateAsync("MainContent", item.Target);
         if (result.Result == true) {
             if (_current != null) _current.IsCurrent = false;
+            var index = OpenTabs.ToList().FindIndex(tab => tab.Target == item.Target);
+            if (index < 0) OpenTabs.Add(item);
+            else if (OpenTabs[index] != item) OpenTabs[index] = item;
             _current = item;
             item.IsCurrent = true;
             Notice = null;
         } else Notice = result.Error?.Message;
+    }
+
+    [RelayCommand]
+    private async Task CloseTabAsync(Route tab) {
+        var index = OpenTabs.IndexOf(tab);
+        if (index <= 0 || NavigateCommand.IsRunning) return;
+        if (_current == tab) {
+            await NavigateCommand.ExecuteAsync(OpenTabs[index == OpenTabs.Count - 1 ? index - 1 : index + 1]);
+            if (_current == tab) return;
+        }
+        OpenTabs.Remove(tab);
     }
 
     public static bool IsDesktop => Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime;
@@ -102,8 +121,10 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     public partial MainPageViewModel();
 
     public void ConstructionInitialization() {
+        ResetTabs();
         SidebarFile.Saved += LoadSidebar;
         Scaffold.Authorization.Utils.Online.Shared.UserChanged += () => Avalonia.Threading.Dispatcher.UIThread.Post(() => {
+            ResetTabs();
             OnPropertyChanged(nameof(AvatarInitial));
             OnPropertyChanged(nameof(AvatarGradeName));
             FilterGroups();
@@ -119,6 +140,18 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
             }
         };
         LoadSidebar();
+    }
+
+    private void ResetTabs() {
+        if (_current != null) _current.IsCurrent = false;
+        OpenTabs.Clear();
+        OpenTabs.Add(_home);
+        _current = _home;
+        _home.IsCurrent = true;
+        if (_regions.Regions.ContainsRegionWithName("MainContent")) {
+            var region = _regions.Regions["MainContent"];
+            foreach (var view in region.Views.ToArray()) region.Remove(view);
+        }
     }
 
     private static void RefreshCaptions(Route[] items) {
@@ -158,9 +191,18 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
 
                 _groups = config.Groups;
                 SettingsRoutes = settings;
-                if (_current != null) {
-                    _current = Leaves(_groups.SelectMany(group => group.Items)).FirstOrDefault(item => item.Target == _current.Target && item.Allowed);
-                    if (_current != null) _current.IsCurrent = true;
+                var routes = Leaves(_groups.SelectMany(group => group.Items)).Concat(settings).ToLookup(item => item.Target);
+                for (var index = OpenTabs.Count - 1; index > 0; index--) {
+                    var old = OpenTabs[index];
+                    var replacement = routes[old.Target].FirstOrDefault(item => item.Allowed && item.CanNavigate);
+                    if (replacement == null) {
+                        if (old.Module.Length == 0 && old.Allowed && !routes.Contains(old.Target)) continue;
+                        if (old == _current) { ResetTabs(); break; }
+                        OpenTabs.RemoveAt(index);
+                    } else {
+                        if (old == _current) { old.IsCurrent = false; replacement.IsCurrent = true; _current = replacement; }
+                        OpenTabs[index] = replacement;
+                    }
                 }
                 FilterGroups();
         } catch (Exception error) {

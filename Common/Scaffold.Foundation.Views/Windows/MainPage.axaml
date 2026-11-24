@@ -89,7 +89,7 @@
             CornerRadius="8"
             ClipToBounds="True">
         <Grid ColumnDefinitions="Auto,*"
-              RowDefinitions="44,36,*">
+              RowDefinitions="44,34,*">
             <Grid x:Name="SidebarHoverArea" Grid.RowSpan="3" ZIndex="1" Margin="0,0,-17,0">
                 <Border x:Name="NavigationArea" Margin="0,0,17,0"
                         Classes.collapsed="{CompiledBinding Collapsed}"
@@ -538,11 +538,89 @@
             <Border x:Name="BreadcrumbArea"
                     Grid.Row="1"
                     Grid.Column="1"
-                    Padding="24,0"
-                    Background="{DynamicResource ScaffoldSurfaceBrush}"
-                    BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}"
-                    BorderThickness="0,0,0,1">
-                <Grid x:Name="BreadcrumbHost" />
+                    Padding="8,2,8,0"
+                    Background="{DynamicResource ScaffoldSurfaceContainerLowBrush}">
+                <ScrollViewer x:Name="TabScroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" AllowAutoHide="False">
+                    <ScrollViewer.Resources>
+                        <ControlTheme x:Key="TabScrollThumb" TargetType="Thumb">
+                            <Setter Property="Template">
+                                <ControlTemplate>
+                                    <Grid Background="Transparent">
+                                        <Border Height="2" VerticalAlignment="Top" CornerRadius="1" Background="{DynamicResource ScaffoldOutlineVariantBrush}" />
+                                    </Grid>
+                                </ControlTemplate>
+                            </Setter>
+                        </ControlTheme>
+                        <ControlTheme x:Key="TabScrollBar" TargetType="ScrollBar">
+                            <Setter Property="Template">
+                                <ControlTemplate>
+                                    <Track Name="PART_Track" Orientation="Horizontal" Minimum="{TemplateBinding Minimum}"
+                                           Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value, Mode=TwoWay}"
+                                           ViewportSize="{TemplateBinding ViewportSize}">
+                                        <Track.Thumb><Thumb Theme="{StaticResource TabScrollThumb}" MinWidth="18" /></Track.Thumb>
+                                    </Track>
+                                </ControlTemplate>
+                            </Setter>
+                        </ControlTheme>
+                    </ScrollViewer.Resources>
+                    <ScrollViewer.Template>
+                        <ControlTemplate TargetType="ScrollViewer">
+                            <Grid>
+                                <ScrollContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" />
+                                <Grid VerticalAlignment="Top" IsVisible="{TemplateBinding IsPointerOver}">
+                                    <ScrollBar Name="PART_HorizontalScrollBar" Theme="{StaticResource TabScrollBar}" Orientation="Horizontal"
+                                               Height="8" MinHeight="0" Margin="0" Padding="0" />
+                                </Grid>
+                            </Grid>
+                        </ControlTemplate>
+                    </ScrollViewer.Template>
+                    <Grid>
+                    <local:MorphingTabIndicator x:Name="TabIndicator" IsHitTestVisible="False" Fill="{DynamicResource ScaffoldSurfaceBrush}" />
+                    <ItemsControl x:Name="WorkspaceTabs" Margin="6,0" ItemsSource="{Binding OpenTabs}">
+                        <ItemsControl.Resources>
+                            <ControlTheme x:Key="WorkspaceTabAction" TargetType="Button">
+                                <Setter Property="MinHeight" Value="0" />
+                                <Setter Property="MinWidth" Value="0" />
+                                <Setter Property="FontWeight" Value="Normal" />
+                                <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnSurfaceBrush}" />
+                                <Setter Property="Template">
+                                    <ControlTemplate>
+                                        <ContentPresenter Name="PART_ContentPresenter" Background="Transparent"
+                                                          Padding="{TemplateBinding Padding}" Content="{TemplateBinding Content}"
+                                                          HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                                    </ControlTemplate>
+                                </Setter>
+                            </ControlTheme>
+                        </ItemsControl.Resources>
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:Route">
+                                <Border Classes="workspaceTab" Classes.current="{Binding IsCurrent}" Background="Transparent" Padding="2,0" LayoutUpdated="OnWorkspaceTabLayoutUpdated">
+                                    <Border.Styles>
+                                        <Style Selector="Button.tabClose"><Setter Property="IsVisible" Value="False" /></Style>
+                                        <Style Selector="Border.workspaceTab.current Button.tabClose, Border.workspaceTab:pointerover Button.tabClose"><Setter Property="IsVisible" Value="True" /></Style>
+                                    </Border.Styles>
+                                    <Grid ColumnDefinitions="Auto,Auto">
+                                        <Button Theme="{StaticResource WorkspaceTabAction}" Padding="12,0" Height="32" MaxWidth="192"
+                                                Command="{CompiledBinding $parent[UserControl].((vm:MainPageViewModel)DataContext).NavigateCommand}" CommandParameter="{Binding}"
+                                                AutomationProperties.Name="{Binding Caption.Text}">
+                                            <TextBlock Text="{Binding Caption.Text}" TextTrimming="CharacterEllipsis" />
+                                        </Button>
+                                        <Grid Grid.Column="1" Width="28" IsVisible="{Binding CanCloseTab}">
+                                        <Button Classes="tabClose" Theme="{StaticResource WorkspaceTabAction}" Width="24" Height="24" Padding="0" Margin="0,0,4,0" VerticalAlignment="Center"
+                                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                                AutomationProperties.Name="{Binding Workspace_CloseTab, Source={x:Static foundation:LangSource.Instance}}" ToolTip.Tip="{Binding Workspace_CloseTab, Source={x:Static foundation:LangSource.Instance}}"
+                                                Command="{CompiledBinding $parent[UserControl].((vm:MainPageViewModel)DataContext).CloseTabCommand}" CommandParameter="{Binding}">
+                                            <PathIcon Width="10" Height="10" Data="M0,1.5 L1.5,0 6,4.5 10.5,0 12,1.5 7.5,6 12,10.5 10.5,12 6,7.5 1.5,12 0,10.5 4.5,6 Z" />
+                                        </Button>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    </Grid>
+                </ScrollViewer>
             </Border>
 
             <Border x:Name="ContentArea"
@@ -552,7 +630,7 @@
                     CornerRadius="0,0,8,0">
                 <VisualLayerManager x:Name="WorkspaceContent" EnableAdornerLayer="True">
                     <Grid>
-                    <ContentControl x:Name="WorkspaceHost" Padding="0,24" ClipToBounds="True" HorizontalContentAlignment="Stretch"
+                    <ContentControl x:Name="WorkspaceHost" Padding="0" ClipToBounds="True" HorizontalContentAlignment="Stretch"
                                     VerticalContentAlignment="Stretch" regions:RegionManager.RegionName="MainContent">
                         <regions:RegionManager.RegionAnimation>
                             <local:NavigationMask Background="{DynamicResource ScaffoldSurfaceBrush}"

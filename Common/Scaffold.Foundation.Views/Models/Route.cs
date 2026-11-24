@@ -20,6 +20,7 @@ public sealed class Route : ObservableObject {
     public Route[] Items { get; init => field = value ?? []; } = [];
     [JsonIgnore] public bool IsFolder => Items.Length != 0;
     [JsonIgnore] public bool IsEnabled => IsFolder || CanNavigate;
+    [JsonIgnore] public bool CanCloseTab => Target != nameof(Windows.Welcome);
     private bool _expanded, _searchExpanded, _visible = true;
     [JsonIgnore] public bool ShowChildren => IsFolder && (_expanded || _searchExpanded);
     [JsonIgnore] public bool Visible => _visible;
