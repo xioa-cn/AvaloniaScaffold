@@ -1,0 +1,47 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:vm="using:Scaffold.Foundation.Views.ViewModels"
+             xmlns:foundation="using:Scaffold.Foundation.Views"
+             x:DataType="vm:LoggerSettingsViewModel" x:CompileBindings="True"
+             x:Class="Scaffold.Foundation.Views.Windows.LoggerSettingsPage">
+    <UserControl.KeyBindings><KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}" /></UserControl.KeyBindings>
+    <Grid Margin="24,16,24,24" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="16">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <TextBlock FontSize="28" FontWeight="Bold" VerticalAlignment="Center" Text="{Binding SettingsRoutes_LoggerSettingsPage, Source={x:Static foundation:LangSource.Instance}}" />
+            <Button Grid.Column="1" Content="{Binding AuthPage_Refresh, Source={x:Static foundation:LangSource.Instance}}" Command="{Binding ReloadCommand}" />
+            <Button Grid.Column="2" Content="{Binding AuthPage_Save, Source={x:Static foundation:LangSource.Instance}}" Command="{Binding SaveCommand}" Background="{DynamicResource ScaffoldPrimaryBrush}" Foreground="{DynamicResource ScaffoldOnPrimaryBrush}" />
+        </Grid>
+        <Border Grid.Row="1" CornerRadius="16" Padding="22,16" MinHeight="110" Background="{DynamicResource ScaffoldPrimaryContainerBrush}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <StackPanel VerticalAlignment="Center" Spacing="5">
+                    <TextBlock Text="nlog.json" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
+                    <TextBlock Text="配置本地文件日志，保存后重启应用生效。不影响 Ctrl+D 日志窗口。" TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" FontFamily="Consolas" FontSize="48" Opacity="0.2" VerticalAlignment="Center" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Text="{}{ }" />
+            </Grid>
+        </Border>
+        <Border Grid.Row="2" Padding="16" CornerRadius="12" BorderThickness="1" BorderBrush="{DynamicResource ScaffoldOutlineVariantBrush}" Background="{DynamicResource ScaffoldSurfaceContainerLowBrush}">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="8" MaxWidth="600" HorizontalAlignment="Left">
+                    <TextBlock Text="日志目录" FontWeight="SemiBold" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBox AutomationProperties.Name="日志目录" Text="{Binding LogDirectory, Mode=TwoWay}" />
+                        <Button Grid.Column="1" Content="选择文件夹…" Click="OnChooseDirectory" />
+                    </Grid>
+                    <TextBlock Text="相对路径从程序所在目录开始；默认写入 logs/application.log。" TextWrapping="Wrap" />
+                    <TextBlock Text="最低记录级别" Margin="0,8,0,0" FontWeight="SemiBold" />
+                    <ComboBox Width="180" HorizontalAlignment="Left" AutomationProperties.Name="最低记录级别" ItemsSource="{Binding Levels}" SelectedItem="{Binding MinimumLevel, Mode=TwoWay}" />
+                    <TextBlock Text="单个文件大小（MiB）" Margin="0,8,0,0" FontWeight="SemiBold" />
+                    <TextBox AutomationProperties.Name="单个文件大小（MiB）" Text="{Binding ArchiveSize, Mode=TwoWay}" />
+                    <TextBlock Text="归档保留天数" Margin="0,8,0,0" FontWeight="SemiBold" />
+                    <TextBox AutomationProperties.Name="归档保留天数" Text="{Binding RetainDays, Mode=TwoWay}" />
+                    <TextBlock Text="日志按天归档，达到大小上限时也会归档。" TextWrapping="Wrap" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+        <TextBlock Grid.Row="3" Text="{Binding Status}" TextWrapping="Wrap" />
+    </Grid>
+</UserControl>

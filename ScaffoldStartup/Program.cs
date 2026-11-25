@@ -21,8 +21,9 @@ namespace ScaffoldStartup;
 public static class Program {
     [STAThread]
     static void Main(string[] args) {
+        using var loggerFactory = MSDIExtensions.CreateLoggerFactory();
         AvaloniaApp.CreateApplication<App>()
-            .AddLoggerFactoryUtil(MSDIExtensions.CreateLoggerFactory())
+            .AddLoggerFactoryUtil(loggerFactory)
             .AddLogger(DiILoggerFactory.LoggerFactory!)
             .AddStartupCommands(args)
             .AddConfiguration()

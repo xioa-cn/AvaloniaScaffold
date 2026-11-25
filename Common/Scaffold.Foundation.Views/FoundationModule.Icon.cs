@@ -25,7 +25,7 @@ public partial class FoundationModule : INavIcon {
             "Customers" =>
                 "M9,3 A3.4,3.4 0 1 1 9,9.8 A3.4,3.4 0 1 1 9,3 Z M2.5,18 Q2.8,12.5 9,12.5 Q15.2,12.5 15.5,18 M15,4 Q19.5,5.5 16.5,9.5 M17,13 Q20,14 20.5,17.5",
             "Orders" => "M4,7.5 H18 L19,17.5 Q19,19 17.5,19 H4.5 Q3,19 3,17.5 Z M7.5,9 V6 A3.5,3.5 0 0 1 14.5,6 V9",
-            "Contracts" =>
+            "Contracts" or nameof(Windows.LoggerSettingsPage) =>
                 "M13,2.5 H5.5 Q4,2.5 4,4 V18 Q4,19.5 5.5,19.5 H16.5 Q18,19.5 18,18 V7.5 Z M13,3 V7.5 H17.5 M7.5,11 H14 M7.5,15 H12",
             "Invoices" =>
                 "M4,3 H18 V19 L14.5,17 L11,19 L7.5,17 L4,19 Z M7.5,7 H14.5 M7.5,11 H12",
@@ -39,6 +39,8 @@ public partial class FoundationModule : INavIcon {
                 "M11,2.5 Q14,4.5 18.5,5 V10.5 Q18.5,16 11,20 Q3.5,16 3.5,10.5 V5 Q8,4.5 11,2.5 Z M7.8,10.8 L10,13 L14.4,8.6",
             "AuthPage" =>
                 "M7,9 V6.5 A4,4 0 0 1 15,6.5 V9 M6,9 H16 Q18,9 18,11 V17 Q18,19 16,19 H6 Q4,19 4,17 V11 Q4,9 6,9 Z M11,13 V15.5",
+            nameof(Windows.ModulePage) =>
+                "M11,2 L19,6.5 V15.5 L11,20 L3,15.5 V6.5 Z M3,6.5 L11,11 L19,6.5 M11,11 V20",
             "SettingsAuthPage" =>
                 "M9,18 H4 Q2,18 2,16 V5 Q2,3 4,3 H17 Q19,3 19,5 V8 M2,7 H19 M15.5,9 L20,10.5 V14 Q20,18 15.5,20.5 Q11,18 11,14 V10.5 Z",
             "BtnAuthPage" =>

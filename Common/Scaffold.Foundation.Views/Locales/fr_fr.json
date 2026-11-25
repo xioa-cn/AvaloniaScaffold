@@ -79,7 +79,7 @@
     "SettingsSaved": "Les autorisations des pages de paramètres ont été enregistrées."
   },
   "SettingsAccess": { "Current": "Page de paramètres sélectionnée", "Pages": "Pages de paramètres", "Save": "Enregistrer les modifications" },
-  "SettingsRoutes": { "SettingsAuthPage": "Autorisations des paramètres", "BtnAuthPage": "Autorisations des boutons" },
+  "SettingsRoutes": { "SettingsAuthPage": "Autorisations des paramètres", "BtnAuthPage": "Autorisations des boutons", "LoggerSettingsPage": "Paramètres des journaux" },
   "RouteEditor": {
     "Reload": "Recharger",
     "Save": "Enregistrer la navigation",

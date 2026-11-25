@@ -79,7 +79,7 @@
     "SettingsSaved": "Settings page permissions saved."
   },
   "SettingsAccess": { "Current": "Current settings page", "Pages": "Settings pages", "Save": "Save all changes" },
-  "SettingsRoutes": { "SettingsAuthPage": "Settings permissions", "BtnAuthPage": "Button permissions" },
+  "SettingsRoutes": { "SettingsAuthPage": "Settings permissions", "BtnAuthPage": "Button permissions", "LoggerSettingsPage": "Log settings" },
   "RouteEditor": {
     "Reload": "Reload",
     "Save": "Save navigation",

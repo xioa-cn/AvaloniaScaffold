@@ -13,7 +13,7 @@
 - N5：`Avalonia.Controls`
 - N6：`Scaffold.Foundation.Views.`<br>`FoundationModuleRouteExtensions`
 
-## 容器服务（32 条）
+## 容器服务（34 条）
 
 | 实现 / 工厂 | 服务 | 注册方式 | 键 | 来源 |
 | --- | --- | --- | --- | --- |
@@ -22,6 +22,7 @@
 | `N1.BtnAuthDemoPage` | `N5.Control` | `AddKeyedTransient` | `BtnAuthDemoPage` | `N4.AddBtnAuthDemoPage` ✓ |
 | `N1.BtnAuthPage` | `N5.Control` | `AddKeyedTransient` | `BtnAuthPage` | `N4.AddBtnAuthPage` ✓ |
 | `N1.LanguageSettings` | `N5.Control` | `AddKeyedTransient` | `LanguageSettings` | `N4.AddLanguageSettings` ✓ |
+| `N1.LoggerSettingsPage` | `N5.Control` | `AddKeyedTransient` | `LoggerSettingsPage` | `N4.AddLoggerSettingsPage` ✓ |
 | `N1.LoginPage` | `N5.Control` | `AddKeyedTransient` | `LoginPage` | `N4.AddLoginPage` ✓ |
 | `N1.LoginWorkspaceHost` | 自身 | `AddTransient` | `—` | `N4.AddLoginWorkspaceHost` ✓ |
 | `N1.MainPage` | `N5.Control` | `AddKeyedTransient` | `MainPage` | `N4.AddMainPage` ✓ |
@@ -37,6 +38,7 @@
 | `N3.AuthViewModel` | 自身 | `AddKeyedTransient` | `AuthViewModel` | `N4.AddAuthViewModel` ✓ |
 | `N3.BtnAuthDemoViewModel` | 自身 | `AddKeyedTransient` | `BtnAuthDemoViewModel` | `N4.AddBtnAuthDemoViewModel` ✓ |
 | `N3.BtnAuthViewModel` | 自身 | `AddKeyedTransient` | `BtnAuthViewModel` | `N4.AddBtnAuthViewModel` ✓ |
+| `N3.LoggerSettingsViewModel` | 自身 | `AddKeyedTransient` | `LoggerSettingsViewModel` | `N4.AddLoggerSettingsViewModel` ✓ |
 | `N3.LoginViewModel` | 自身 | `AddKeyedTransient` | `LoginViewModel` | `N4.AddLoginViewModel` ✓ |
 | `N3.MainPageViewModel` | 自身 | `AddKeyedSingleton` | `MainPageViewModel` | `N4.AddMainPageViewModel` ✓ |
 | `N3.MainViewModel` | 自身 | `AddKeyedSingleton` | `Main` | `N4.AddMainViewModel` ✓ |
@@ -50,7 +52,7 @@
 | `N3.UserViewModel` | 自身 | `AddKeyedTransient` | `UserViewModel` | `N4.AddUserViewModel` ✓ |
 | `provider => () => {             var page = provider.`<br>`GetRequiredKeyedService<Control>(nameof(LoginPage))`<br>`;             ((IScaffoldDataContext)page).`<br>`SetDataContext(provider);             return page;  `<br>`       }` | `N1.CreateLoginPage` | `AddTransient` | `—` | `N2.RegisterTypes` |
 
-## 页面 / 视图控件（16 条）
+## 页面 / 视图控件（17 条）
 
 | 页面 | 服务 | 键 | 来源 |
 | --- | --- | --- | --- |
@@ -59,6 +61,7 @@
 | `N1.BtnAuthDemoPage` | `N5.Control` | `BtnAuthDemoPage` | `N4.AddBtnAuthDemoPage` ✓ |
 | `N1.BtnAuthPage` | `N5.Control` | `BtnAuthPage` | `N4.AddBtnAuthPage` ✓ |
 | `N1.LanguageSettings` | `N5.Control` | `LanguageSettings` | `N4.AddLanguageSettings` ✓ |
+| `N1.LoggerSettingsPage` | `N5.Control` | `LoggerSettingsPage` | `N4.AddLoggerSettingsPage` ✓ |
 | `N1.LoginPage` | `N5.Control` | `LoginPage` | `N4.AddLoginPage` ✓ |
 | `N1.MainPage` | `N5.Control` | `MainPage` | `N4.AddMainPage` ✓ |
 | `N1.MainWindow` | `N5.Window` | `MainWindow` | `N4.AddMainWindow` ✓ |
@@ -71,7 +74,7 @@
 | `N1.UserPage` | `N5.Control` | `UserPage` | `N4.AddUserPage` ✓ |
 | `N1.Welcome` | `N5.Control` | `Welcome` | `N4.AddWelcome` ✓ |
 
-## 导航路由（14 条）
+## 导航路由（15 条）
 
 | 目标 | 页面 / 工厂 | 容器 | 键 | 来源 |
 | --- | --- | --- | --- | --- |
@@ -80,6 +83,7 @@
 | `BtnAuthDemoPage` | `N1.BtnAuthDemoPage` | `Common` | `BtnAuthDemoPage` | `N6.CommNavigationRegister` ✓ |
 | `BtnAuthPage` | `N1.BtnAuthPage` | `Common` | `BtnAuthPage` | `N2.OnInitialized` |
 | `LanguageSettings` | `N1.LanguageSettings` | `Common` | `LanguageSettings` | `N2.OnInitialized` |
+| `LoggerSettingsPage` | `N1.LoggerSettingsPage` | `Common` | `LoggerSettingsPage` | `N6.CommNavigationRegister` ✓ |
 | `MainPage` | `N1.MainPage` | `Common` | `MainPage` | `N2.OnInitialized` |
 | `ModulePage` | `N1.ModulePage` | `Common` | `ModulePage` | `N6.CommNavigationRegister` ✓ |
 | `Notifications` | `N1.NotificationsPage` | `Common` | `NotificationsPage` | `N2.OnInitialized` |

@@ -79,7 +79,7 @@
     "SettingsSaved": "设置页权限已保存。"
   },
   "SettingsAccess": { "Current": "当前设置页", "Pages": "设置页面", "Save": "保存全部修改" },
-  "SettingsRoutes": { "SettingsAuthPage": "设置页权限", "BtnAuthPage": "按钮权限" },
+  "SettingsRoutes": { "SettingsAuthPage": "设置页权限", "BtnAuthPage": "按钮权限", "LoggerSettingsPage": "日志设置" },
   "RouteEditor": {
     "Reload": "重新载入",
     "Save": "保存导航",

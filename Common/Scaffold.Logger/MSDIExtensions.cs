@@ -5,6 +5,7 @@ using Scaffold.DependencyInjection.Shared;
 using Scaffold.Logger.Cmd;
 using Scaffold.Logger.Debug;
 using Scaffold.Logger.LogModels;
+using Scaffold.Logger.NLogs;
 
 namespace Scaffold.Logger;
 
@@ -26,7 +27,7 @@ public static class MSDIExtensions {
     public static ILoggerFactory CreateLoggerFactory(Action<ILoggingBuilder>? configure = null) {
         CheckDebugger.Initialize();
         return LoggerFactory.Create(logging => {
-            ConfigureConsoleLogging(logging);
+            ConfigureDefaultLogging(logging);
             configure?.Invoke(logging);
         });
     }
@@ -41,7 +42,7 @@ public static class MSDIExtensions {
     public static IServiceCollection AddLogger(this IServiceCollection serviceCollection) {
         ArgumentNullException.ThrowIfNull(serviceCollection);
         CheckDebugger.Initialize();
-        serviceCollection.AddLogging(ConfigureConsoleLogging);
+        serviceCollection.AddLogging(ConfigureDefaultLogging);
         RegisterSharedLogging(serviceCollection);
         return serviceCollection;
     }
@@ -74,16 +75,21 @@ public static class MSDIExtensions {
         return serviceCollection;
     }
 
-    /// <summary>设置默认控制台输出，额外 Provider 应在本方法执行后添加。</summary>
-    private static void ConfigureConsoleLogging(ILoggingBuilder logging) {
+    /// <summary>设置默认彩色控制台和独立的本地文件输出。</summary>
+    private static void ConfigureDefaultLogging(ILoggingBuilder logging) {
         logging.ClearProviders();
         logging.SetMinimumLevel(LogLevel.Trace);
+        logging.AddFilter<ScaffoldConsoleLoggerProvider>(LogChannelCategories.File, LogLevel.None);
         logging.Services.AddSingleton<ILoggerProvider>(_ =>
             new ScaffoldConsoleLoggerProvider(minimumLevel: LoggerLevel.Trace, useColors: true));
+        logging.AddScaffoldFileLogging();
     }
 
     /// <summary>共享现有工厂描述，并为子容器登记依赖该工厂的泛型日志适配器。</summary>
     private static void RegisterSharedLogging(IServiceCollection serviceCollection) {
+        var channels = ServiceDescriptor.Singleton(typeof(LogChannels<>), typeof(LogChannels<>));
+        serviceCollection.Add(channels);
+        SharedServiceCollection.Instance.RegisterChild(channels);
         var loggerFactory = serviceCollection.Single(descriptor =>
             !descriptor.IsKeyedService && descriptor.ServiceType == typeof(ILoggerFactory));
         var typedLogger = serviceCollection.Single(descriptor =>
