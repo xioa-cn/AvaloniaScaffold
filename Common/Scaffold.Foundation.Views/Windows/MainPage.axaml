@@ -340,9 +340,32 @@
                                     BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}">
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="{StaticResource FooterIconColumnWidth}"/></Grid.ColumnDefinitions>
-                                    <TextBlock Classes="expanded" VerticalAlignment="Center"
-                                               Margin="20,0,6,0" FontSize="13"
-                                               Text="{CompiledBinding MainPage_Workspace, Source={x:Static foundation:LangSource.Instance}}" />
+                                    <Panel Classes="expanded" Margin="20,0,6,0">
+                                        <local:ShimmerNameText Classes.compact="{CompiledBinding Collapsed}" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                               FontSize="15" FontWeight="Bold" TextTrimming="CharacterEllipsis"
+                                                               Text="{CompiledBinding CurrentUserName}" ToolTip.Tip="{CompiledBinding CurrentUserName}">
+                                            <local:ShimmerNameText.Foreground>
+                                                <LinearGradientBrush>
+                                                    <GradientStop Offset="0" Color="{DynamicResource ScaffoldPrimaryColor}" />
+                                                    <GradientStop Offset="0.3" Color="#9172EE" />
+                                                    <GradientStop Offset="0.5" Color="#65D6FF" />
+                                                    <GradientStop Offset="0.7" Color="#7287F0" />
+                                                    <GradientStop Offset="1" Color="{DynamicResource ScaffoldPrimaryColor}" />
+                                                </LinearGradientBrush>
+                                            </local:ShimmerNameText.Foreground>
+                                            <local:ShimmerNameText.Styles>
+                                                <Style Selector="local|ShimmerNameText:not(.compact)">
+                                                    <Style.Animations>
+                                                        <Animation Duration="0:0:2.4" IterationCount="INFINITE">
+                                                            <KeyFrame Cue="0%"><Setter Property="Sweep" Value="-0.5" /></KeyFrame>
+                                                            <KeyFrame Cue="83%"><Setter Property="Sweep" Value="1" /></KeyFrame>
+                                                            <KeyFrame Cue="100%"><Setter Property="Sweep" Value="1" /></KeyFrame>
+                                                        </Animation>
+                                                    </Style.Animations>
+                                                </Style>
+                                            </local:ShimmerNameText.Styles>
+                                        </local:ShimmerNameText>
+                                    </Panel>
                                     <Button x:Name="AccountButton" Grid.Column="1" HorizontalAlignment="Center" MinWidth="0" MinHeight="0" CornerRadius="15" Padding="0" BorderThickness="0"
                                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                             AutomationProperties.Name="{CompiledBinding AccountMenu_Title, Source={x:Static foundation:LangSource.Instance}}"

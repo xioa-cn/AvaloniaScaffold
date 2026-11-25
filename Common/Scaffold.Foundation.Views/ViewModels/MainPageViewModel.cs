@@ -188,6 +188,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     }
 
     public static bool IsDesktop => Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime;
+    public string? CurrentUserName => Scaffold.Authorization.Utils.Online.Shared.User?.Name;
     public string AvatarInitial => UserAvatar.Initial(Scaffold.Authorization.Utils.Online.Shared.User);
     public string? AvatarGradeName => Scaffold.Authorization.Utils.Online.Shared.User?.GradeName;
 
@@ -200,6 +201,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
         SidebarFile.Saved += LoadSidebar;
         Scaffold.Authorization.Utils.Online.Shared.UserChanged += () => Avalonia.Threading.Dispatcher.UIThread.Post(() => {
             ResetTabs();
+            OnPropertyChanged(nameof(CurrentUserName));
             OnPropertyChanged(nameof(AvatarInitial));
             OnPropertyChanged(nameof(AvatarGradeName));
             FilterGroups();
