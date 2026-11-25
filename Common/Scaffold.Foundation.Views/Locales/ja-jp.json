@@ -1,6 +1,7 @@
 ﻿{
   "SettingsRoutes": { "LoggerSettingsPage": "ログ設定" },
   "AuthPage": { "Refresh": "再読み込み", "Save": "保存" },
+  "TabMove": { "Home": "ホームはメインウィンドウに固定されています。別のタブを選んでから Ctrl+O を押してください。", "Unavailable": "現在このタブは移動できません。操作が完了してからもう一度お試しください。" },
   "Logger": {
     "Intro": "ローカルログの設定は保存後、再起動すると反映されます。Ctrl+D の画面には影響しません。",
     "Storage": "保存とローテーション",

@@ -27,22 +27,32 @@ public partial class MainPage : UserControl {
     public MainPage(CreateLoginPage createLoginPage) {
         _createLoginPage = createLoginPage;
         InitializeComponent();
-        AddHandler(KeyDownEvent, OnTabShortcut, RoutingStrategies.Tunnel);
+        AttachedToVisualTree += (_, _) => {
+            _shortcutWindow = TopLevel.GetTopLevel(this) as Window;
+            _shortcutWindow?.AddHandler(KeyDownEvent, OnMoveTabShortcut, RoutingStrategies.Tunnel, handledEventsToo: true);
+        };
+        DetachedFromVisualTree += (_, _) => {
+            _shortcutWindow?.RemoveHandler(KeyDownEvent, OnMoveTabShortcut);
+            _shortcutWindow = null;
+        };
+        AddHandler(KeyDownEvent, OnCloseTabShortcut, RoutingStrategies.Tunnel);
         BreadcrumbArea.AddHandler(PointerWheelChangedEvent, OnTabWheel, RoutingStrategies.Tunnel);
     }
 
     private readonly CreateLoginPage _createLoginPage;
+    private Window? _shortcutWindow;
     private static readonly KeyGesture MoveTabGesture = new(Key.O, KeyModifiers.Control);
-    private async void OnTabShortcut(object? sender, KeyEventArgs args) {
-        if (args.KeyModifiers != KeyModifiers.Control || (args.Key != Key.F4 && args.Key != MoveTabGesture.Key) || DataContext is not MainPageViewModel vm ||
-            vm.OpenTabs.FirstOrDefault(tab => tab.IsCurrent && tab.CanCloseTab) is not { } current) return;
-        if (args.Key == MoveTabGesture.Key && TopLevel.GetTopLevel(this) is Window owner && vm.CanMoveTab(current)) {
-            args.Handled = true;
-            await vm.MoveTabAsync(current, owner);
-        } else if (args.Key == Key.F4 && vm.CloseTabCommand.CanExecute(current)) {
-            args.Handled = true;
-            vm.CloseTabCommand.Execute(current);
-        }
+    private async void OnMoveTabShortcut(object? sender, KeyEventArgs args) {
+        if (!MoveTabGesture.Matches(args) || !IsEffectivelyVisible || sender is not Window owner || DataContext is not MainPageViewModel vm) return;
+        args.Handled = true;
+        if (vm.OpenTabs.FirstOrDefault(tab => tab.IsCurrent) is { } current) await vm.MoveTabAsync(current, owner);
+    }
+
+    private void OnCloseTabShortcut(object? sender, KeyEventArgs args) {
+        if (args.KeyModifiers != KeyModifiers.Control || args.Key != Key.F4 || DataContext is not MainPageViewModel vm ||
+            vm.OpenTabs.FirstOrDefault(tab => tab.IsCurrent && tab.CanCloseTab) is not { } current || !vm.CloseTabCommand.CanExecute(current)) return;
+        args.Handled = true;
+        vm.CloseTabCommand.Execute(current);
     }
 
     private void OnTabContextRequested(object? sender, ContextRequestedEventArgs args) {

@@ -121,7 +121,10 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
         !NavigateCommand.IsRunning && !CloseTabCommand.IsRunning && !_detachedWindows.ContainsKey(tab.Target);
 
     internal async Task MoveTabAsync(Route tab, Window owner) {
-        if (!CanMoveTab(tab) || !_regions.Regions.ContainsRegionWithName("MainContent")) return;
+        if (!CanMoveTab(tab) || !_regions.Regions.ContainsRegionWithName("MainContent")) {
+            Notice = tab.CanCloseTab ? LangSource.Instance.TabMove_Unavailable : LangSource.Instance.TabMove_Home;
+            return;
+        }
         var region = _regions.Regions["MainContent"];
         Windows.DetachedTabWindow? window = null;
         Windows.SettingsAuthPage? authPage = null;
@@ -142,6 +145,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
             window.ReturnRequested += async (_, _) => await ReturnTabAsync(tab, window, owner);
             window.Closed += (_, _) => { window.Page = null; _detachedWindows.Remove(tab.Target); };
             window.Show(owner);
+            window.Activate();
             _detachedWindows.Add(tab.Target, window);
             OpenTabs.Remove(tab);
         } catch (Exception error) {
