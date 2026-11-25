@@ -27,6 +27,10 @@ public partial class MainPage : UserControl {
     public MainPage(CreateLoginPage createLoginPage) {
         _createLoginPage = createLoginPage;
         InitializeComponent();
+        SidebarHoverArea.PropertyChanged += (_, change) => {
+            if (change.Property == IsVisibleProperty && !SidebarHoverArea.IsVisible && DataContext is MainPageViewModel vm)
+                vm.Search = null;
+        };
         AttachedToVisualTree += (_, _) => {
             _shortcutWindow = TopLevel.GetTopLevel(this) as Window;
             _shortcutWindow?.AddHandler(KeyDownEvent, OnMoveTabShortcut, RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -150,7 +154,8 @@ public partial class MainPage : UserControl {
         if (target != offset) TabScroller.Offset = new Avalonia.Vector(target, 0);
     }
     internal void FocusMenuSearch() {
-        if (DataContext is MainPageViewModel vm) vm.Collapsed = false;
+        if (!MainLayoutPreference.Current.IsAside || DataContext is not MainPageViewModel vm) return;
+        vm.Collapsed = false;
         Avalonia.Threading.Dispatcher.UIThread.Post(() => MenuSearch.Focus(), Avalonia.Threading.DispatcherPriority.Loaded);
     }
 
@@ -253,10 +258,34 @@ public partial class MainPage : UserControl {
         return new Route { Title = entry.Label, FixedCaption = caption, Target = entry.Target, CanNavigate = entry.Enabled };
     }
 
+    private static PlacementMode NavigationPlacement => MainLayoutPreference.Current.Mode switch {
+        MainLayoutMode.HeaderContent => PlacementMode.Bottom,
+        MainLayoutMode.BottomContent => PlacementMode.Top,
+        _ => PlacementMode.RightEdgeAlignedTop
+    };
+
+    private void OnHorizontalSettings(object? sender, RoutedEventArgs args) => ShowHorizontalFlyout(sender, SettingsButton);
+    private void OnHorizontalAccount(object? sender, RoutedEventArgs args) => ShowHorizontalFlyout(sender, AccountButton);
+
+    private static void ShowHorizontalFlyout(object? sender, Button source) {
+        if (sender is not Button anchor || source.Flyout is not Flyout flyout) return;
+        var originalPlacement = flyout.Placement;
+        var originalOffset = flyout.HorizontalOffset;
+        flyout.Placement = NavigationPlacement;
+        flyout.HorizontalOffset = 0;
+        flyout.Closed += Restore;
+        flyout.ShowAt(anchor);
+        void Restore(object? _, EventArgs args) {
+            flyout.Closed -= Restore;
+            flyout.Placement = originalPlacement;
+            flyout.HorizontalOffset = originalOffset;
+        }
+    }
+
     private void OnCompactGroupClick(object? sender, RoutedEventArgs args) {
         if (sender is not Button { DataContext: RouteGroup group } button ||
             DataContext is not MainPageViewModel vm) return;
-        var menu = new MenuFlyout { Placement = PlacementMode.RightEdgeAlignedTop };
+        var menu = new MenuFlyout { Placement = NavigationPlacement };
         foreach (var route in group.Items.Where(route => route.Visible)) menu.Items.Add(CreateMenuItem(route, vm));
         menu.ShowAt(button);
     }

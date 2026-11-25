@@ -37,6 +37,9 @@
         </StreamGeometry>
     </UserControl.Resources>
     <UserControl.Styles>
+        <Style Selector="Button.horizontalNavIcon:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.horizontalNavIcon:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
         <Style Selector="FlyoutPresenter.settingsPanel">
             <Setter Property="Padding" Value="0" />
             <Setter Property="Background" Value="#302F31" />
@@ -108,9 +111,10 @@
     <Border Background="{DynamicResource ScaffoldBackgroundBrush}"
             CornerRadius="8"
             ClipToBounds="True">
-        <Grid ColumnDefinitions="Auto,*"
-              RowDefinitions="44,34,*">
-            <Grid x:Name="SidebarHoverArea" Grid.RowSpan="3" ZIndex="1" Margin="0,0,-17,0">
+        <Grid ColumnDefinitions="Auto,*,Auto"
+              RowDefinitions="44,Auto,Auto,*,Auto">
+            <Grid x:Name="SidebarHoverArea" Grid.RowSpan="5" ZIndex="1" Margin="0,0,-17,0"
+                  IsVisible="{Binding IsAside, Source={x:Static models:MainLayoutPreference.Current}}">
                 <Border x:Name="NavigationArea" Margin="0,0,17,0"
                         Classes.collapsed="{CompiledBinding Collapsed}"
                         ClipToBounds="True"
@@ -488,24 +492,87 @@
                     </ToggleButton>
                 </Border>
             </Grid>
+            <Border Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="{Binding NavigationRow, Source={x:Static models:MainLayoutPreference.Current}}"
+                    IsVisible="{Binding !IsAside, Source={x:Static models:MainLayoutPreference.Current}}"
+                    Background="{DynamicResource ScaffoldSidebarSurfaceBrush}" Padding="12,6" BorderThickness="0,1" BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}">
+                <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding VisibleGroups}" VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate><DataTemplate x:DataType="models:RouteGroup">
+                                <Button Classes="horizontalNavIcon" Background="Transparent" BorderThickness="0" Padding="10,5"
+                                        Click="OnCompactGroupClick" AutomationProperties.Name="{Binding Caption.Text}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <Viewbox Width="18" Height="18">
+                                            <Canvas Width="24" Height="24">
+                                                <Path Data="{Binding IconPath}" Stroke="{DynamicResource ScaffoldOnSurfaceBrush}" StrokeThickness="1.8" />
+                                            </Canvas>
+                                        </Viewbox>
+                                        <TextBlock Text="{Binding Caption.Text}" Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate></ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <Button Grid.Column="1" Classes="horizontalNavIcon" Click="OnHorizontalSettings" Background="Transparent" AutomationProperties.Name="{Binding MainPage_Settings_Title, Source={x:Static foundation:LangSource.Instance}}">
+                        <PathIcon Width="30" Height="30" Data="{StaticResource SettingsGearGeometry}" Foreground="{DynamicResource ScaffoldPrimaryBrush}" />
+                    </Button>
+                    <Button Grid.Column="2" Classes="horizontalNavIcon" Click="OnHorizontalAccount" Background="Transparent" AutomationProperties.Name="{Binding AccountMenu_Title, Source={x:Static foundation:LangSource.Instance}}">
+                        <Border Width="30" Height="30" CornerRadius="15" Background="{DynamicResource ScaffoldAvatarBackgroundBrush}">
+                            <TextBlock Text="{Binding AvatarInitial}" Foreground="{DynamicResource ScaffoldAvatarForegroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" />
+                        </Border>
+                    </Button>
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding Notice}" IsVisible="{Binding Notice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Foreground="{DynamicResource ScaffoldErrorBrush}" TextWrapping="Wrap" />
+                </Grid>
+            </Border>
+            <Border Grid.Column="1" Grid.ColumnSpan="2" CornerRadius="0,8,0,0" IsHitTestVisible="False"
+                    Classes.titleTabs="{Binding TabsInTitleBar, Source={x:Static models:MainLayoutPreference.Current}}">
+                <Border.Styles>
+                    <Style Selector="Border"><Setter Property="Background" Value="{DynamicResource ScaffoldSurfaceBrush}" /></Style>
+                    <Style Selector="Border.titleTabs"><Setter Property="Background" Value="{DynamicResource ScaffoldSurfaceContainerLowBrush}" /></Style>
+                </Border.Styles>
+            </Border>
             <Border x:Name="HeaderArea"
                     PointerPressed="OnHeaderPointerPressed"
                     Grid.Column="1"
                     Padding="24,0,0,0"
                     ClipToBounds="True"
-                    Background="{DynamicResource ScaffoldSurfaceBrush}"
+                    Background="Transparent"
                     CornerRadius="0,8,0,0">
-                <Grid ColumnDefinitions="*,Auto">
-                    <Grid x:Name="HeaderHost" Background="Transparent" />
-                    <local:WindowCaptionButtons Grid.Column="1" IsVisible="{x:Static vm:MainPageViewModel.IsDesktop}" />
-                </Grid>
+                <Grid x:Name="HeaderHost" Background="Transparent" />
+            </Border>
+            <Border Grid.Column="2">
+                <local:WindowCaptionButtons IsVisible="{x:Static vm:MainPageViewModel.IsDesktop}" />
             </Border>
 
             <Border x:Name="BreadcrumbArea"
-                    Grid.Row="1"
-                    Grid.Column="1"
-                    Padding="8,2,8,0"
+                    Grid.Row="{Binding TabRow, Source={x:Static models:MainLayoutPreference.Current}}"
+                    Grid.Column="1" Grid.ColumnSpan="{Binding TabColumnSpan, Source={x:Static models:MainLayoutPreference.Current}}"
+                    Classes.bottomTabs="{Binding TabsAtBottom, Source={x:Static models:MainLayoutPreference.Current}}"
+                    Classes.titleTabs="{Binding TabsInTitleBar, Source={x:Static models:MainLayoutPreference.Current}}"
                     Background="{DynamicResource ScaffoldSurfaceContainerLowBrush}">
+                <Border.Styles>
+                    <Style Selector="Border#BreadcrumbArea">
+                        <Setter Property="Padding" Value="8,2,8,0" />
+                    </Style>
+                    <Style Selector="Border#BreadcrumbArea:not(.titleTabs)">
+                        <Setter Property="Height" Value="34" />
+                    </Style>
+                    <Style Selector="Border#BreadcrumbArea.titleTabs">
+                        <Setter Property="Padding" Value="8,0" />
+                        <Setter Property="HorizontalAlignment" Value="Left" />
+                    </Style>
+                    <Style Selector="Border#BreadcrumbArea.titleTabs Grid#TabStripContent">
+                        <Setter Property="VerticalAlignment" Value="Bottom" />
+                    </Style>
+                    <Style Selector="Border#BreadcrumbArea.bottomTabs">
+                        <Setter Property="Padding" Value="8,0,8,2" />
+                        <Setter Property="CornerRadius" Value="0,0,8,0" />
+                    </Style>
+                    <Style Selector="Border#BreadcrumbArea.bottomTabs local|MorphingTabIndicator">
+                        <Setter Property="RenderTransform" Value="scale(1,-1)" />
+                    </Style>
+                </Border.Styles>
                 <ScrollViewer x:Name="TabScroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" AllowAutoHide="False">
                     <ScrollViewer.Resources>
                         <ControlTheme x:Key="TabScrollThumb" TargetType="Thumb">
@@ -540,7 +607,7 @@
                             </Grid>
                         </ControlTemplate>
                     </ScrollViewer.Template>
-                    <Grid>
+                    <Grid x:Name="TabStripContent">
                     <local:MorphingTabIndicator x:Name="TabIndicator" IsHitTestVisible="False" Fill="{DynamicResource ScaffoldSurfaceBrush}" />
                     <ItemsControl x:Name="WorkspaceTabs" Margin="6,0" ItemsSource="{Binding OpenTabs}">
                         <ItemsControl.Resources>
@@ -590,10 +657,13 @@
             </Border>
 
             <Border x:Name="ContentArea"
-                    Grid.Row="2"
-                    Grid.Column="1"
-                    Background="{DynamicResource ScaffoldSurfaceBrush}"
-                    CornerRadius="0,0,8,0">
+                    Classes.bottomTabs="{Binding TabsAtBottom, Source={x:Static models:MainLayoutPreference.Current}}"
+                    Grid.Row="3"
+                    Grid.Column="1" Grid.ColumnSpan="2"
+                    Background="{DynamicResource ScaffoldSurfaceBrush}">
+                <Border.Styles>
+                    <Style Selector="Border#ContentArea:not(.bottomTabs)"><Setter Property="CornerRadius" Value="0,0,8,0" /></Style>
+                </Border.Styles>
                 <VisualLayerManager x:Name="WorkspaceContent" EnableAdornerLayer="True">
                     <Grid>
                     <ContentControl x:Name="WorkspaceHost" Padding="0" ClipToBounds="True" HorizontalContentAlignment="Stretch"
@@ -609,7 +679,7 @@
                     </Grid>
                 </VisualLayerManager>
             </Border>
-            <ursa:OverlayDialogHost HostId="MainDialogs" Grid.ColumnSpan="2" Grid.RowSpan="3" ZIndex="1000" />
+            <ursa:OverlayDialogHost HostId="MainDialogs" Grid.ColumnSpan="3" Grid.RowSpan="5" ZIndex="1000" />
         </Grid>
     </Border>
 </UserControl>

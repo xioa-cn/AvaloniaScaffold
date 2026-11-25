@@ -1,6 +1,7 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:foundation="using:Scaffold.Foundation.Views"
+             xmlns:models="using:Scaffold.Foundation.Views.Models"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
@@ -92,6 +93,17 @@
                     <Viewbox Grid.Column="1" Width="78" Height="78" Margin="0,16,22,16" VerticalAlignment="Center" Opacity="0.16" IsHitTestVisible="False">
                         <Path Width="48" Height="48" Stroke="{DynamicResource ScaffoldOnPrimaryContainerBrush}" StrokeThickness="1.5" Data="M24,3 C11,3 3,12 3,24 C3,36 12,45 24,45 C30,45 33,41 30,37 C27,33 29,30 34,30 H37 C43,30 45,26 45,21 C45,11 36,3 24,3 Z M12,22 A2.5,2.5 0 1 0 17,22 A2.5,2.5 0 1 0 12,22 Z M19,13 A2.5,2.5 0 1 0 24,13 A2.5,2.5 0 1 0 19,13 Z M31,15 A2.5,2.5 0 1 0 36,15 A2.5,2.5 0 1 0 31,15 Z" />
                     </Viewbox>
+                </Grid>
+            </Border>
+            <Border Classes="card">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock Classes="section" VerticalAlignment="Center" Text="{Binding Layout_Title, Source={x:Static foundation:LangSource.Instance}}" />
+                    <ComboBox Grid.Column="1" MinWidth="180" SelectedIndex="{Binding SelectedIndex, Source={x:Static models:MainLayoutPreference.Current}, Mode=TwoWay}"
+                              AutomationProperties.Name="{Binding Layout_Title, Source={x:Static foundation:LangSource.Instance}}">
+                        <ComboBoxItem Content="{Binding Layout_Aside, Source={x:Static foundation:LangSource.Instance}}" />
+                        <ComboBoxItem Content="{Binding Layout_Header, Source={x:Static foundation:LangSource.Instance}}" />
+                        <ComboBoxItem Content="{Binding Layout_Bottom, Source={x:Static foundation:LangSource.Instance}}" />
+                    </ComboBox>
                 </Grid>
             </Border>
             <Grid x:Name="Workspace" ColumnDefinitions="*,0" RowDefinitions="Auto,Auto">

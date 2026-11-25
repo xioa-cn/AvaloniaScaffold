@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:foundation="using:Scaffold.Foundation.Views"
              xmlns:local="using:Scaffold.Foundation.Views.Windows"
+             xmlns:models="using:Scaffold.Foundation.Views.Models"
              xmlns:foundationVm="using:Scaffold.Foundation.Views.ViewModels"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -31,7 +32,7 @@
                 <TextBlock MaxWidth="430" HorizontalAlignment="Left" FontSize="17" TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}"
                            Text="{CompiledBinding Welcome_Intro, Source={x:Static foundation:LangSource.Instance}}" />
                 <WrapPanel Margin="0,4,0,0">
-                    <Button Click="Start" MinHeight="40" Padding="20,8" CornerRadius="6" Margin="0,0,10,6" Background="{DynamicResource ScaffoldPrimaryBrush}" Foreground="{DynamicResource ScaffoldOnPrimaryBrush}"
+                    <Button Click="Start" IsVisible="{CompiledBinding IsAside, Source={x:Static models:MainLayoutPreference.Current}}" MinHeight="40" Padding="20,8" CornerRadius="6" Margin="0,0,10,6" Background="{DynamicResource ScaffoldPrimaryBrush}" Foreground="{DynamicResource ScaffoldOnPrimaryBrush}"
                             Content="{CompiledBinding Welcome_Start, Source={x:Static foundation:LangSource.Instance}}" />
                     <Button Click="Demo" IsVisible="{Binding WelcomeDemo, x:DataType=foundationVm:MainPageViewModel, Converter={x:Static ObjectConverters.IsNotNull}}" MinHeight="40" Padding="20,8" CornerRadius="6" Margin="0,0,0,6" BorderThickness="1" BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}"
                             Content="{CompiledBinding Welcome_Demo, Source={x:Static foundation:LangSource.Instance}}" />
