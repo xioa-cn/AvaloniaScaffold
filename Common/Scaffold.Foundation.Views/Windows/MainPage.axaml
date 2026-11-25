@@ -445,93 +445,7 @@
                     CornerRadius="0,8,0,0">
                 <Grid ColumnDefinitions="*,Auto">
                     <Grid x:Name="HeaderHost" Background="Transparent" />
-                    <StackPanel Grid.Column="1" Orientation="Horizontal"
-                                IsVisible="{x:Static vm:MainPageViewModel.IsDesktop}">
-                        <StackPanel.Styles>
-                            <Style Selector=":is(Button)">
-                                <Setter Property="Width" Value="46" />
-                                <Setter Property="VerticalAlignment" Value="Stretch" />
-                                <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnSurfaceBrush}" />
-                                <Setter Property="Background" Value="Transparent" />
-                                <Setter Property="Template">
-                                    <ControlTemplate>
-                                        <ContentPresenter Name="PART_ContentPresenter"
-                                                          Content="{TemplateBinding Content}"
-                                                          Background="{TemplateBinding Background}"
-                                                          Foreground="{TemplateBinding Foreground}"
-                                                          HorizontalContentAlignment="Center"
-                                                          VerticalContentAlignment="Center" />
-                                    </ControlTemplate>
-                                </Setter>
-                                <Setter Property="Padding" Value="0" />
-                                <Setter Property="HorizontalContentAlignment" Value="Center" />
-                                <Setter Property="VerticalContentAlignment" Value="Center" />
-                            </Style>
-                            <Style Selector=":is(Button):pointerover">
-                                <Setter Property="Background" Value="{DynamicResource ScaffoldSurfaceVariantBrush}" />
-                            </Style>
-                            <Style Selector=":is(Button):pressed">
-                                <Setter Property="Background" Value="{DynamicResource ScaffoldSecondaryContainerBrush}" />
-                            </Style>
-                            <Style Selector="ToggleButton:checked">
-                                <Setter Property="Background" Value="{DynamicResource ScaffoldPrimaryContainerBrush}" />
-                                <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
-                            </Style>
-                            <Style Selector="ToggleButton:checked:pointerover">
-                                <Setter Property="Background" Value="{DynamicResource ScaffoldPrimaryBrush}" />
-                                <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnPrimaryBrush}" />
-                            </Style>
-                            <Style Selector="PathIcon">
-                                <Setter Property="Width" Value="14" />
-                                <Setter Property="Height" Value="14" />
-                            </Style>
-                        </StackPanel.Styles>
-                        <ToggleButton
-                            AutomationProperties.Name="{CompiledBinding MainWindow_PinWindow, Source={x:Static foundation:LangSource.Instance}}"
-                            ToolTip.Tip="{CompiledBinding MainWindow_TogglePinWindow, Source={x:Static foundation:LangSource.Instance}}"
-                            IsChecked="{CompiledBinding $parent[Window].Topmost, Mode=TwoWay}">
-                            <PathIcon Foreground="{CompiledBinding $parent[ToggleButton].Foreground}"
-                                      Data="M4,1 H12 V3 H11 V7 L13,9 V10 H9 V14 L8,16 L7,14 V10 H3 V9 L5,7 V3 H4 Z" />
-                        </ToggleButton>
-                        <Button
-                            AutomationProperties.Name="{CompiledBinding MainWindow_ToggleFullScreen, Source={x:Static foundation:LangSource.Instance}}"
-                            ToolTip.Tip="{CompiledBinding MainWindow_ToggleFullScreen, Source={x:Static foundation:LangSource.Instance}}"
-                            Click="OnFullScreenClick">
-                            <PathIcon
-                                Data="M0,0 H5 V1.5 H1.5 V5 H0 Z M9,0 H14 V5 H12.5 V1.5 H9 Z M14,9 V14 H9 V12.5 H12.5 V9 Z M5,14 H0 V9 H1.5 V12.5 H5 Z" />
-                        </Button>
-                        <Button
-                            AutomationProperties.Name="{CompiledBinding MainWindow_Minimize, Source={x:Static foundation:LangSource.Instance}}"
-                            ToolTip.Tip="{CompiledBinding MainWindow_Minimize, Source={x:Static foundation:LangSource.Instance}}"
-                            Click="OnMinimizeClick">
-                            <PathIcon Height="1.5" Data="M0,0 H14 V1.5 H0 Z" />
-                        </Button>
-                        <Button Click="OnMaximizeClick">
-                            <Button.Styles>
-                                <Style Selector="Button">
-                                    <Setter Property="AutomationProperties.Name"
-                                            Value="{CompiledBinding MainWindow_Maximize, Source={x:Static foundation:LangSource.Instance}}" />
-                                    <Setter Property="ToolTip.Tip"
-                                            Value="{CompiledBinding MainWindow_Maximize, Source={x:Static foundation:LangSource.Instance}}" />
-                                </Style>
-                                <Style Selector=":is(Window)[WindowState=Maximized] Button">
-                                    <Setter Property="AutomationProperties.Name"
-                                            Value="{CompiledBinding MainWindow_RestoreWindow, Source={x:Static foundation:LangSource.Instance}}" />
-                                    <Setter Property="ToolTip.Tip"
-                                            Value="{CompiledBinding MainWindow_RestoreWindow, Source={x:Static foundation:LangSource.Instance}}" />
-                                </Style>
-                                <Style Selector="PathIcon">
-                                    <Setter Property="Data" Value="M0,0 H14 V14 H0 Z M1.5,1.5 V12.5 H12.5 V1.5 Z" />
-                                </Style>
-                                <Style Selector=":is(Window)[WindowState=Maximized] PathIcon">
-                                    <Setter Property="Data"
-                                            Value="M3,0 H14 V11 H12.5 V1.5 H3 Z M0,3 H11 V14 H0 Z M1.5,4.5 V12.5 H9.5 V4.5 Z" />
-                                </Style>
-                            </Button.Styles>
-                            <PathIcon />
-                        </Button>
-                        <local:WindowCloseButton Click="OnCloseClick" />
-                    </StackPanel>
+                    <local:WindowCaptionButtons Grid.Column="1" IsVisible="{x:Static vm:MainPageViewModel.IsDesktop}" />
                 </Grid>
             </Border>
 
@@ -595,7 +509,7 @@
                         <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="models:Route">
-                                <Border Classes="workspaceTab" Classes.current="{Binding IsCurrent}" Background="Transparent" Padding="2,0" LayoutUpdated="OnWorkspaceTabLayoutUpdated">
+                                <Border Classes="workspaceTab" Classes.current="{Binding IsCurrent}" Background="Transparent" Padding="2,0" LayoutUpdated="OnWorkspaceTabLayoutUpdated" ContextRequested="OnTabContextRequested">
                                     <Border.Styles>
                                         <Style Selector="Button.tabClose"><Setter Property="IsVisible" Value="False" /></Style>
                                         <Style Selector="Border.workspaceTab.current Button.tabClose, Border.workspaceTab:pointerover Button.tabClose"><Setter Property="IsVisible" Value="True" /></Style>

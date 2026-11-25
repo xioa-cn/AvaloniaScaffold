@@ -1,5 +1,6 @@
 ﻿{
-  "Workspace": { "CloseTab": "Close tab" },
+  "DetachedTab": { "Return": "Return to main window" },
+  "Workspace": { "CloseTab": "Close tab", "Close": "_Close", "CloseOthers": "Close _other tabs", "CloseAll": "Close _all tabs", "CloseUnmodified": "Close _unmodified tabs", "CloseLeft": "Close tabs to the left", "CloseRight": "Close tabs to the right", "MoveToWindow": "Move to new window" },
   "NotificationButtons": { "OK": "OK", "Cancel": "Cancel", "Yes": "Yes", "No": "No" },
   "NotificationDemo": { "Intro": "Choose a notification style and severity, then send a sample message.", "Kind": "Style", "Level": "Severity", "Message": "Message", "Sample": "This is a sample notification.", "Buttons": "Show action buttons", "ButtonOptions": "Button combination", "Send": "Send sample notification", "Result": "Result:" },
   "ModuleEditor": { "Title": "Module configuration", "Hint": "Edit startup modules. Restart the application to apply changes.", "Saved": "Configuration saved. Restart to apply changes.", "Conflict": "The file changed on disk. Copy your edits before reloading.", "Dirty": "Unsaved changes" },

@@ -20,16 +20,62 @@ namespace Scaffold.Foundation.Views.Windows;
 [Component]
 [ScaffoldView<MainPageViewModel>(nameof(MainPageViewModel))]
 public partial class MainPage : UserControl {
-    private WindowState _stateBeforeFullScreen = WindowState.Normal;
 
     [ScaffoldConstructor(ServiceType = typeof(Control), ServiceKeyed = nameof(MainPage))]
     public MainPage(IServiceProvider services) {
         _services = services;
         InitializeComponent();
+        AddHandler(KeyDownEvent, OnTabShortcut, RoutingStrategies.Tunnel);
         BreadcrumbArea.AddHandler(PointerWheelChangedEvent, OnTabWheel, RoutingStrategies.Tunnel);
     }
 
     private readonly IServiceProvider _services;
+    private static readonly KeyGesture MoveTabGesture = new(Key.O, KeyModifiers.Control);
+    private async void OnTabShortcut(object? sender, KeyEventArgs args) {
+        if (args.KeyModifiers != KeyModifiers.Control || (args.Key != Key.F4 && args.Key != MoveTabGesture.Key) || DataContext is not MainPageViewModel vm ||
+            vm.OpenTabs.FirstOrDefault(tab => tab.IsCurrent && tab.CanCloseTab) is not { } current) return;
+        if (args.Key == MoveTabGesture.Key && TopLevel.GetTopLevel(this) is Window owner && vm.CanMoveTab(current)) {
+            args.Handled = true;
+            await vm.MoveTabAsync(current, owner);
+        } else if (args.Key == Key.F4 && vm.CloseTabCommand.CanExecute(current)) {
+            args.Handled = true;
+            vm.CloseTabCommand.Execute(current);
+        }
+    }
+
+    private void OnTabContextRequested(object? sender, ContextRequestedEventArgs args) {
+        if (sender is not Border { DataContext: Route anchor } tab || DataContext is not MainPageViewModel vm) return;
+        var menu = new ContextMenu { Placement = PlacementMode.Pointer };
+        var lang = LangSource.Instance;
+        Add(lang.Workspace_Close, route => route == anchor, new KeyGesture(Key.F4, KeyModifiers.Control));
+        Add(lang.Workspace_CloseOthers, route => route != anchor);
+        Add(lang.Workspace_CloseAll, _ => true);
+        Add(lang.Workspace_CloseUnmodified, vm.IsTabUnmodified);
+        Add(lang.Workspace_CloseLeft, route => vm.OpenTabs.IndexOf(route) < vm.OpenTabs.IndexOf(anchor));
+        Add(lang.Workspace_CloseRight, route => vm.OpenTabs.IndexOf(route) > vm.OpenTabs.IndexOf(anchor));
+        menu.Items.Add(new Separator());
+        var owner = TopLevel.GetTopLevel(this) as Window;
+        var move = new MenuItem { Header = lang.Workspace_MoveToWindow, InputGesture = MoveTabGesture, IsEnabled = owner != null && vm.CanMoveTab(anchor) };
+        move.Click += async (_, _) => {
+            if (owner != null) await vm.MoveTabAsync(anchor, owner);
+        };
+        menu.Items.Add(move);
+        args.Handled = true;
+        menu.Open(tab);
+
+        void Add(string header, Func<Route, bool> matches, KeyGesture? gesture = null) {
+            bool Eligible(Route route) => route.CanCloseTab && matches(route);
+            var item = new MenuItem { Header = header, InputGesture = gesture, IsEnabled = vm.OpenTabs.Any(Eligible) };
+            item.Click += async (_, _) => {
+                if (!vm.OpenTabs.Contains(anchor)) return;
+                foreach (var target in vm.OpenTabs.Where(Eligible).OrderBy(route => route.IsCurrent).ToArray()) {
+                    if (vm.CloseTabCommand.CanExecute(target)) await vm.CloseTabCommand.ExecuteAsync(target);
+                }
+            };
+            menu.Items.Add(item);
+        }
+    }
+
     private void OnTabWheel(object? sender, PointerWheelEventArgs args) {
         if (args.Delta.X != 0 || args.Delta.Y == 0 || args.KeyModifiers != KeyModifiers.None) return;
         var maximum = TabScroller.ScrollBarMaximum.X;
@@ -196,29 +242,6 @@ public partial class MainPage : UserControl {
         }
     }
 
-    private void OnMinimizeClick(object? sender, RoutedEventArgs args) {
-        if (TopLevel.GetTopLevel(this) is Window window) window.WindowState = WindowState.Minimized;
-    }
-
-    private void OnMaximizeClick(object? sender, RoutedEventArgs args) {
-        if (TopLevel.GetTopLevel(this) is Window window) {
-            window.WindowState =
-                window.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
-        }
-    }
-
-    private void OnFullScreenClick(object? sender, RoutedEventArgs args) {
-        if (TopLevel.GetTopLevel(this) is not Window window) return;
-        if (window.WindowState == WindowState.FullScreen) {
-            window.WindowState = _stateBeforeFullScreen;
-        }
-        else {
-            _stateBeforeFullScreen = window.WindowState;
-            window.WindowState = WindowState.FullScreen;
-        }
-    }
-
-    private void OnCloseClick(object? sender, RoutedEventArgs args) => (TopLevel.GetTopLevel(this) as Window)?.Close();
 }
 
 public sealed record SettingsMenuEntry(

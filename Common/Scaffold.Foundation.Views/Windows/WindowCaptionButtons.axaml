@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:Scaffold.Foundation.Views.Windows" xmlns:foundation="using:Scaffold.Foundation.Views"
+             x:Class="Scaffold.Foundation.Views.Windows.WindowCaptionButtons">
+    <StackPanel Orientation="Horizontal">
+        <StackPanel.Styles>
+            <StyleInclude Source="/Windows/WindowCaptionStyles.axaml" />
+        </StackPanel.Styles>
+        <ToggleButton
+            AutomationProperties.Name="{CompiledBinding MainWindow_PinWindow, Source={x:Static foundation:LangSource.Instance}}"
+            ToolTip.Tip="{CompiledBinding MainWindow_TogglePinWindow, Source={x:Static foundation:LangSource.Instance}}"
+            IsChecked="{CompiledBinding $parent[Window].Topmost, Mode=TwoWay}">
+            <PathIcon Foreground="{CompiledBinding $parent[ToggleButton].Foreground}"
+                      Data="M4,1 H12 V3 H11 V7 L13,9 V10 H9 V14 L8,16 L7,14 V10 H3 V9 L5,7 V3 H4 Z" />
+        </ToggleButton>
+        <Button
+            AutomationProperties.Name="{CompiledBinding MainWindow_ToggleFullScreen, Source={x:Static foundation:LangSource.Instance}}"
+            ToolTip.Tip="{CompiledBinding MainWindow_ToggleFullScreen, Source={x:Static foundation:LangSource.Instance}}"
+            Click="OnFullScreenClick">
+            <PathIcon
+                Data="M0,0 H5 V1.5 H1.5 V5 H0 Z M9,0 H14 V5 H12.5 V1.5 H9 Z M14,9 V14 H9 V12.5 H12.5 V9 Z M5,14 H0 V9 H1.5 V12.5 H5 Z" />
+        </Button>
+        <Button
+            AutomationProperties.Name="{CompiledBinding MainWindow_Minimize, Source={x:Static foundation:LangSource.Instance}}"
+            ToolTip.Tip="{CompiledBinding MainWindow_Minimize, Source={x:Static foundation:LangSource.Instance}}"
+            Click="OnMinimizeClick">
+            <PathIcon Height="1.5" Data="M0,0 H14 V1.5 H0 Z" />
+        </Button>
+        <Button Classes="maximize" Click="OnMaximizeClick">
+            <PathIcon />
+        </Button>
+        <local:WindowCloseButton Click="OnCloseClick" />
+    </StackPanel>
+</UserControl>

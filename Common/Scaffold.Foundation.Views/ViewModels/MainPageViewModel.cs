@@ -26,6 +26,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     [Inject] [FromContainer] private readonly NavigationRegistry _navigation;
     private RouteGroup[] _groups = [];
     private Route? _current;
+    private readonly Dictionary<string, Window> _detachedWindows = [];
     private readonly Route _home = new() { Title = "Workspace", Target = nameof(Windows.Welcome), CanNavigate = true,
         FixedCaption = PageCaption.Bind(nameof(LangSource.Welcome_Title), lang => lang.Welcome_Title) };
     public ObservableCollection<Route> OpenTabs { get; } = [];
@@ -88,6 +89,11 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
             return;
         }
         if (!item.Allowed || !item.CanNavigate) return;
+        if (_detachedWindows.TryGetValue(item.Target, out var window)) {
+            if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
+            window.Activate();
+            return;
+        }
         if (item.Target == _current?.Target) return;
         var result = await _regions.RequestNavigateAsync("MainContent", item.Target);
         if (result.Result == true) {
@@ -99,6 +105,75 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
             item.IsCurrent = true;
             Notice = null;
         } else Notice = result.Error?.Message;
+    }
+
+    internal bool CanMoveTab(Route tab) => tab.CanCloseTab && tab.Allowed && OpenTabs.Contains(tab) &&
+        !NavigateCommand.IsRunning && !CloseTabCommand.IsRunning && !_detachedWindows.ContainsKey(tab.Target);
+
+    internal async Task MoveTabAsync(Route tab, Window owner) {
+        if (!CanMoveTab(tab) || !_regions.Regions.ContainsRegionWithName("MainContent")) return;
+        var region = _regions.Regions["MainContent"];
+        Windows.DetachedTabWindow? window = null;
+        Windows.SettingsAuthPage? authPage = null;
+        try {
+            if (region.GetView(tab.Target) is not Control page) return;
+            authPage = _current == tab ? page as Windows.SettingsAuthPage : null;
+            if (authPage != null) authPage.IsMovingBetweenWindows = true;
+            if (_current == tab) {
+                var index = OpenTabs.IndexOf(tab);
+                await NavigateCommand.ExecuteAsync(OpenTabs[index == OpenTabs.Count - 1 ? index - 1 : index + 1]);
+                if (_current == tab || !CanMoveTab(tab)) return;
+            }
+            owner.UpdateLayout();
+            window = new Windows.DetachedTabWindow { Width = owner.ClientSize.Width, Height = owner.ClientSize.Height,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner, RequestedThemeVariant = owner.ActualThemeVariant };
+            window.Bind(Window.TitleProperty, new Avalonia.Data.Binding(nameof(PageCaption.Text)) { Source = tab.Caption });
+            window.Page = page;
+            window.ReturnRequested += async (_, _) => await ReturnTabAsync(tab, window, owner);
+            window.Closed += (_, _) => { window.Page = null; _detachedWindows.Remove(tab.Target); };
+            window.Show(owner);
+            _detachedWindows.Add(tab.Target, window);
+            OpenTabs.Remove(tab);
+        } catch (Exception error) {
+            window?.Close();
+            Notice = error.Message;
+        } finally {
+            if (authPage != null) authPage.IsMovingBetweenWindows = false;
+        }
+    }
+
+    private async Task ReturnTabAsync(Route tab, Windows.DetachedTabWindow window, Window owner) {
+        if (window.Page is not { } page || !tab.Allowed || NavigateCommand.IsRunning || CloseTabCommand.IsRunning) return;
+        var authPage = page as Windows.SettingsAuthPage;
+        if (authPage != null) authPage.IsMovingBetweenWindows = true;
+        try {
+            window.Page = null;
+            window.UpdateLayout();
+            _detachedWindows.Remove(tab.Target);
+            await NavigateCommand.ExecuteAsync(tab);
+            if (_current == tab) {
+                window.Close();
+                if (owner.WindowState == WindowState.Minimized) owner.WindowState = WindowState.Normal;
+                owner.Activate();
+            }
+        } catch (Exception error) {
+            Notice = error.Message;
+        } finally {
+            if (_current != tab && window.IsVisible) {
+                window.Page = page;
+                _detachedWindows[tab.Target] = window;
+            }
+            if (authPage != null) authPage.IsMovingBetweenWindows = false;
+        }
+    }
+
+    internal bool IsTabUnmodified(Route tab) {
+        if (!_regions.Regions.ContainsRegionWithName("MainContent")) return false;
+        try {
+            var view = _regions.Regions["MainContent"].GetView(tab.Target);
+            return view is not ITabEditState { HasChanges: true } &&
+                   view is not StyledElement { DataContext: ITabEditState { HasChanges: true } };
+        } catch (KeyNotFoundException) { return true; }
     }
 
     [RelayCommand]
@@ -143,6 +218,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     }
 
     private void ResetTabs() {
+        foreach (var window in _detachedWindows.Values.ToArray()) window.Close();
         if (_current != null) _current.IsCurrent = false;
         OpenTabs.Clear();
         OpenTabs.Add(_home);

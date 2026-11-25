@@ -12,7 +12,7 @@ using Scaffold.DiProvider.Gen;
 namespace Scaffold.Foundation.Views.ViewModels;
 
 [Component]
-public partial class SettingsAuthViewModel : ViewModelBase {
+public partial class SettingsAuthViewModel : ViewModelBase, ITabEditState {
     private readonly IAuthorizationGradeService _grades;
     private JsonArray? _original;
     private readonly Dictionary<NavigationDraft, SettingPage> _pages = [];

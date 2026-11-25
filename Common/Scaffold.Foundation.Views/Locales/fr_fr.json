@@ -1,5 +1,6 @@
 ﻿{
-  "Workspace": { "CloseTab": "Fermer l’onglet" },
+  "DetachedTab": { "Return": "Replacer dans la fenêtre principale" },
+  "Workspace": { "CloseTab": "Fermer l’onglet", "Close": "_Fermer", "CloseOthers": "Fermer les _autres onglets", "CloseAll": "Fermer _tous les onglets", "CloseUnmodified": "Fermer les onglets non _modifiés", "CloseLeft": "Fermer les onglets à gauche", "CloseRight": "Fermer les onglets à droite", "MoveToWindow": "Déplacer vers une nouvelle fenêtre" },
   "NotificationButtons": { "OK": "OK", "Cancel": "Annuler", "Yes": "Oui", "No": "Non" },
   "NotificationDemo": { "Intro": "Choisissez le type et le niveau de notification, puis envoyez un message de démonstration.", "Kind": "Type", "Level": "Niveau", "Message": "Message", "Sample": "Ceci est une notification de démonstration.", "Buttons": "Afficher les boutons d’action", "ButtonOptions": "Combinaison de boutons", "Send": "Envoyer la notification", "Result": "Résultat :" },
   "ModuleEditor": { "Title": "Configuration des modules", "Hint": "Modifiez les modules de démarrage. Redémarrez pour appliquer les changements.", "Saved": "Configuration enregistrée. Redémarrez pour appliquer les changements.", "Conflict": "Le fichier a changé sur le disque. Copiez vos modifications avant de recharger.", "Dirty": "Modifications non enregistrées" },

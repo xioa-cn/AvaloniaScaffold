@@ -16,12 +16,13 @@ namespace Scaffold.Foundation.Views.Windows;
 [Component]
 [ScaffoldView<SettingsAuthViewModel>(nameof(SettingsAuthViewModel))]
 public partial class SettingsAuthPage : UserControl {
+    internal bool IsMovingBetweenWindows { get; set; }
     [ScaffoldConstructor(ServiceType = typeof(Control), ServiceKeyed = nameof(SettingsAuthPage),
         ServiceLifetime = ServiceLifetime.Transient)]
     public SettingsAuthPage() {
         InitializeComponent();
-        AttachedToVisualTree += (_, _) => { Online.Shared.UserChanged += Refresh; Refresh(); };
-        DetachedFromVisualTree += (_, _) => { Online.Shared.UserChanged -= Refresh; (DataContext as SettingsAuthViewModel)?.Clear(); };
+        AttachedToVisualTree += (_, _) => { Online.Shared.UserChanged += Refresh; if (!IsMovingBetweenWindows) Refresh(); };
+        DetachedFromVisualTree += (_, _) => { Online.Shared.UserChanged -= Refresh; if (!IsMovingBetweenWindows) (DataContext as SettingsAuthViewModel)?.Clear(); };
     }
 
     private void Refresh() {

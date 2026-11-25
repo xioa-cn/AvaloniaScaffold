@@ -1,0 +1,58 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:foundation="using:Scaffold.Foundation.Views">
+    <Style Selector=":is(Button)">
+        <Setter Property="Width" Value="46" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnSurfaceBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ContentPresenter Name="PART_ContentPresenter"
+                                  Content="{TemplateBinding Content}"
+                                  Background="{TemplateBinding Background}"
+                                  Foreground="{TemplateBinding Foreground}"
+                                  HorizontalContentAlignment="Center"
+                                  VerticalContentAlignment="Center" />
+            </ControlTemplate>
+        </Setter>
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector=":is(Button):pointerover">
+        <Setter Property="Background" Value="{DynamicResource ScaffoldSurfaceVariantBrush}" />
+    </Style>
+    <Style Selector=":is(Button):pressed">
+        <Setter Property="Background" Value="{DynamicResource ScaffoldSecondaryContainerBrush}" />
+    </Style>
+    <Style Selector="ToggleButton:checked">
+        <Setter Property="Background" Value="{DynamicResource ScaffoldPrimaryContainerBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
+    </Style>
+    <Style Selector="ToggleButton:checked:pointerover">
+        <Setter Property="Background" Value="{DynamicResource ScaffoldPrimaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ScaffoldOnPrimaryBrush}" />
+    </Style>
+    <Style Selector="PathIcon">
+        <Setter Property="Width" Value="14" />
+        <Setter Property="Height" Value="14" />
+    </Style>
+    <Style Selector="Button.maximize">
+        <Setter Property="AutomationProperties.Name"
+                Value="{CompiledBinding MainWindow_Maximize, Source={x:Static foundation:LangSource.Instance}}" />
+        <Setter Property="ToolTip.Tip"
+                Value="{CompiledBinding MainWindow_Maximize, Source={x:Static foundation:LangSource.Instance}}" />
+    </Style>
+    <Style Selector=":is(Window)[WindowState=Maximized] Button.maximize">
+        <Setter Property="AutomationProperties.Name"
+                Value="{CompiledBinding MainWindow_RestoreWindow, Source={x:Static foundation:LangSource.Instance}}" />
+        <Setter Property="ToolTip.Tip"
+                Value="{CompiledBinding MainWindow_RestoreWindow, Source={x:Static foundation:LangSource.Instance}}" />
+    </Style>
+    <Style Selector="Button.maximize PathIcon">
+        <Setter Property="Data" Value="M0,0 H14 V14 H0 Z M1.5,1.5 V12.5 H12.5 V1.5 Z" />
+    </Style>
+    <Style Selector=":is(Window)[WindowState=Maximized] Button.maximize PathIcon">
+        <Setter Property="Data"
+                Value="M3,0 H14 V11 H12.5 V1.5 H3 Z M0,3 H11 V14 H0 Z M1.5,4.5 V12.5 H9.5 V4.5 Z" />
+    </Style>
+</Styles>

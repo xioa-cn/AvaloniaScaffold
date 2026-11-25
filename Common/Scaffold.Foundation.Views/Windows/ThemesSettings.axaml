@@ -11,6 +11,28 @@
              x:Class="Scaffold.Foundation.Views.Windows.ThemesSettings"
              x:DataType="vm:ThemesViewModel" x:CompileBindings="True">
     <UserControl.Styles>
+        <Style Selector="ColorView#SeedPicker /template/ ColorSlider#ColorSpectrumThirdComponentSlider">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel Background="Transparent">
+                        <Border Height="12" CornerRadius="6" VerticalAlignment="Center">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                                    <GradientStop Offset="0" Color="Red" /><GradientStop Offset="0.166667" Color="Yellow" />
+                                    <GradientStop Offset="0.333333" Color="Lime" /><GradientStop Offset="0.5" Color="Cyan" />
+                                    <GradientStop Offset="0.666667" Color="Blue" /><GradientStop Offset="0.833333" Color="Magenta" />
+                                    <GradientStop Offset="1" Color="Red" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <Track Name="PART_Track" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                               Orientation="Horizontal" Value="{TemplateBinding Value, Mode=TwoWay}">
+                            <Track.Thumb><Thumb Width="14" Height="14" Theme="{DynamicResource ColorSliderThumbTheme}" /></Track.Thumb>
+                        </Track>
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+        </Style>
         <Style Selector="ColorView#SeedPicker /template/ ColorSpectrum">
             <Setter Property="Template">
                 <ControlTemplate>
@@ -100,6 +122,7 @@
                     <TextBlock Text="{CompiledBinding ThemesSettings_InvalidSeed, Source={x:Static foundation:LangSource.Instance}}" IsVisible="{Binding HasError}" TextWrapping="Wrap"
                                Foreground="{DynamicResource ScaffoldErrorBrush}" />
                     <ColorView x:Name="SeedPicker" Theme="{DynamicResource SimpleColorView}" HorizontalAlignment="Stretch"
+                               ColorSpectrumComponents="SaturationValue"
                                Color="{Binding SeedColor, Mode=TwoWay}" IsAlphaEnabled="False" IsAlphaVisible="False"
                                AutomationProperties.Name="{CompiledBinding ThemesSettings_SeedPicker, Source={x:Static foundation:LangSource.Instance}}" />
                     <ComboBox ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset, Mode=TwoWay}"

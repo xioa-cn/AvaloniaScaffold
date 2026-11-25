@@ -1,5 +1,6 @@
 ﻿{
-  "Workspace": { "CloseTab": "关闭标签页" },
+  "DetachedTab": { "Return": "弹回主窗口" },
+  "Workspace": { "CloseTab": "关闭标签页", "Close": "关闭(_C)", "CloseOthers": "关闭其他标签页(_O)", "CloseAll": "关闭所有标签页(_A)", "CloseUnmodified": "关闭未修改标签页(_U)", "CloseLeft": "关闭左侧标签页", "CloseRight": "关闭右侧标签页", "MoveToWindow": "移动到新窗口" },
   "NotificationButtons": { "OK": "确定", "Cancel": "取消", "Yes": "是", "No": "否" },
   "NotificationDemo": { "Intro": "选择通知形式和等级，发送一条示例消息。", "Kind": "提示形式", "Level": "消息等级", "Message": "消息内容", "Sample": "这是一条示例通知。", "Buttons": "显示操作按钮", "ButtonOptions": "按钮组合", "Send": "发送示例通知", "Result": "返回结果：" },
   "ModuleEditor": { "Title": "模块配置", "Hint": "编辑启动模块配置，保存后重启应用生效。", "Saved": "配置已保存，重启应用后生效。", "Conflict": "文件已被其他程序修改。请先复制需要保留的编辑，再刷新。", "Dirty": "有未保存的修改" },

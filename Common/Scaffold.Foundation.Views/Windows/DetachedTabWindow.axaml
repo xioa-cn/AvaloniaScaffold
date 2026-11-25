@@ -1,0 +1,25 @@
+﻿<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Scaffold.Foundation.Views.Windows" xmlns:foundation="using:Scaffold.Foundation.Views"
+        x:Class="Scaffold.Foundation.Views.Windows.DetachedTabWindow" WindowDecorations="None"
+        ExtendClientAreaToDecorationsHint="True" ExtendClientAreaTitleBarHeightHint="0" CanResize="True"
+        Background="Transparent" TransparencyLevelHint="Transparent" WindowStartupLocation="CenterOwner">
+    <Border CornerRadius="8" ClipToBounds="True" Background="{DynamicResource ScaffoldSurfaceBrush}">
+        <Grid RowDefinitions="44,1,*">
+            <Grid ColumnDefinitions="*,Auto" Background="{DynamicResource ScaffoldSurfaceBrush}">
+                <Border Background="Transparent" Padding="16,0" PointerPressed="OnTitlePressed">
+                    <TextBlock Text="{ReflectionBinding $parent[Window].Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </Border>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <StackPanel.Styles><StyleInclude Source="/Windows/WindowCaptionStyles.axaml" /></StackPanel.Styles>
+                    <Button Click="OnReturnClick" AutomationProperties.Name="{CompiledBinding DetachedTab_Return, Source={x:Static foundation:LangSource.Instance}}"
+                            ToolTip.Tip="{CompiledBinding DetachedTab_Return, Source={x:Static foundation:LangSource.Instance}}">
+                        <PathIcon Data="M0,0 H14 V5 H12.5 V1.5 H1.5 V12.5 H7 V14 H0 Z M5,8 L9,4 L10,5 L7.75,7.25 H14 V8.75 H7.75 L10,11 L9,12 Z" />
+                    </Button>
+                    <local:WindowCaptionButtons />
+                </StackPanel>
+            </Grid>
+            <Border Grid.Row="1" Background="{DynamicResource ScaffoldOutlineVariantBrush}" />
+            <ContentControl x:Name="PageHost" Grid.Row="2" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+        </Grid>
+    </Border>
+</Window>
