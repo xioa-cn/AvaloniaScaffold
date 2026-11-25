@@ -1,7 +1,6 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
-using Microsoft.Extensions.DependencyInjection;
 using Scaffold.Authorization.Utils;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -14,22 +13,25 @@ using Scaffold.DiProvider.Attributes;
 using Scaffold.DiProvider.Gen;
 using Scaffold.Foundation.Views.ViewModels;
 using Scaffold.Foundation.Views.Models;
+using Scaffold.Mvvm.Mvvm;
 
 namespace Scaffold.Foundation.Views.Windows;
+
+public delegate Control CreateLoginPage();
 
 [Component]
 [ScaffoldView<MainPageViewModel>(nameof(MainPageViewModel))]
 public partial class MainPage : UserControl {
 
     [ScaffoldConstructor(ServiceType = typeof(Control), ServiceKeyed = nameof(MainPage))]
-    public MainPage(IServiceProvider services) {
-        _services = services;
+    public MainPage(CreateLoginPage createLoginPage) {
+        _createLoginPage = createLoginPage;
         InitializeComponent();
         AddHandler(KeyDownEvent, OnTabShortcut, RoutingStrategies.Tunnel);
         BreadcrumbArea.AddHandler(PointerWheelChangedEvent, OnTabWheel, RoutingStrategies.Tunnel);
     }
 
-    private readonly IServiceProvider _services;
+    private readonly CreateLoginPage _createLoginPage;
     private static readonly KeyGesture MoveTabGesture = new(Key.O, KeyModifiers.Control);
     private async void OnTabShortcut(object? sender, KeyEventArgs args) {
         if (args.KeyModifiers != KeyModifiers.Control || (args.Key != Key.F4 && args.Key != MoveTabGesture.Key) || DataContext is not MainPageViewModel vm ||
@@ -117,8 +119,7 @@ public partial class MainPage : UserControl {
 
     private void OpenLoginPage() {
         AccountButton.Flyout?.Hide();
-        var page = _services.GetRequiredKeyedService<Control>(nameof(LoginPage));
-        ((IScaffoldDataContext)page).SetDataContext(_services);
+        var page = _createLoginPage();
         if (page.DataContext is LoginViewModel login) login.DisableAutomaticLogin();
         if (Avalonia.Application.Current?.ApplicationLifetime is ISingleViewApplicationLifetime single)
             single.MainView = page;

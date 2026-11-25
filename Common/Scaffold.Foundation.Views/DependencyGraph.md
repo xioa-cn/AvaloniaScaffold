@@ -13,7 +13,7 @@
 - N5：`Avalonia.Controls`
 - N6：`Scaffold.Foundation.Views.`<br>`FoundationModuleRouteExtensions`
 
-## 容器服务（31 条）
+## 容器服务（32 条）
 
 | 实现 / 工厂 | 服务 | 注册方式 | 键 | 来源 |
 | --- | --- | --- | --- | --- |
@@ -48,6 +48,7 @@
 | `N3.SettingsViewModel` | 自身 | `AddKeyedSingleton` | `SettingsViewModel` | `N4.AddSettingsViewModel` ✓ |
 | `N3.ThemesViewModel` | 自身 | `AddKeyedTransient` | `ThemesViewModel` | `N4.AddThemesViewModel` ✓ |
 | `N3.UserViewModel` | 自身 | `AddKeyedTransient` | `UserViewModel` | `N4.AddUserViewModel` ✓ |
+| `provider => () => {             var page = provider.`<br>`GetRequiredKeyedService<Control>(nameof(LoginPage))`<br>`;             ((IScaffoldDataContext)page).`<br>`SetDataContext(provider);             return page;  `<br>`       }` | `N1.CreateLoginPage` | `AddTransient` | `—` | `N2.RegisterTypes` |
 
 ## 页面 / 视图控件（16 条）
 

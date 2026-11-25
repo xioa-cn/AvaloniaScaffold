@@ -21,6 +21,11 @@ public partial class FoundationModule : ScaffoldModule {
 
     public override void RegisterTypes(IServiceCollection servicesCollection) {
         servicesCollection.AddFoundationModule();
+        servicesCollection.AddTransient<CreateLoginPage>(provider => () => {
+            var page = provider.GetRequiredKeyedService<Control>(nameof(LoginPage));
+            ((IScaffoldDataContext)page).SetDataContext(provider);
+            return page;
+        });
     }
 
     [RouterGen(typeof(INavigationService), ScaffoldFoundationViewsCfg.Module)]
