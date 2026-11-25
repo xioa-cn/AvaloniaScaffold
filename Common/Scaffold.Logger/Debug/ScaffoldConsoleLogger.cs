@@ -77,7 +77,7 @@ public class ScaffoldConsoleLogger : ILogger {
                 return;
             }
 
-            if (!_useColors || System.Console.IsOutputRedirected || !OperatingSystem.IsWindows()) {
+            if (!_useColors || output != System.Console.Out || System.Console.IsOutputRedirected || !OperatingSystem.IsWindows()) {
                 while (reader.ReadLine() is { } line)
                     output.WriteLine(prefix + line);
                 return;

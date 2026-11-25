@@ -2,6 +2,7 @@
 using System.Collections.ObjectModel;
 using Avalonia.Controls.ApplicationLifetimes;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Scaffold.DependencyInjection.Attributes;
 using Scaffold.DiProvider.Attributes;
 using Scaffold.DiProvider.Gen;
@@ -24,6 +25,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     [Inject] [FromContainer] private readonly ProjectModule _modules;
     [Inject] [FromContainer] private readonly UsingModuleKeys _moduleKeys;
     [Inject] [FromContainer] private readonly NavigationRegistry _navigation;
+    [Inject] [FromContainer(ScaffoldFoundationViewsCfg.Module)] private readonly ILogger<MainPageViewModel> _logger;
     private RouteGroup[] _groups = [];
     private Route? _current;
     private readonly Dictionary<string, Window> _detachedWindows = [];
@@ -97,6 +99,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
         if (item.Target == _current?.Target) return;
         var result = await _regions.RequestNavigateAsync("MainContent", item.Target);
         if (result.Result == true) {
+            var previous = _current;
             if (_current != null) _current.IsCurrent = false;
             var index = OpenTabs.ToList().FindIndex(tab => tab.Target == item.Target);
             if (index < 0) OpenTabs.Add(item);
@@ -104,7 +107,14 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
             _current = item;
             item.IsCurrent = true;
             Notice = null;
+            LogPageSwitch(previous, item);
         } else Notice = result.Error?.Message;
+    }
+
+    private void LogPageSwitch(Route? previous, Route current) {
+        if (previous == null || previous.Target == current.Target) return;
+        _logger.LogWarning("页面切换：{FromPage} ({FromTarget}) → {ToPage} ({ToTarget})",
+            previous.Caption.Text, previous.Target, current.Caption.Text, current.Target);
     }
 
     internal bool CanMoveTab(Route tab) => tab.CanCloseTab && tab.Allowed && OpenTabs.Contains(tab) &&
@@ -220,6 +230,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     }
 
     private void ResetTabs() {
+        var previous = _current;
         foreach (var window in _detachedWindows.Values.ToArray()) window.Close();
         if (_current != null) _current.IsCurrent = false;
         OpenTabs.Clear();
@@ -230,6 +241,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
             var region = _regions.Regions["MainContent"];
             foreach (var view in region.Views.ToArray()) region.Remove(view);
         }
+        LogPageSwitch(previous, _home);
     }
 
     private static void RefreshCaptions(Route[] items) {

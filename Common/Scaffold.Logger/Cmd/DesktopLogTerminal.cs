@@ -5,14 +5,14 @@ using System.Text;
 
 namespace Scaffold.Logger.Cmd;
 
-/// <summary>通过用户私有临时文件，将日志传递给 Unix 桌面终端，不改变全局标准流。</summary>
-internal sealed class UnixLogTerminal : IDisposable {
+/// <summary>通过临时文件向独立日志窗口传递日志，不改变全局标准流。</summary>
+internal sealed class DesktopLogTerminal : IDisposable {
     private readonly string _directory;
     private readonly string _readyPath;
     private readonly EventHandler _exitHandler;
     private bool _disposed;
 
-    private UnixLogTerminal(string directory, TextWriter writer) {
+    private DesktopLogTerminal(string directory, TextWriter writer) {
         _directory = directory;
         _readyPath = Path.Combine(directory, "ready");
         Writer = writer;
@@ -21,23 +21,65 @@ internal sealed class UnixLogTerminal : IDisposable {
     }
 
     public TextWriter Writer { get; }
-    public bool IsOpen => !_disposed && File.Exists(_readyPath);
+    public bool SupportsAnsi { get; private set; } = !OperatingSystem.IsWindows();
+    private Process? _viewer;
+    private IntPtr _viewerWindow;
+    public void Activate() {
+        if (_viewer is { HasExited: false }) CheckDebugger.ActivateWindow(_viewerWindow);
+    }
+    public bool IsOpen => !_disposed && (_viewer is null || !_viewer.HasExited) && File.Exists(_readyPath);
 
     /// <summary>等待终端脚本的就绪标记；启动失败或超过五秒则撤销本次会话。</summary>
-    public static UnixLogTerminal? TryOpen() {
-        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS()) return null;
+    public static DesktopLogTerminal? TryOpen() {
+        if (!OperatingSystem.IsWindows() && !OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS()) return null;
         if (OperatingSystem.IsLinux() && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY")) &&
             string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY"))) return null;
 
         string? directory = null;
-        UnixLogTerminal? session = null;
+        DesktopLogTerminal? session = null;
         try {
             directory = Path.Combine(Path.GetTempPath(), $"scaffold-console-{Guid.NewGuid():N}");
-            Directory.CreateDirectory(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            if (OperatingSystem.IsWindows()) Directory.CreateDirectory(directory);
+            else Directory.CreateDirectory(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
             var logPath = Path.Combine(directory, "output.log");
             var stream = new FileStream(logPath, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
-            session = new UnixLogTerminal(directory,
+            session = new DesktopLogTerminal(directory,
                 TextWriter.Synchronized(new StreamWriter(stream, new UTF8Encoding(false)) { AutoFlush = true }));
+
+            if (OperatingSystem.IsWindows()) {
+                var powershell = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
+                var command = "$ErrorActionPreference = 'Stop'; try { $Host.UI.RawUI.WindowTitle = 'Scaffold Logs'; " +
+                    "Add-Type -Name Window -Namespace Scaffold -MemberDefinition '[DllImport(\"kernel32.dll\")] public static extern IntPtr GetConsoleWindow(); [DllImport(\"user32.dll\")] public static extern bool ShowWindow(IntPtr h, int n); [DllImport(\"user32.dll\")] public static extern bool IsWindowVisible(IntPtr h); " +
+                    "[DllImport(\"kernel32.dll\")] public static extern IntPtr GetStdHandle(int id); [DllImport(\"kernel32.dll\")] public static extern bool GetConsoleMode(IntPtr handle, out uint mode); [DllImport(\"kernel32.dll\")] public static extern bool SetConsoleMode(IntPtr handle, uint mode);'; " +
+                    "$stdout = [Scaffold.Window]::GetStdHandle(-11); [uint32]$mode = 0; $ansi = [Scaffold.Window]::GetConsoleMode($stdout, [ref]$mode) -and [Scaffold.Window]::SetConsoleMode($stdout, ($mode -bor 5)); " +
+                    "$hwnd = [Scaffold.Window]::GetConsoleWindow(); [void][Scaffold.Window]::ShowWindow($hwnd, 5); if (![Scaffold.Window]::IsWindowVisible($hwnd)) { throw 'Windows 未显示日志控制台。' }; " +
+                    "$stream = [IO.File]::Open((Join-Path (Get-Location) 'output.log'), 'Open', 'Read', 'ReadWrite, Delete'); $reader = [IO.StreamReader]::new($stream); " +
+                    "try { Write-Host 'Waiting for application logs...'; [IO.File]::WriteAllText((Join-Path (Get-Location) 'ready'), (\"{0},{1}\" -f $hwnd.ToInt64(), $ansi)); " +
+                    $"while (Get-Process -Id {Environment.ProcessId} -ErrorAction SilentlyContinue) {{ " +
+                    "while ($null -ne ($line = $reader.ReadLine())) { [Console]::WriteLine($line) }; Start-Sleep -Milliseconds 150 } } finally { $reader.Dispose() } } catch { [IO.File]::WriteAllText((Join-Path (Get-Location) 'error'), $_.Exception.Message) }";
+                using var viewer = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "conhost.exe")) {
+                    UseShellExecute = true, WorkingDirectory = directory,
+                    Arguments = $"\"{powershell}\" -NoLogo -NoProfile -EncodedCommand " + Convert.ToBase64String(Encoding.Unicode.GetBytes(command))
+                });
+                if (viewer != null) {
+                    var timeout = Stopwatch.StartNew();
+                    while (!viewer.HasExited && timeout.Elapsed < TimeSpan.FromSeconds(10)) {
+                        if (session.IsOpen && File.ReadAllText(session._readyPath).Split(',') is [var windowHandle, var ansi] &&
+                            long.TryParse(windowHandle, out var handle) && handle != 0 && bool.TryParse(ansi, out var supportsAnsi)) {
+                            session.SupportsAnsi = supportsAnsi;
+                            session._viewerWindow = (IntPtr)handle;
+                            session._viewer = Process.GetProcessById(viewer.Id);
+                            return session;
+                        }
+                        Thread.Sleep(50);
+                    }
+                    if (!viewer.HasExited) viewer.Kill();
+                }
+                var errorPath = Path.Combine(directory, "error");
+                var error = File.Exists(errorPath) ? File.ReadAllText(errorPath) : "日志窗口未在规定时间内就绪。";
+                session.Dispose();
+                throw new InvalidOperationException(error);
+            }
 
             var scriptPath = Path.Combine(directory, "console.command");
             var owner = Environment.ProcessId.ToString(CultureInfo.InvariantCulture);
@@ -118,6 +160,7 @@ internal sealed class UnixLogTerminal : IDisposable {
         AppDomain.CurrentDomain.ProcessExit -= _exitHandler;
         try {
             Writer.Dispose();
+            _viewer?.Dispose();
         }
         finally {
             RemoveFiles(_directory);
@@ -127,7 +170,7 @@ internal sealed class UnixLogTerminal : IDisposable {
     private static void RemoveFiles(string directory) {
         try {
             // 仅清理本次生成的已知文件，不递归删除临时目录。
-            foreach (var name in new[] { "ready", "output.log", "console.command" })
+            foreach (var name in new[] { "ready", "error", "output.log", "console.command" })
                 File.Delete(Path.Combine(directory, name));
             Directory.Delete(directory);
         }

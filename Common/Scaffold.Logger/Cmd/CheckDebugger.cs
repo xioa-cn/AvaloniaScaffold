@@ -1,7 +1,6 @@
 ﻿using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Text;
 
 namespace Scaffold.Logger.Cmd;
 
@@ -14,16 +13,15 @@ namespace Scaffold.Logger.Cmd;
 /// </remarks>
 public static class CheckDebugger {
     private static readonly Lock SyncLock = new();
-    private static bool _consoleOpened;
     private static readonly Lazy<Ide> CurrentIde = new(() =>
         OperatingSystem.IsWindows() ? DetectIde() : DetectUnixIde());
-    private static UnixLogTerminal? _unixTerminal;
+    private static DesktopLogTerminal? _desktopTerminal;
 
     /// <summary>是否使用 ANSI：Unix 终端及 Rider 捕获管道支持，普通文件重定向不启用。</summary>
     /// <remarks>祖先进程识别仅执行一次，标准输出句柄则实时检查，兼容手动开启控制台后的切换。</remarks>
     internal static bool UsesAnsiOutput {
         get {
-            if (Volatile.Read(ref _unixTerminal)?.IsOpen == true) return true;
+            if (Volatile.Read(ref _desktopTerminal) is { IsOpen: true } terminal) return terminal.SupportsAnsi;
             if (OperatingSystem.IsWindows())
                 return CurrentIde.Value == Ide.Rider && GetFileType(GetStdHandle(-11)) == 3;
             if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS()) return false;
@@ -35,10 +33,10 @@ public static class CheckDebugger {
         }
     }
 
-    /// <summary>Unix 手动日志窗口仅接收 Scaffold 日志，不修改应用的全局标准输出。</summary>
+    /// <summary>独立日志窗口仅接收 Scaffold 日志，不修改应用的全局标准输出。</summary>
     internal static TextWriter Output {
         get {
-            var terminal = Volatile.Read(ref _unixTerminal);
+            var terminal = Volatile.Read(ref _desktopTerminal);
             return terminal?.IsOpen == true ? terminal.Writer : Console.Out;
         }
     }
@@ -54,56 +52,45 @@ public static class CheckDebugger {
         if (!OperatingSystem.IsWindows()) return !Console.IsOutputRedirected;
 
         var ide = CurrentIde.Value;
-        if (ide == Ide.VisualStudio) return OpenConsole();
+        if (ide == Ide.VisualStudio) return GetConsoleWindow() != IntPtr.Zero || OpenConsole();
         return GetConsoleWindow() != IntPtr.Zero;
     }
 
-    /// <summary>手动打开日志窗口；Windows 使用进程控制台，Linux/macOS 使用桌面终端查看后续日志。</summary>
+    /// <summary>打开独立的桌面终端查看后续日志；关闭日志窗口不影响应用进程。</summary>
     /// <returns>成功时返回 true；不支持的平台、无图形桌面或没有可启动的终端时返回 false。</returns>
     /// <exception cref="Win32Exception">Windows 无法创建控制台。</exception>
     /// <remarks>
     /// 可在按钮、菜单或启动代码中调用。只显示后续日志，不回放历史日志。
-    /// Windows 新建控制台时切换标准输出及错误输出；Unix 只切换 ScaffoldConsoleLogger 输出。
-    /// Unix 使用用户私有临时日志文件，应用正常退出或再次打开窗口时清理；异常终止可能留下临时文件。
+    /// 日志通过临时文件传递，应用正常退出或再次打开窗口时清理；异常终止可能留下临时文件。
     /// 临时文件保存本次窗口会话的日志，请勿将此窗口作为长期运行的滚动文件日志替代品。
-    /// Unix 打开终端最多等待五秒以确认就绪，调用方应避免在需要即时响应的 UI 事件中同步等待。
-    /// 不影响 NLog 等文件日志。窗口关闭后，Unix 日志恢复输出到原标准输出。
-    /// 已有控制台时保持标准流不变。不要在其他线程正在输出日志时调用。
+    /// 打开终端时等待窗口就绪，调用方应避免在 UI 线程中同步等待。
+    /// 不影响 NLog 等文件日志。窗口关闭后，日志恢复输出到原标准输出。
     /// </remarks>
     public static bool OpenConsole() {
-        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS()) {
-            lock (SyncLock) {
-                if (_unixTerminal?.IsOpen == true) return true;
-                _unixTerminal?.Dispose();
-                _unixTerminal = UnixLogTerminal.TryOpen();
-                return _unixTerminal is not null;
-            }
-        }
-        if (!OperatingSystem.IsWindows()) return false;
-
         lock (SyncLock) {
-            if (_consoleOpened || GetConsoleWindow() != IntPtr.Zero) return true;
+            return OpenDesktopTerminal();
+        }
+    }
 
-            if (!AllocConsole()) {
-                throw new Win32Exception(Marshal.GetLastWin32Error(), "无法为当前应用创建日志控制台。");
-            }
-
-            // WinExe 的标准流可能已被缓存为空；显式打开 CONOUT$，也兼容从 IDE 管道切换的情况。
-            Console.OutputEncoding = new UTF8Encoding(false);
-            var output = CreateConsoleWriter();
-            Console.SetOut(output);
-            Console.SetError(output);
-            Colorful.Console.SetOut(output);
-            Colorful.Console.SetError(output);
-            _consoleOpened = true;
+    private static bool OpenDesktopTerminal() {
+        if (_desktopTerminal?.IsOpen == true) {
+            _desktopTerminal.Activate();
             return true;
         }
+        _desktopTerminal?.Dispose();
+        _desktopTerminal = DesktopLogTerminal.TryOpen();
+        return _desktopTerminal is not null;
     }
 
-    private static StreamWriter CreateConsoleWriter() {
-        var stream = new FileStream("CONOUT$", FileMode.Open, FileAccess.Write, FileShare.ReadWrite);
-        return new StreamWriter(stream, new UTF8Encoding(false)) { AutoFlush = true };
+    internal static void ActivateWindow(IntPtr window) {
+        if (window == IntPtr.Zero) return;
+        if (IsIconic(window)) ShowWindow(window, 9);
+        SetForegroundWindow(window);
     }
+
+    [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr window);
+    [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr window, int command);
+    [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr window);
 
     private static Ide DetectIde() {
         var snapshot = CreateToolhelp32Snapshot(0x00000002, 0);
@@ -200,10 +187,6 @@ public static class CheckDebugger {
         [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)]
         public string ExeFile;
     }
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool AllocConsole();
 
     [DllImport("kernel32.dll")]
     private static extern IntPtr GetConsoleWindow();

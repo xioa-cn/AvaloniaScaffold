@@ -1,6 +1,12 @@
 ﻿using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Controls.Notifications;
+using Scaffold.Authorization.Utils;
+using Scaffold.Logger.Cmd;
+using Scaffold.Mvvm.Desktops;
 using Avalonia.Rendering.Composition;
 using Avalonia.Threading;
 using Scaffold.DiProvider.Attributes;
@@ -14,10 +20,12 @@ namespace Scaffold.Foundation.Views.Windows;
 public partial class MainWindow : Window {
     private const int DwmCloak = 13;
     private nint _cloakedWindow;
+    private bool _openingLogConsole;
 
     [ScaffoldConstructor(ServiceType = typeof(Window),ServiceKeyed = nameof(MainWindow))]
     public MainWindow() {
         InitializeComponent();
+        AddHandler(KeyDownEvent, OnLogConsoleShortcut, RoutingStrategies.Tunnel, handledEventsToo: true);
         if (OperatingSystem.IsWindows() && !Design.IsDesignMode && TryGetPlatformHandle()?.Handle is nint handle && handle != 0) {
             int cloak = 1;
             if (DwmSetWindowAttribute(handle, DwmCloak, ref cloak, sizeof(int)) == 0) {
@@ -25,6 +33,21 @@ public partial class MainWindow : Window {
                 Opened += RevealAfterFirstFrame;
                 Closed += (_, _) => _cloakedWindow = 0;
             }
+        }
+    }
+
+    private async void OnLogConsoleShortcut(object? sender, KeyEventArgs args) {
+        if (args.Key != Key.D || args.KeyModifiers != KeyModifiers.Control || !Online.Shared.IsSuperuser) return;
+        args.Handled = true;
+        if (_openingLogConsole) return;
+        _openingLogConsole = true;
+        try {
+            if (!await Task.Run(CheckDebugger.OpenConsole))
+                await new NotificationMessage().ShowAsync(NotificationType.Warning, "未找到可用的日志终端。", "日志窗口");
+        } catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException or InvalidOperationException) {
+            await new NotificationMessage().ShowAsync(NotificationType.Error, ex.Message, "日志窗口打开失败");
+        } finally {
+            _openingLogConsole = false;
         }
     }
 
