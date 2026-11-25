@@ -492,7 +492,7 @@
                     </ToggleButton>
                 </Border>
             </Grid>
-            <Border Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="{Binding NavigationRow, Source={x:Static models:MainLayoutPreference.Current}}"
+            <Border x:Name="HorizontalNavigation" Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="{Binding NavigationRow, Source={x:Static models:MainLayoutPreference.Current}}"
                     IsVisible="{Binding !IsAside, Source={x:Static models:MainLayoutPreference.Current}}"
                     Background="{DynamicResource ScaffoldSidebarSurfaceBrush}" Padding="12,6" BorderThickness="0,1" BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}">
                 <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">

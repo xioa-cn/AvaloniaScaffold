@@ -1,4 +1,7 @@
 ﻿using Avalonia;
+using Avalonia.Animation;
+using Avalonia.Animation.Easings;
+using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Scaffold.Authorization.Utils;
@@ -27,15 +30,21 @@ public partial class MainPage : UserControl {
     public MainPage(CreateLoginPage createLoginPage) {
         _createLoginPage = createLoginPage;
         InitializeComponent();
+        SidebarHoverArea.RenderTransform = new TranslateTransform();
+        HorizontalNavigation.RenderTransform = new TranslateTransform();
+        BreadcrumbArea.RenderTransform = new TranslateTransform();
         SidebarHoverArea.PropertyChanged += (_, change) => {
             if (change.Property == IsVisibleProperty && !SidebarHoverArea.IsVisible && DataContext is MainPageViewModel vm)
                 vm.Search = null;
         };
         AttachedToVisualTree += (_, _) => {
+            MainLayoutPreference.Current.PropertyChanged += OnLayoutPreferenceChanged;
             _shortcutWindow = TopLevel.GetTopLevel(this) as Window;
             _shortcutWindow?.AddHandler(KeyDownEvent, OnMoveTabShortcut, RoutingStrategies.Tunnel, handledEventsToo: true);
         };
         DetachedFromVisualTree += (_, _) => {
+            MainLayoutPreference.Current.PropertyChanged -= OnLayoutPreferenceChanged;
+            _layoutMotion?.Cancel();
             _shortcutWindow?.RemoveHandler(KeyDownEvent, OnMoveTabShortcut);
             _shortcutWindow = null;
         };
@@ -44,6 +53,41 @@ public partial class MainPage : UserControl {
     }
 
     private readonly CreateLoginPage _createLoginPage;
+    private CancellationTokenSource? _layoutMotion;
+
+    private async void OnLayoutPreferenceChanged(object? sender, PropertyChangedEventArgs args) {
+        if (args.PropertyName != nameof(MainLayoutPreference.Mode)) return;
+        _layoutMotion?.Cancel();
+        using var motion = new CancellationTokenSource();
+        _layoutMotion = motion;
+        var mode = MainLayoutPreference.Current.Mode;
+        var offset = mode switch {
+            MainLayoutMode.AsideContent => new Vector(-24, 0),
+            MainLayoutMode.HeaderContent => new Vector(0, -18),
+            _ => new Vector(0, 18)
+        };
+        try {
+            await Task.WhenAll(
+                RevealLayoutPart(mode == MainLayoutMode.AsideContent ? SidebarHoverArea : HorizontalNavigation, offset, motion.Token),
+                RevealLayoutPart(BreadcrumbArea, new Vector(0, mode == MainLayoutMode.HeaderContent ? 10 : -10), motion.Token));
+        }
+        catch (OperationCanceledException) when (motion.IsCancellationRequested) { }
+        finally {
+            if (ReferenceEquals(_layoutMotion, motion)) _layoutMotion = null;
+        }
+    }
+
+    private static Task RevealLayoutPart(Control target, Vector offset, CancellationToken token) => new Animation {
+        Duration = TimeSpan.FromMilliseconds(600), Easing = new SineEaseInOut(),
+        Children = {
+            new KeyFrame { Cue = new Cue(0), Setters = {
+                new Setter(OpacityProperty, 0.1d), new Setter(TranslateTransform.XProperty, offset.X), new Setter(TranslateTransform.YProperty, offset.Y)
+            } },
+            new KeyFrame { Cue = new Cue(1), Setters = {
+                new Setter(OpacityProperty, 1d), new Setter(TranslateTransform.XProperty, 0d), new Setter(TranslateTransform.YProperty, 0d)
+            } }
+        }
+    }.RunAsync(target, token);
     private IPointer? _resizePointer;
     private double _resizeStartX, _resizeStartWidth;
 
