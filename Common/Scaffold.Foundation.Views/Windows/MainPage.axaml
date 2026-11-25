@@ -13,8 +13,28 @@
              x:Class="Scaffold.Foundation.Views.Windows.MainPage">
     <UserControl.Resources>
         <GridLength x:Key="FooterIconColumnWidth">55</GridLength>
+        <x:Double x:Key="ExpandedFooterIconSize">36</x:Double>
+        <x:Double x:Key="CompactFooterIconSize">30</x:Double>
         <SolidColorBrush x:Key="FooterMenuRowHoverBrush" Color="#484749" />
-        <StreamGeometry x:Key="SettingsGearGeometry">M19.43,12.98 C19.47,12.66 19.5,12.34 19.5,12 C19.5,11.66 19.47,11.34 19.42,11.02 L21.54,9.37 L19.54,5.91 L17.05,6.91 C16.54,6.52 15.98,6.19 15.37,5.94 L15,3.27 H11 L10.62,5.94 C10.01,6.19 9.45,6.52 8.94,6.91 L6.45,5.91 L4.45,9.37 L6.57,11.02 A7.6,7.6 0 0 0 6.57,12.98 L4.45,14.63 L6.45,18.09 L8.94,17.09 C9.45,17.48 10.01,17.81 10.62,18.06 L11,20.73 H15 L15.37,18.06 C15.98,17.81 16.54,17.48 17.05,17.09 L19.54,18.09 L21.54,14.63 Z M13,15 A3,3 0 1 1 13,9 A3,3 0 1 1 13,15 Z</StreamGeometry>
+        <StreamGeometry x:Key="SettingsGearGeometry">
+            F0 M297,86 C281,86 277,71 262,73 Q237,80 218,97 C206,111 221,130 206,142
+            C197,149 183,149 181,166 Q178,186 181,205 C182,222 198,222 207,230
+            C222,243 206,261 218,275 Q239,292 262,297 C278,300 282,285 297,285
+            C313,285 317,300 332,297 Q357,290 376,274 C388,260 373,242 388,230
+            C398,222 411,222 413,205 Q416,185 413,166 C411,149 397,149 388,142
+            C373,130 388,110 376,97 Q356,80 332,73 C317,71 313,86 297,86 Z
+            M297,101 C278,101 268,87 264,88 Q244,95 229,108 C225,113 235,134 216,152
+            C208,160 196,161 196,167 Q193,186 196,204 C196,210 208,210 217,219
+            C235,236 225,257 229,262 Q245,275 264,282 C269,284 278,269 297,269
+            C317,269 325,284 331,282 Q350,275 365,262 C369,256 360,236 378,219
+            C387,210 399,210 399,204 Q402,185 399,167 C398,161 386,160 378,152
+            C360,135 369,114 365,108 Q350,95 331,88 C326,86 317,101 297,101 Z
+            M286,132 A52,52 0 1 0 339,214 A7.5,7.5 0 0 0 327,205
+            A37,37 0 1 1 289,147 A7.65,7.65 0 0 0 286,132 Z
+            M321.5,142.5 a7.5,7.5 0 1 1 -15,0 a7.5,7.5 0 1 1 15,0 Z
+            M341,158.5 a7.5,7.5 0 1 1 -15,0 a7.5,7.5 0 1 1 15,0 Z
+            M349,183 a7.5,7.5 0 1 1 -15,0 a7.5,7.5 0 1 1 15,0 Z
+        </StreamGeometry>
     </UserControl.Resources>
     <UserControl.Styles>
         <Style Selector="FlyoutPresenter.settingsPanel">
@@ -99,14 +119,14 @@
                         BorderBrush="{DynamicResource ScaffoldSurfaceVariantBrush}"
                         BorderThickness="0,0,1,0"
                         CornerRadius="8,0,0,8">
-                    <Border.Transitions>
-                        <Transitions>
-                            <DoubleTransition Property="Width" Duration="0:0:0.2" Easing="CubicEaseOut" />
-                        </Transitions>
-                    </Border.Transitions>
                     <Border.Styles>
+                        <Style Selector="Border#NavigationArea:not(.resizing)">
+                            <Setter Property="Transitions"><Transitions>
+                                <DoubleTransition Property="Width" Duration="0:0:0.2" Easing="CubicEaseOut" />
+                            </Transitions></Setter>
+                        </Style>
                         <Style Selector="Border#NavigationArea">
-                            <Setter Property="Width" Value="208" />
+                            <Setter Property="Width" Value="{CompiledBinding ExpandedSidebarWidth}" />
                         </Style>
                         <Style Selector="Border#NavigationArea.collapsed">
                             <Setter Property="Width" Value="56" />
@@ -331,8 +351,13 @@
                                         <TextBlock Classes="expanded" Margin="20,0,6,0" VerticalAlignment="Center"
                                                    FontSize="13"
                                                    Text="{CompiledBinding MainPage_Settings_Title, Source={x:Static foundation:LangSource.Instance}}" />
-                                        <PathIcon Grid.Column="1" Width="17" Height="17" HorizontalAlignment="Center"
-                                                  Data="{StaticResource SettingsGearGeometry}" />
+                                        <PathIcon Grid.Column="1" Classes="footerGear" Classes.compact="{CompiledBinding Collapsed}"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center" Data="{StaticResource SettingsGearGeometry}">
+                                            <PathIcon.Styles>
+                                                <Style Selector="PathIcon.footerGear"><Setter Property="Width" Value="{StaticResource ExpandedFooterIconSize}"/><Setter Property="Height" Value="{StaticResource ExpandedFooterIconSize}"/></Style>
+                                                <Style Selector="PathIcon.footerGear.compact"><Setter Property="Width" Value="{StaticResource CompactFooterIconSize}"/><Setter Property="Height" Value="{StaticResource CompactFooterIconSize}"/></Style>
+                                            </PathIcon.Styles>
+                                        </PathIcon>
                                     </Grid>
                                 </Button>
                             </Border>
@@ -397,13 +422,13 @@
                                         </Button.Flyout>
                                         <Grid Classes="footerAvatar" Classes.compact="{CompiledBinding Collapsed}" VerticalAlignment="Center">
                                             <Grid.Styles>
-                                                <Style Selector="Grid.footerAvatar"><Setter Property="Width" Value="36"/><Setter Property="Height" Value="36"/></Style>
-                                                <Style Selector="Grid.footerAvatar.compact"><Setter Property="Width" Value="30"/><Setter Property="Height" Value="30"/></Style>
+                                                <Style Selector="Grid.footerAvatar"><Setter Property="Width" Value="{StaticResource ExpandedFooterIconSize}"/><Setter Property="Height" Value="{StaticResource ExpandedFooterIconSize}"/></Style>
+                                                <Style Selector="Grid.footerAvatar.compact"><Setter Property="Width" Value="{StaticResource CompactFooterIconSize}"/><Setter Property="Height" Value="{StaticResource CompactFooterIconSize}"/></Style>
                                             </Grid.Styles>
                                             <Grid>
-                                                <Ellipse Fill="{DynamicResource ScaffoldPrimaryBrush}" Stretch="Uniform" />
+                                                <Ellipse Fill="{DynamicResource ScaffoldAvatarBackgroundBrush}" Stretch="Uniform" />
                                                 <TextBlock FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                           Foreground="{DynamicResource ScaffoldOnPrimaryBrush}" Text="{CompiledBinding AvatarInitial}" />
+                                                           Foreground="{DynamicResource ScaffoldAvatarForegroundBrush}" Text="{CompiledBinding AvatarInitial}" />
                                             </Grid>
                                             <Panel Classes="expanded" HorizontalAlignment="Center" VerticalAlignment="Bottom">
                                                 <ursa:Badge x:Name="PermissionBadge" MaxWidth="33" Height="11" Header="{CompiledBinding AvatarGradeName}"
@@ -426,7 +451,11 @@
                     </Grid>
                 </Border>
 
-                <Border x:Name="CollapseHandle" ZIndex="2" VerticalAlignment="Top" HorizontalAlignment="Right"
+                <Border Width="8" Margin="0,0,13,0" HorizontalAlignment="Right" ZIndex="2"
+                        Background="Transparent" Cursor="SizeWestEast" IsVisible="{CompiledBinding !Collapsed}"
+                        PointerPressed="OnSidebarResizePressed" PointerMoved="OnSidebarResizeMoved"
+                        PointerReleased="OnSidebarResizeReleased" PointerCaptureLost="OnSidebarResizeCaptureLost" />
+                <Border x:Name="CollapseHandle" ZIndex="3" VerticalAlignment="Top" HorizontalAlignment="Right"
                         Margin="0,104,0,0"
                         IsVisible="{CompiledBinding #SidebarHoverArea.IsPointerOver}"
                         Width="34" Height="34" CornerRadius="17" BoxShadow="0 2 7 0 #25000000"

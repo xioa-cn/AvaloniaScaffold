@@ -2,6 +2,14 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="Scaffold.Resources.Themes.UrsaResources"
         xmlns:semi="https://irihi.tech/semi">
+    <Styles.Resources>
+        <LinearGradientBrush x:Key="ScaffoldAvatarBackgroundBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#087787" />
+            <GradientStop Offset="0.5" Color="#424CB3" />
+            <GradientStop Offset="1" Color="#8038AA" />
+        </LinearGradientBrush>
+        <SolidColorBrush x:Key="ScaffoldAvatarForegroundBrush" Color="White" />
+    </Styles.Resources>
     <semi:SemiTheme Locale="zh-CN" />
     <semi:ColorPickerSemiTheme />
     <semi:UrsaSemiTheme Locale="zh-CN" />

@@ -13,8 +13,8 @@
             <TextBlock FontSize="28" FontWeight="Bold" VerticalAlignment="Center" Text="{Binding AccountMenu_Profile, Source={x:Static foundation:LangSource.Instance}}"/>
             <Border CornerRadius="16" MinHeight="110" Padding="22,16" ClipToBounds="True" Background="{DynamicResource ScaffoldPrimaryContainerBrush}">
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" VerticalAlignment="Center">
-                    <Border Width="72" Height="72" CornerRadius="36" Background="{DynamicResource ScaffoldPrimaryBrush}">
-                        <TextBlock FontSize="32" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource ScaffoldOnPrimaryBrush}" Text="{Binding AvatarInitial}"/>
+                    <Border Width="72" Height="72" CornerRadius="36" Background="{DynamicResource ScaffoldAvatarBackgroundBrush}">
+                        <TextBlock FontSize="32" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource ScaffoldAvatarForegroundBrush}" Text="{Binding AvatarInitial}"/>
                     </Border>
                     <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
                         <TextBlock FontSize="26" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Text="{Binding AvatarName}"/>

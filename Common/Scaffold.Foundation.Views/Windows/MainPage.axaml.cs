@@ -40,6 +40,38 @@ public partial class MainPage : UserControl {
     }
 
     private readonly CreateLoginPage _createLoginPage;
+    private IPointer? _resizePointer;
+    private double _resizeStartX, _resizeStartWidth;
+
+    private void OnSidebarResizePressed(object? sender, PointerPressedEventArgs args) {
+        if (_resizePointer != null || sender is not Border grip || DataContext is not MainPageViewModel { Collapsed: false } ||
+            !args.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+        _resizeStartX = args.GetPosition(this).X;
+        _resizeStartWidth = NavigationArea.Bounds.Width;
+        _resizePointer = args.Pointer;
+        NavigationArea.Classes.Add("resizing");
+        args.Pointer.Capture(grip);
+        args.Handled = true;
+    }
+
+    private void OnSidebarResizeMoved(object? sender, PointerEventArgs args) {
+        if (args.Pointer != _resizePointer || DataContext is not MainPageViewModel { Collapsed: false } vm) return;
+        vm.ExpandedSidebarWidth = Math.Min(_resizeStartWidth + args.GetPosition(this).X - _resizeStartX, Bounds.Width * 0.5);
+        args.Handled = true;
+    }
+
+    private void OnSidebarResizeReleased(object? sender, PointerReleasedEventArgs args) {
+        if (args.Pointer != _resizePointer) return;
+        args.Pointer.Capture(null);
+        args.Handled = true;
+    }
+
+    private void OnSidebarResizeCaptureLost(object? sender, PointerCaptureLostEventArgs args) {
+        if (args.Pointer != _resizePointer) return;
+        _resizePointer = null;
+        NavigationArea.Classes.Remove("resizing");
+    }
+
     private Window? _shortcutWindow;
     private static readonly KeyGesture MoveTabGesture = new(Key.O, KeyModifiers.Control);
     private async void OnMoveTabShortcut(object? sender, KeyEventArgs args) {

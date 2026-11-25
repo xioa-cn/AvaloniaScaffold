@@ -34,6 +34,11 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     public ObservableCollection<Route> OpenTabs { get; } = [];
     private string? _search;
     private bool _collapsed;
+    private double _expandedSidebarWidth = 208;
+    public double ExpandedSidebarWidth {
+        get => _expandedSidebarWidth;
+        set => SetProperty(ref _expandedSidebarWidth, Math.Clamp(value, 160, 480));
+    }
     private string? _notice;
     private bool _invalidRoutes;
     private string? _readError;
