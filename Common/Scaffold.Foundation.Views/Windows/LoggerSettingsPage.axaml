@@ -7,6 +7,25 @@
              xmlns:foundation="using:Scaffold.Foundation.Views"
              x:DataType="vm:LoggerSettingsViewModel" x:CompileBindings="True"
              x:Class="Scaffold.Foundation.Views.Windows.LoggerSettingsPage">
+    <UserControl.Styles>
+        <Style Selector="Border.groupCard">
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="18,16"/>
+            <Setter Property="Background" Value="{DynamicResource ScaffoldSurfaceContainerLowBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ScaffoldOutlineVariantBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="Border.rowRule">
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource ScaffoldOutlineVariantBrush}"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Margin" Value="0,-10,0,0"/>
+        </Style>
+        <Style Selector="TextBlock.section"><Setter Property="FontSize" Value="18"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+        <Style Selector="TextBlock.field"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalAlignment" Value="Top"/><Setter Property="Margin" Value="0,6,0,0"/></Style>
+        <Style Selector="TextBlock.hint"><Setter Property="Foreground" Value="{DynamicResource ScaffoldOnSurfaceVariantBrush}"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+        <Style Selector="TextBox.short"><Setter Property="Width" Value="180"/><Setter Property="HorizontalAlignment" Value="Left"/></Style>
+    </UserControl.Styles>
     <UserControl.KeyBindings><KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}" /></UserControl.KeyBindings>
     <Grid Margin="24,16,24,24" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="16">
         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
@@ -18,30 +37,102 @@
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
                 <StackPanel VerticalAlignment="Center" Spacing="5">
                     <TextBlock Text="nlog.json" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
-                    <TextBlock Text="配置本地文件日志，保存后重启应用生效。不影响 Ctrl+D 日志窗口。" TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
+                    <TextBlock Text="{Binding Logger_Intro, Source={x:Static foundation:LangSource.Instance}}" TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
                 </StackPanel>
                 <TextBlock Grid.Column="1" FontFamily="Consolas" FontSize="48" Opacity="0.2" VerticalAlignment="Center" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Text="{}{ }" />
             </Grid>
         </Border>
-        <Border Grid.Row="2" Padding="16" CornerRadius="12" BorderThickness="1" BorderBrush="{DynamicResource ScaffoldOutlineVariantBrush}" Background="{DynamicResource ScaffoldSurfaceContainerLowBrush}">
-            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-                <StackPanel Spacing="8" MaxWidth="600" HorizontalAlignment="Left">
-                    <TextBlock Text="日志目录" FontWeight="SemiBold" />
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <TextBox AutomationProperties.Name="日志目录" Text="{Binding LogDirectory, Mode=TwoWay}" />
-                        <Button Grid.Column="1" Content="选择文件夹…" Click="OnChooseDirectory" />
+        <ScrollViewer Grid.Row="2" Margin="0,0,-16,0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,16,0" Spacing="16">
+                <Border Classes="groupCard">
+                  <StackPanel Spacing="20">
+                    <TextBlock Classes="section" Text="{Binding Logger_Storage, Source={x:Static foundation:LangSource.Instance}}" />
+                    <Grid ColumnDefinitions="112,*" ColumnSpacing="16" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="20">
+                    <Border Classes="rowRule" Grid.Row="1" Grid.ColumnSpan="2"/>
+                    <Border Classes="rowRule" Grid.Row="2" Grid.ColumnSpan="2"/>
+                    <Border Classes="rowRule" Grid.Row="3" Grid.ColumnSpan="2"/>
+                    <Border Classes="rowRule" Grid.Row="4" Grid.ColumnSpan="2"/>
+                    <TextBlock Classes="field" Text="{Binding Logger_Directory, Source={x:Static foundation:LangSource.Instance}}" />
+                    <StackPanel Grid.Column="1" Spacing="4"><Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="490"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBox AutomationProperties.Name="{Binding Logger_Directory, Source={x:Static foundation:LangSource.Instance}}" Text="{Binding LogDirectory, Mode=TwoWay}" />
+                        <Button Grid.Column="1" Content="{Binding Logger_Browse, Source={x:Static foundation:LangSource.Instance}}" Click="OnChooseDirectory" />
                     </Grid>
-                    <TextBlock Text="相对路径从程序所在目录开始；默认写入 logs/application.log。" TextWrapping="Wrap" />
-                    <TextBlock Text="最低记录级别" Margin="0,8,0,0" FontWeight="SemiBold" />
-                    <ComboBox Width="180" HorizontalAlignment="Left" AutomationProperties.Name="最低记录级别" ItemsSource="{Binding Levels}" SelectedItem="{Binding MinimumLevel, Mode=TwoWay}" />
-                    <TextBlock Text="单个文件大小（MiB）" Margin="0,8,0,0" FontWeight="SemiBold" />
-                    <TextBox AutomationProperties.Name="单个文件大小（MiB）" Text="{Binding ArchiveSize, Mode=TwoWay}" />
-                    <TextBlock Text="归档保留天数" Margin="0,8,0,0" FontWeight="SemiBold" />
-                    <TextBox AutomationProperties.Name="归档保留天数" Text="{Binding RetainDays, Mode=TwoWay}" />
-                    <TextBlock Text="日志按天归档，达到大小上限时也会归档。" TextWrapping="Wrap" />
-                </StackPanel>
-            </ScrollViewer>
-        </Border>
-        <TextBlock Grid.Row="3" Text="{Binding Status}" TextWrapping="Wrap" />
+                    <TextBlock Classes="hint" Text="{Binding Logger_DirectoryHint, Source={x:Static foundation:LangSource.Instance}}" /></StackPanel>
+                    <TextBlock Grid.Row="1" Classes="field" Text="{Binding Logger_StorageMode, Source={x:Static foundation:LangSource.Instance}}" />
+                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
+                    <CheckBox Content="{Binding Logger_Daily, Source={x:Static foundation:LangSource.Instance}}" IsChecked="{Binding DailyNumberedFiles, Mode=TwoWay}" />
+                        <CheckBox IsEnabled="{Binding DailyNumberedFiles}" Content="{Binding Logger_Split, Source={x:Static foundation:LangSource.Instance}}" IsChecked="{Binding SplitByLevel, Mode=TwoWay}" />
+                        <TextBlock Classes="hint" Text="{Binding Logger_Paths, Source={x:Static foundation:LangSource.Instance}}" />
+                    </StackPanel>
+                    <TextBlock Grid.Row="2" Classes="field" Text="{Binding Logger_Size, Source={x:Static foundation:LangSource.Instance}}" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Classes="short" AutomationProperties.Name="{Binding Logger_SizeName, Source={x:Static foundation:LangSource.Instance}}" Text="{Binding ArchiveSize, Mode=TwoWay}" />
+                    <TextBlock Grid.Row="3" Classes="field" Text="{Binding Logger_Days, Source={x:Static foundation:LangSource.Instance}}" />
+                    <TextBox Grid.Row="3" Grid.Column="1" Classes="short" AutomationProperties.Name="{Binding Logger_Days, Source={x:Static foundation:LangSource.Instance}}" Text="{Binding RetainDays, Mode=TwoWay}" />
+                    <TextBlock Grid.Row="4" Classes="field" Text="{Binding Logger_Errors, Source={x:Static foundation:LangSource.Instance}}" />
+                    <StackPanel Grid.Row="4" Grid.Column="1"><CheckBox Content="{Binding Logger_CopyErrors, Source={x:Static foundation:LangSource.Instance}}" IsChecked="{Binding SeparateErrors, Mode=TwoWay}" />
+                        <TextBlock Classes="hint" Text="{Binding Logger_ErrorHint, Source={x:Static foundation:LangSource.Instance}}" /></StackPanel>
+                    </Grid>
+                  </StackPanel>
+                </Border>
+                <Border Classes="groupCard">
+                  <StackPanel Spacing="20">
+                    <TextBlock Classes="section" Text="{Binding Logger_Contents, Source={x:Static foundation:LangSource.Instance}}" />
+                    <Grid ColumnDefinitions="112,*" ColumnSpacing="16" RowDefinitions="Auto,Auto,Auto" RowSpacing="20">
+                    <Border Classes="rowRule" Grid.Row="1" Grid.ColumnSpan="2"/>
+                    <Border Classes="rowRule" Grid.Row="2" Grid.ColumnSpan="2"/>
+                    <TextBlock Classes="field" Text="{Binding Logger_Level, Source={x:Static foundation:LangSource.Instance}}" />
+                    <ComboBox Grid.Column="1" Width="180" HorizontalAlignment="Left" AutomationProperties.Name="{Binding Logger_Level, Source={x:Static foundation:LangSource.Instance}}" ItemsSource="{Binding Levels}" SelectedItem="{Binding MinimumLevel, Mode=TwoWay}" />
+                    <TextBlock Grid.Row="1" Classes="field" Text="{Binding Logger_Format, Source={x:Static foundation:LangSource.Instance}}" />
+                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="8">
+                    <ComboBox Width="180" HorizontalAlignment="Left" AutomationProperties.Name="{Binding Logger_Format, Source={x:Static foundation:LangSource.Instance}}" SelectedIndex="{Binding FormatIndex, Mode=TwoWay}">
+                        <ComboBoxItem Content="{Binding Logger_Simple, Source={x:Static foundation:LangSource.Instance}}" /><ComboBoxItem Content="{Binding Logger_Detailed, Source={x:Static foundation:LangSource.Instance}}" /><ComboBoxItem Content="{Binding Logger_Json, Source={x:Static foundation:LangSource.Instance}}" />
+                    </ComboBox>
+                    <Border Height="120" Padding="12,8" CornerRadius="6" Background="{DynamicResource ScaffoldSurfaceBrush}">
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{Binding Logger_Preview, Source={x:Static foundation:LangSource.Instance}}" FontWeight="SemiBold" />
+                            <TextBlock Classes="hint" Text="{Binding FormatHint}" />
+                            <TextBlock Text="{Binding FormatExample}" FontFamily="Consolas" TextWrapping="Wrap" />
+                        </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                    </StackPanel>
+                    <TextBlock Grid.Row="2" Classes="field" Text="{Binding Logger_ModuleLevel, Source={x:Static foundation:LangSource.Instance}}" />
+                    <StackPanel Grid.Row="2" Grid.Column="1" Spacing="4">
+                        <TextBox Height="72" AcceptsReturn="True" VerticalContentAlignment="Top"
+                                 Padding="12,8" AutomationProperties.Name="{Binding Logger_Rules, Source={x:Static foundation:LangSource.Instance}}" Text="{Binding ModuleRules, Mode=TwoWay}" />
+                        <TextBlock Classes="hint" Text="{Binding Logger_RulesHint, Source={x:Static foundation:LangSource.Instance}}" />
+                    </StackPanel></Grid>
+                  </StackPanel>
+                </Border>
+                <Border Classes="groupCard">
+                  <StackPanel Spacing="20">
+                    <TextBlock Classes="section" Text="{Binding Logger_Policy, Source={x:Static foundation:LangSource.Instance}}" />
+                    <Grid ColumnDefinitions="112,*" ColumnSpacing="16" RowDefinitions="Auto,Auto,Auto" RowSpacing="20">
+                    <Border Classes="rowRule" Grid.Row="1" Grid.ColumnSpan="2"/>
+                    <Border Classes="rowRule" Grid.Row="2" Grid.ColumnSpan="2"/>
+                    <TextBlock Classes="field" Text="{Binding Logger_Mode, Source={x:Static foundation:LangSource.Instance}}" />
+                    <StackPanel Grid.Column="1" Spacing="4">
+                        <CheckBox Content="{Binding Logger_Async, Source={x:Static foundation:LangSource.Instance}}" IsChecked="{Binding AsyncWrites, Mode=TwoWay}" />
+                        <TextBlock Classes="hint" Text="{Binding Logger_SyncHint, Source={x:Static foundation:LangSource.Instance}}" />
+                        <TextBlock Classes="hint" Text="{Binding Logger_AsyncHint, Source={x:Static foundation:LangSource.Instance}}" />
+                    </StackPanel>
+                    <TextBlock Grid.Row="1" Classes="field" Text="{Binding Logger_Capacity, Source={x:Static foundation:LangSource.Instance}}" />
+                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
+                        <TextBox Classes="short" IsEnabled="{Binding AsyncWrites}" AutomationProperties.Name="{Binding Logger_CapacityName, Source={x:Static foundation:LangSource.Instance}}" Text="{Binding QueueLimit, Mode=TwoWay}" />
+                        <TextBlock Classes="hint" Text="{Binding Logger_CapacityHint, Source={x:Static foundation:LangSource.Instance}}" />
+                    </StackPanel>
+                    <TextBlock Grid.Row="2" Classes="field" Text="{Binding Logger_Full, Source={x:Static foundation:LangSource.Instance}}" />
+                    <StackPanel Grid.Row="2" Grid.Column="1" Spacing="4">
+                        <CheckBox Content="{Binding Logger_Discard, Source={x:Static foundation:LangSource.Instance}}" IsEnabled="{Binding AsyncWrites}" IsChecked="{Binding DiscardOnOverflow, Mode=TwoWay}" />
+                        <TextBlock Classes="hint" Text="{Binding Logger_BlockHint, Source={x:Static foundation:LangSource.Instance}}" />
+                        <TextBlock Classes="hint" Text="{Binding Logger_DiscardHint, Source={x:Static foundation:LangSource.Instance}}" />
+                    </StackPanel></Grid>
+                  </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+        <TextBlock Grid.Row="3" MinHeight="22" Text="{Binding Status}" TextWrapping="Wrap" />
     </Grid>
 </UserControl>

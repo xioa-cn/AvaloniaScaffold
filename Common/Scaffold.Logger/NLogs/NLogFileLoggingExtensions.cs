@@ -16,23 +16,12 @@ public static class NLogFileLoggingExtensions {
             System.Diagnostics.Trace.TraceWarning("Invalid file logging settings: {0}", error.Message);
             settings = new();
         }
-        var logPath = Path.Combine(Path.GetFullPath(directory ?? settings.ResolveDirectory()), "application.log");
+        var root = Path.GetFullPath(directory ?? settings.ResolveDirectory());
         builder.Services.TryAddEnumerable(
             Microsoft.Extensions.DependencyInjection.ServiceDescriptor
                 .Singleton<ILoggerProvider, NLogLoggerProvider>(_ => {
                     var factory = new LogFactory();
-                    var config = new LoggingConfiguration(factory);
-                    var file = new FileTarget("localFile") {
-                        FileName = logPath,
-                        Layout =
-                            "${longdate} [${level:uppercase=true}] ${logger} | ${message}${onexception:inner=${newline}${exception:format=tostring}}",
-                        ArchiveEvery = FileArchivePeriod.Day,
-                        ArchiveAboveSize = settings.ArchiveMiB * 1024L * 1024,
-                        ArchiveSuffixFormat = "_{1:yyyyMMdd}_{0:00}",
-                        MaxArchiveDays = settings.RetainDays
-                    };
-                    config.AddRule(NLog.LogLevel.FromString(settings.MinimumLevel), NLog.LogLevel.Fatal, file);
-                    factory.Configuration = config;
+                    factory.Configuration = FileLogConfiguration.Build(factory, settings, root);
                     return new NLogLoggerProvider(new NLogProviderOptions { ShutdownOnDispose = true }, factory);
                 }));
         return builder;
