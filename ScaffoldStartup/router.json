@@ -1,9 +1,9 @@
 ﻿{
-  "brand": "Admin Portal",
+  "brand": "Scaffold Api",
   "brandTitles": {
-    "zh_cn": "管理门户",
-    "en_us": "Admin Portal",
-    "fr_fr": "Portail d’administration"
+    "zh_cn": "Scaffold Api",
+    "en_us": "Scaffold Api",
+    "fr_fr": "Scaffold Api"
   },
   "groups": [
     {
