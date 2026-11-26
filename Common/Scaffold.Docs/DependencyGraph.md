@@ -12,7 +12,7 @@
 - N4：`Avalonia.Controls`
 - N5：`Scaffold.Modules.Scaffold.Docs.`<br>`DocsModuleRouteExtensions`
 
-## 容器服务（23 条）
+## 容器服务（24 条）
 
 | 实现 / 工厂 | 服务 | 注册方式 | 键 | 来源 |
 | --- | --- | --- | --- | --- |
@@ -20,6 +20,7 @@
 | `N1.DiDocsDiIAutomaticGenerationViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiIAutomaticGenerationViewModel` | `N2.AddDiDocsDiIAutomaticGenerationViewModel` ✓ |
 | `N1.DiDocsDiInjectViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiInjectViewModel` | `N2.AddDiDocsDiInjectViewModel` ✓ |
 | `N1.DiDocsDiInjectionConstructorViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiInjectionConstructorViewModel` | `N2.AddDiDocsDiInjectionConstructorViewModel` ✓ |
+| `N1.DiDocsDiKeyedServicesViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiKeyedServicesViewModel` | `N2.AddDiDocsDiKeyedServicesViewModel` ✓ |
 | `N1.DiDocsDiScaffoldConstructorViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiScaffoldConstructorViewModel` | `N2.AddDiDocsDiScaffoldConstructorViewModel` ✓ |
 | `N1.DiDocsDiServiceViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiServiceViewModel` | `N2.AddDiDocsDiServiceViewModel` ✓ |
 | `N1.ScaffoldDocsDependencyGraphViewModel` | 自身 | `AddKeyedSingleton` | `ScaffoldDocsDependencyGraphViewModel` | `N2.AddScaffoldDocsDependencyGraphViewModel` ✓ |
@@ -46,7 +47,7 @@
 | --- | --- | --- | --- |
 | `N3.DiDocsPage` | `N4.Control` | `DiDocsPage` | `N2.AddDiDocsPage` ✓ |
 
-## 导航路由（22 条）
+## 导航路由（23 条）
 
 | 目标 | 页面 / 工厂 | ViewModel | 容器 | 页面键 | ViewModel 键 | 来源 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -58,6 +59,7 @@
 | `INavIconDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsINavIconViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsINavIconViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `InjectDocs` | `N3.DiDocsPage` | `N1.DiDocsDiInjectViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DiDocsDiInjectViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `InjectionConstructorDocs` | `N3.DiDocsPage` | `N1.DiDocsDiInjectionConstructorViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DiDocsDiInjectionConstructorViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `KeyedServicesDocs` | `N3.DiDocsPage` | `N1.DiDocsDiKeyedServicesViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DiDocsDiKeyedServicesViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `LanguageDetectionDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsLanguageDetectionViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsLanguageDetectionViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `ModuleConfigDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsModuleConfigViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsModuleConfigViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `ModuleContainerDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsModuleContainerViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsModuleContainerViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
