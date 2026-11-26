@@ -13,7 +13,7 @@ using Scaffold.Mvvm.Navigation;
 
 namespace Scaffold.Foundation.Views.ViewModels;
 
-[Component]
+[Service]
 public partial class BtnAuthViewModel : ViewModelBase, INavigationAware {
     private readonly IAuthorizationGradeService _grades;
     private readonly IButtonPermissionRepository _permissions;

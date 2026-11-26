@@ -19,7 +19,7 @@ using Scaffold.Mvvm.Mvvm;
 
 namespace Scaffold.Foundation.Views.ViewModels;
 
-[Component]
+[Service]
 public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     [Inject] [FromContainer] private readonly IRegionManager _regions;
     [Inject] [FromContainer] private readonly ProjectModule _modules;

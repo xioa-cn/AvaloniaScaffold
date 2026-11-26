@@ -11,7 +11,7 @@ using Ursa.Controls;
 
 namespace Scaffold.Foundation.Views.ViewModels;
 
-[Component]
+[Service]
 public partial class NotificationsPageViewModel : ViewModelBase, IAutomaticGeneration {
     [Inject, FromContainer] private readonly INotificationMessage _notifications;
     public NotificationKind[] Kinds { get; } = Enum.GetValues<NotificationKind>();

@@ -10,7 +10,7 @@ using Scaffold.Mvvm.Mvvm;
 
 namespace Scaffold.Foundation.Views.ViewModels;
 
-[Component]
+[Service]
 public partial class UserViewModel : ViewModelBase, INavigationAware {
     private readonly AuthorizationUserService _users;
     private readonly IAuthorizationGradeService _grades;

@@ -10,7 +10,7 @@ using Scaffold.Mvvm.Region;
 
 namespace Scaffold.Foundation.Views.ViewModels;
 
-[Component]
+[Service]
 [PropertiesSource]
 public partial class MainViewModel : ViewModelBase, IAutomaticGeneration {
 

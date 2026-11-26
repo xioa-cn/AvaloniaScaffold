@@ -11,7 +11,7 @@ using Scaffold.Foundation.Views.ViewModels;
 
 namespace Scaffold.Foundation.Views.Windows;
 
-[Component]
+[Service]
 public sealed class LoginWorkspaceHost {
     private readonly Control _workspace;
     private readonly MainPageViewModel _workspaceModel;

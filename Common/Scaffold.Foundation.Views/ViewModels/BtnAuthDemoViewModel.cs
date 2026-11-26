@@ -7,7 +7,7 @@ using Scaffold.Mvvm.Mvvm;
 
 namespace Scaffold.Foundation.Views.ViewModels;
 
-[Component]
+[Service]
 public partial class BtnAuthDemoViewModel : ViewModelBase {
     [ScaffoldConstructor(ServiceKeyed = nameof(BtnAuthDemoViewModel), ServiceLifetime = ServiceLifetime.Transient)]
     public BtnAuthDemoViewModel() { }

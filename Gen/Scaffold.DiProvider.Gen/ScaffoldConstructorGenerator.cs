@@ -11,6 +11,7 @@ namespace Scaffold.DiProvider.Gen;
 public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator {
     private const string AttributeName = "Scaffold.DiProvider.Gen.ScaffoldConstructorAttribute";
     private const string ComponentAttributeName = "Scaffold.DiProvider.Attributes.ComponentAttribute";
+    private const string ServiceAttributeName = "Scaffold.DiProvider.Attributes.ServiceAttribute";
     private const string DiNamespace = "global::Microsoft.Extensions.DependencyInjection.";
 
     private static readonly DiagnosticDescriptor InvalidConstructor = new(
@@ -26,11 +27,11 @@ public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator
         "Scaffold.DependencyInjection", DiagnosticSeverity.Error, true);
 
     private static readonly DiagnosticDescriptor MissingComponent = new(
-        "SDI029", "注入构造函数缺少组件标记", "类型 '{0}' 的构造函数使用了 [ScaffoldConstructor]，必须在该类型上标记 [Component]",
+        "SDI029", "注入构造函数的类型标记不正确", "类型 '{0}' 的构造函数使用了 [ScaffoldConstructor]，该类型只能使用 [{1}] 作为注册标记",
         "Scaffold.DependencyInjection", DiagnosticSeverity.Error, true);
 
     private static readonly DiagnosticDescriptor MissingComponentConstructor = new(
-        "SDI030", "组件缺少注入构造函数", "类型 '{0}' 使用了 [Component]，必须在该类型的一个构造函数上标记 [ScaffoldConstructor]",
+        "SDI030", "缺少注入构造函数", "类型 '{0}' 使用了 [{1}]，必须在该类型的一个构造函数上标记 [ScaffoldConstructor]",
         "Scaffold.DependencyInjection", DiagnosticSeverity.Error, true);
 
     public void Initialize(IncrementalGeneratorInitializationContext context) {
@@ -46,10 +47,14 @@ public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator
             ComponentAttributeName,
             static (node, _) => node is TypeDeclarationSyntax,
             static (attributeContext, _) => (INamedTypeSymbol)attributeContext.TargetSymbol);
+        var services = context.SyntaxProvider.ForAttributeWithMetadataName(
+            ServiceAttributeName,
+            static (node, _) => node is TypeDeclarationSyntax,
+            static (attributeContext, _) => (INamedTypeSymbol)attributeContext.TargetSymbol);
         context.RegisterSourceOutput(context.CompilationProvider.Combine(constructors.Collect()).Combine(modules.Collect())
-                .Combine(components.Collect()),
+                .Combine(components.Collect().Combine(services.Collect())),
             static (sourceContext, input) => Generate(sourceContext, input.Left.Left.Left, input.Left.Left.Right,
-                input.Left.Right, input.Right));
+                input.Left.Right, input.Right.Left.AddRange(input.Right.Right)));
     }
 
     private static void Generate(SourceProductionContext context, Compilation compilation,
@@ -59,10 +64,10 @@ public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator
         foreach (var component in components.Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default)) {
             context.CancellationToken.ThrowIfCancellationRequested();
             if (!constructors.Any(constructor => SymbolEqualityComparer.Default.Equals(constructor.ContainingType, component))) {
-                var attribute = component.GetAttributes().First(item => item.AttributeClass?.ToDisplayString() == ComponentAttributeName);
+                var attribute = component.GetAttributes().First(item => item.AttributeClass?.ToDisplayString() is ComponentAttributeName or ServiceAttributeName);
                 context.ReportDiagnostic(Diagnostic.Create(MissingComponentConstructor,
                     attribute.ApplicationSyntaxReference?.GetSyntax(context.CancellationToken).GetLocation() ?? component.Locations.FirstOrDefault(),
-                    component.ToDisplayString()));
+                    component.ToDisplayString(), attribute.AttributeClass!.ToDisplayString() == ComponentAttributeName ? "Component" : "Service"));
             }
         }
         var assemblyName = compilation.AssemblyName ?? "Assembly";
@@ -73,14 +78,17 @@ public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator
 
         var validConstructors = new List<(IMethodSymbol Constructor, string MethodName, int Lifetime, string? ServiceKey, ITypeSymbol RegistrationType)>();
         var seenTypes = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
+        var control = compilation.GetTypeByMetadataName("Avalonia.Controls.Control");
         foreach (var constructor in constructors.OrderBy(symbol => symbol.ContainingType.ToDisplayString(), StringComparer.Ordinal)) {
             context.CancellationToken.ThrowIfCancellationRequested();
             var serviceType = constructor.ContainingType;
             if (!seenTypes.Add(serviceType)) {
                 continue;
             }
-            if (!serviceType.GetAttributes().Any(attribute => attribute.AttributeClass?.ToDisplayString() == ComponentAttributeName)) {
-                context.ReportDiagnostic(Diagnostic.Create(MissingComponent, constructor.Locations.FirstOrDefault(), serviceType.ToDisplayString()));
+            var isView = IsControl(serviceType, control);
+            var markers = serviceType.GetAttributes().Where(item => item.AttributeClass?.ToDisplayString() is ComponentAttributeName or ServiceAttributeName).ToArray();
+            if (markers.Length != 1 || markers[0].AttributeClass?.ToDisplayString() != (isView ? ComponentAttributeName : ServiceAttributeName)) {
+                context.ReportDiagnostic(Diagnostic.Create(MissingComponent, constructor.Locations.FirstOrDefault(), serviceType.ToDisplayString(), isView ? "Component" : "Service"));
                 continue;
             }
             if (constructors.Count(candidate => SymbolEqualityComparer.Default.Equals(candidate.ContainingType, serviceType)) > 1) {
@@ -212,6 +220,13 @@ public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator
             return $"实现类型 '{implementationType.ToDisplayString()}' 不能赋值给 ServiceType '{registrationType.ToDisplayString()}'";
         }
         return null;
+    }
+
+    private static bool IsControl(INamedTypeSymbol type, INamedTypeSymbol? control) {
+        for (INamedTypeSymbol? current = type; current != null; current = current.BaseType) {
+            if (SymbolEqualityComparer.Default.Equals(current, control)) return true;
+        }
+        return false;
     }
 
     private static string ResolveParameter(IParameterSymbol parameter, string? serviceKey) {

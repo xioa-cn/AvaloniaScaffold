@@ -10,7 +10,7 @@ using Scaffold.Authorization.AuthorizationMapper.Services;
 
 namespace Scaffold.Foundation.Views.ViewModels;
 
-[Component]
+[Service]
 public partial class AuthViewModel : ViewModelBase, INavigationAware {
     private readonly IAuthorizationGradeService _grades;
     private List<AuthorizationGrade> _all = [];

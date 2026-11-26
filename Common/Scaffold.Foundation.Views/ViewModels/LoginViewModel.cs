@@ -11,7 +11,7 @@ using Scaffold.Mvvm.Mvvm;
 
 namespace Scaffold.Foundation.Views.ViewModels;
 
-[Component]
+[Service]
 public partial class LoginViewModel : ViewModelBase, IAutomaticGeneration {
     [FromConstructorField] private readonly AuthorizationUserService _users;
     [FromConstructorField] private readonly LoginWorkspaceHost _host;

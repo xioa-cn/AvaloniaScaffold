@@ -66,15 +66,15 @@ public partial class Demo : IAutomaticGeneration {
 ```
 
 ```csharp
-[Scaffold.DiProvider.Attributes.Component]
+[Scaffold.DiProvider.Attributes.Service]
 public class ExampleService {
     [ScaffoldConstructor(ServiceLifetime = ServiceLifetime.Singleton)]
     public ExampleService(ILogger<ExampleService> logger) { }
 }
 ```
 
-`[Component]` 和 `[ScaffoldConstructor]` 必须成对使用：构造函数所在类缺少 Component 报 `SDI029`；
-Component 类没有自己的 ScaffoldConstructor 构造函数报 `SDI030`。基类上的标记不能代替派生类的标记。
+使用 `[ScaffoldConstructor]` 时，直接或间接继承 `Avalonia.Controls.Control` 的类必须标记 `[Component]`，其他类必须标记 `[Service]`。
+标记缺失、用反或同时使用两种标记报 `SDI029`；标记了任一特性但没有自己的 `[ScaffoldConstructor]` 构造函数报 `SDI030`。基类上的标记不能代替派生类的标记。
 同一个类仍只能有一个 ScaffoldConstructor，重复标记报 `SDI002`；不符合条件的类不会生成服务注册。
 
 生成器汇总当前项目内所有标记的构造函数，并额外生成 `ModuleServiceCollectionExtensions.g.cs`。

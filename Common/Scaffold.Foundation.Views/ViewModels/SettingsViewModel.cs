@@ -5,7 +5,7 @@ using Scaffold.Mvvm.Mvvm;
 
 namespace Scaffold.Foundation.Views.ViewModels;
 
-[Component]
+[Service]
 [PropertiesSource]
 public partial class SettingsViewModel : ViewModelBase {
     public string Name { get; set; }

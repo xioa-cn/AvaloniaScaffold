@@ -9,7 +9,7 @@ using Scaffold.Mvvm.Mvvm;
 
 namespace Scaffold.Foundation.Views.ViewModels;
 
-[Component]
+[Service]
 public partial class LoggerSettingsViewModel : ViewModelBase {
     [ObservableProperty] private string _logDirectory = "logs";
     [ObservableProperty] private string _minimumLevel = "Info";

@@ -13,7 +13,7 @@ using Scaffold.Mvvm.Mvvm;
 
 namespace Scaffold.Foundation.Views.ViewModels;
 
-[Component]
+[Service]
 public partial class ModulePageViewModel : ViewModelBase, IAutomaticGeneration {
     [Inject, FromContainer] private readonly UsingModuleKeys _modules;
     private string? _original;

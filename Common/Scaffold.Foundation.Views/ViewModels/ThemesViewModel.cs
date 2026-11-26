@@ -12,7 +12,7 @@ using Scaffold.Resources.Themes;
 
 namespace Scaffold.Foundation.Views.ViewModels;
 
-[Component]
+[Service]
 [PropertiesSource]
 public partial class ThemesViewModel : ViewModelBase {
     private Color _seed;

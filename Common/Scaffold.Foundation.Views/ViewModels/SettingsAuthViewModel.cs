@@ -11,7 +11,7 @@ using Scaffold.DiProvider.Gen;
 
 namespace Scaffold.Foundation.Views.ViewModels;
 
-[Component]
+[Service]
 public partial class SettingsAuthViewModel : ViewModelBase, ITabEditState {
     private readonly IAuthorizationGradeService _grades;
     private JsonArray? _original;

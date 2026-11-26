@@ -10,7 +10,7 @@ using Scaffold.Mvvm.Navigation;
 
 namespace Scaffold.Foundation.Views.ViewModels;
 
-[Component]
+[Service]
 public partial class ProfileViewModel : ViewModelBase, INavigationAware {
     [ScaffoldConstructor(ServiceKeyed = nameof(ProfileViewModel), ServiceLifetime = ServiceLifetime.Transient)]
     public ProfileViewModel(AuthorizationUserService users) => _users = users;

@@ -16,7 +16,7 @@ using Scaffold.Mvvm.Region;
 
 namespace Scaffold.Foundation.Views.ViewModels;
 
-[Component]
+[Service]
 public partial class RouteViewModel : ViewModelBase, INavigationAware {
     [Inject, FromContainer] private readonly IRegionManager _regions;
     [Inject, FromContainer] private readonly UsingModuleKeys _keys;
