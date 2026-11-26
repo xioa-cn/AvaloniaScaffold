@@ -12,7 +12,7 @@
 - N4：`Avalonia.Controls`
 - N5：`Scaffold.Modules.Scaffold.Docs.`<br>`DocsModuleRouteExtensions`
 
-## 容器服务（36 条）
+## 容器服务（37 条）
 
 | 实现 / 工厂 | 服务 | 注册方式 | 键 | 来源 |
 | --- | --- | --- | --- | --- |
@@ -31,6 +31,7 @@
 | `N1.MvvmDocsPropertiesSourceViewModel` | 自身 | `AddKeyedSingleton` | `MvvmDocsPropertiesSourceViewModel` | `N2.AddMvvmDocsPropertiesSourceViewModel` ✓ |
 | `N1.MvvmDocsRegionManagerViewModel` | 自身 | `AddKeyedSingleton` | `MvvmDocsRegionManagerViewModel` | `N2.AddMvvmDocsRegionManagerViewModel` ✓ |
 | `N1.MvvmDocsRegionNavigationJournalViewModel` | 自身 | `AddKeyedSingleton` | `MvvmDocsRegionNavigationJournalViewModel` | `N2.AddMvvmDocsRegionNavigationJournalViewModel` ✓ |
+| `N1.MvvmDocsRegionNavigationServiceViewModel` | 自身 | `AddKeyedSingleton` | `MvvmDocsRegionNavigationServiceViewModel` | `N2.AddMvvmDocsRegionNavigationServiceViewModel` ✓ |
 | `N1.MvvmDocsRegionViewsViewModel` | 自身 | `AddKeyedSingleton` | `MvvmDocsRegionViewsViewModel` | `N2.AddMvvmDocsRegionViewsViewModel` ✓ |
 | `N1.MvvmDocsRelayCommandViewModel` | 自身 | `AddKeyedSingleton` | `MvvmDocsRelayCommandViewModel` | `N2.AddMvvmDocsRelayCommandViewModel` ✓ |
 | `N1.MvvmDocsScaffoldViewViewModel` | 自身 | `AddKeyedSingleton` | `MvvmDocsScaffoldViewViewModel` | `N2.AddMvvmDocsScaffoldViewViewModel` ✓ |
@@ -59,7 +60,7 @@
 | --- | --- | --- | --- |
 | `N3.DiDocsPage` | `N4.Control` | `DiDocsPage` | `N2.AddDiDocsPage` ✓ |
 
-## 导航路由（35 条）
+## 导航路由（36 条）
 
 | 目标 | 页面 / 工厂 | ViewModel | 容器 | 页面键 | ViewModel 键 | 来源 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -86,6 +87,7 @@
 | `PropertiesSourceDocs` | `N3.DiDocsPage` | `N1.MvvmDocsPropertiesSourceViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsPropertiesSourceViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `RegionManagerDocs` | `N3.DiDocsPage` | `N1.MvvmDocsRegionManagerViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsRegionManagerViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `RegionNavigationJournalDocs` | `N3.DiDocsPage` | `N1.MvvmDocsRegionNavigationJournalViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsRegionNavigationJournalViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `RegionNavigationServiceDocs` | `N3.DiDocsPage` | `N1.MvvmDocsRegionNavigationServiceViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsRegionNavigationServiceViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `RegionViewsDocs` | `N3.DiDocsPage` | `N1.MvvmDocsRegionViewsViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsRegionViewsViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `RelayCommandDocs` | `N3.DiDocsPage` | `N1.MvvmDocsRelayCommandViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsRelayCommandViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `RouteRegisterDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsRouteRegisterViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsRouteRegisterViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
