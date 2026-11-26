@@ -17,11 +17,11 @@ internal static class ConsoleUi {
         return Console.ReadLine()?.Trim() ?? throw new EndOfStreamException("输入已结束，未创建模块。");
     }
 
-    public static string AskIdentifier(string label, string hint, string defaultValue = "") {
+    public static string AskIdentifier(string label, string hint, string defaultValue = "", bool allowDots = false) {
         while (true) {
             var value = Ask(label, hint);
             if (value.Length == 0) value = defaultValue;
-            if (ModuleWriter.IdentifierError(label, value) is not { } reason) return value;
+            if (ModuleWriter.IdentifierError(label, value, allowDots) is not { } reason) return value;
             Console.Error.WriteLine(Paint("⚠ 请重新输入", "1;33", Console.IsErrorRedirected) + "：" + reason);
         }
     }

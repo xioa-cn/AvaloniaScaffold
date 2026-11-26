@@ -6,6 +6,7 @@
     <Project Path="Common/Scaffold.ConnectionLayer/Scaffold.ConnectionLayer.csproj" />
     <Project Path="Common/Scaffold.Authorization/Scaffold.Authorization.csproj" />
     <Project Path="Common/Scaffold.DependencyInjection/Scaffold.DependencyInjection.csproj" />
+    <Project Path="Common/Scaffold.Docs/Scaffold.Docs.csproj" />
     <Project Path="Common/Scaffold.Exceptions/Scaffold.Exceptions.csproj" />
     <Project Path="Common/Scaffold.Foundation.Views/Scaffold.Foundation.Views.csproj" />
     <Project Path="Common/Scaffold.Logger/Scaffold.Logger.csproj" />

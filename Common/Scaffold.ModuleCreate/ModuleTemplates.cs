@@ -24,7 +24,7 @@ internal static class ModuleTemplates {
                 servicesCollection.Add{{type}}();
             }
 
-            [RouterGen(typeof(INavigationService), {{type}}Cfg.Module)]
+            [RouterGen(typeof(INavigationService), {{(name.Contains('.') ? "\"" + ModuleWriter.DefaultClassName(name) + "\"" : type + "Cfg.Module")}})]
             [RouteRegister(RegisterType = typeof(INavigationService), RegisterMethod = "Register{{type}}Routes")]
             public override void OnInitialized(IServiceProvider containerProvider) {
                 _ = {{type}}Lang.Instance;

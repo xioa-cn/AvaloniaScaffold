@@ -3,15 +3,20 @@
 namespace Scaffold.ModuleCreate;
 
 internal static class ModuleWriter {
-    internal static string? IdentifierError(string label, string value) {
+    internal static string DefaultClassName(string name) => name.Replace(".", "");
+
+    internal static string? IdentifierError(string label, string value, bool allowDots = false) {
         if (string.IsNullOrWhiteSpace(value)) return label + "不能为空。";
+        if (allowDots && value.Contains('.'))
+            return value.Split('.').Any(segment => IdentifierError(label, segment) != null)
+                ? label + "的每一段都必须是有效名称，例如 Scaffold.Docs。" : null;
         if (!char.IsLetter(value[0]) || char.IsLower(value[0]) || !value.All(ch => char.IsLetterOrDigit(ch) || ch == '_'))
             return label + "必须以大写字母或中文等无大小写字母开头，且只包含字母、数字或下划线。";
         return null;
     }
 
     public static string Create(string root, string folder, string name, string type) {
-        if ((IdentifierError("模块名", name) ?? IdentifierError("模块类名", type)) is { } reason) throw new ArgumentException(reason);
+        if ((IdentifierError("模块名", name, allowDots: true) ?? IdentifierError("模块类名", type)) is { } reason) throw new ArgumentException(reason);
         if (string.IsNullOrWhiteSpace(folder) || Path.IsPathRooted(folder)) throw new ArgumentException("请输入项目相对文件夹。");
         var target = Path.GetFullPath(folder, root);
         var relative = Path.GetRelativePath(root, target);

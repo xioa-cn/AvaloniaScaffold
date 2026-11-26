@@ -20,10 +20,11 @@ internal static class Program {
             string? solutionFolder = null;
             if (args.Length == 0) {
                 ConsoleUi.Header();
-                var name = ConsoleUi.AskIdentifier("📦 模块名", "必填，例如 CreateTestModule");
+                var name = ConsoleUi.AskIdentifier("📦 模块名", "必填，例如 Scaffold.Docs", allowDots: true);
                 var defaultFolder = $"Project/{name}";
                 var folder = ConsoleUi.Ask("📁 项目目录", $"回车使用 {defaultFolder}");
-                var type = ConsoleUi.AskIdentifier("🧩 模块类名", $"回车使用 {name}", name);
+                var defaultType = ModuleWriter.DefaultClassName(name);
+                var type = ConsoleUi.AskIdentifier("🧩 模块类名", $"回车使用 {defaultType}", defaultType);
                 args = [folder.Length == 0 ? defaultFolder : folder, name, type];
                 var answer = ConsoleUi.Ask("🗂️ 使用解决方案文件夹？", "y/N，回车不使用").ToLowerInvariant();
                 if (answer is "y" or "yes" or "是") {
@@ -42,7 +43,7 @@ internal static class Program {
             var root = new DirectoryInfo(Environment.CurrentDirectory);
             while (root != null && !File.Exists(Path.Combine(root.FullName, "AvaloniaScaffold.slnx"))) root = root.Parent;
             if (root == null) throw new IOException("请在 AvaloniaScaffold 解决方案目录或其子目录中运行。");
-            var project = ModuleWriter.Create(root.FullName, args[0], args[1], args.Length == 3 ? args[2] : args[1]);
+            var project = ModuleWriter.Create(root.FullName, args[0], args[1], args.Length == 3 ? args[2] : ModuleWriter.DefaultClassName(args[1]));
             ConsoleUi.Success("项目已生成", project);
             if (solutionFolder != null) {
                 var start = new ProcessStartInfo("dotnet") {

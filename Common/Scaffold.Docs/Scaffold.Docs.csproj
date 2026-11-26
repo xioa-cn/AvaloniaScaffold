@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Scaffold.Modules.Scaffold.Docs</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Scaffold.DependencyInjection/Scaffold.DependencyInjection.csproj" />
+    <ProjectReference Include="../Scaffold.Mvvm/Scaffold.Mvvm.csproj" />
+    <ProjectReference Include="../../Gen/Scaffold.DiProvider.Attributes/Scaffold.DiProvider.Attributes.csproj" />
+    <ProjectReference Include="../../Gen/Scaffold.Authorization.Gen/Scaffold.Authorization.Gen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../Gen/Scaffold.DiProvider.Gen/Scaffold.DiProvider.Gen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../Gen/Scaffold.Lang.Gen/Scaffold.Lang.Gen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="MSBuildProjectDirectory" />
+    <AdditionalFiles Include="Locales/*.json" />
+  </ItemGroup>
+</Project>
