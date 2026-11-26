@@ -48,15 +48,15 @@ public sealed class RouterGenerator : IIncrementalGenerator {
 
     private static void Generate(SourceProductionContext context, Compilation compilation,
         ImmutableArray<ISymbol> candidates, ImmutableArray<ISymbol> pages) {
-        if (candidates.IsDefaultOrEmpty) {
+        if (candidates.IsDefaultOrEmpty && pages.IsDefaultOrEmpty) {
             return;
         }
         compilation = ScaffoldConstructorGenerator.WithModuleConfiguration(compilation, context.CancellationToken);
         var generatedNames = new HashSet<string>(StringComparer.Ordinal);
         var moduleBase = compilation.GetTypeByMetadataName(ModuleBaseName);
         var extensionSignatures = new HashSet<string>(StringComparer.Ordinal);
-        var pageCalls = ReadPages(context, compilation, pages);
-        var index = 0;
+        var hintNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var pageCalls = ReadPages(context, compilation, pages, hintNames);
         foreach (var candidate in candidates.Distinct(SymbolEqualityComparer.Default)
                      .OrderBy(symbol => symbol.ToDisplayString(), StringComparer.Ordinal)) {
             context.CancellationToken.ThrowIfCancellationRequested();
@@ -74,7 +74,7 @@ public sealed class RouterGenerator : IIncrementalGenerator {
 
             var attributes = method.GetAttributes();
             var registration = attributes.FirstOrDefault(item => item.AttributeClass?.ToDisplayString() == RegisterAttributeName);
-            var receiver = registration == null ? null : EmitRegistration(context, compilation, method, registration, pageCalls, extensionSignatures, index++);
+            var receiver = registration == null ? null : EmitRegistration(context, compilation, method, registration, pageCalls, extensionSignatures, hintNames);
             var attribute = attributes.FirstOrDefault(item => item.AttributeClass?.ToDisplayString() == AttributeName);
             if (attribute == null) continue;
             var providerType = attribute.ConstructorArguments.ElementAtOrDefault(0).Value as INamedTypeSymbol;
@@ -164,18 +164,38 @@ public sealed class RouterGenerator : IIncrementalGenerator {
                 source.AppendLine("}");
             }
 
-            context.AddSource($"RouterGen.{index++}.g.cs", SourceText.From(source.ToString(), Encoding.UTF8));
+            AddFormattedSource(context, hintNames, method.ContainingType.Name + ".Routes", source);
         }
     }
 
-    private static SortedDictionary<string, string> ReadPages(SourceProductionContext context, Compilation compilation, ImmutableArray<ISymbol> pages) {
+    private static SortedDictionary<string, string> ReadPages(SourceProductionContext context, Compilation compilation, ImmutableArray<ISymbol> pages, HashSet<string> hintNames) {
         var calls = new SortedDictionary<string, string>(StringComparer.Ordinal);
         var definition = compilation.GetTypeByMetadataName(PageAttributeName);
-        foreach (var candidate in pages.Distinct(SymbolEqualityComparer.Default)) {
+        var navigationAware = compilation.GetTypeByMetadataName("Scaffold.Mvvm.Navigation.INavigationAware");
+        var control = compilation.GetTypeByMetadataName("Avalonia.Controls.Control");
+        foreach (var candidate in pages.Distinct(SymbolEqualityComparer.Default).OrderBy(symbol => symbol.ToDisplayString(), StringComparer.Ordinal)) {
             var syntax = candidate.DeclaringSyntaxReferences[0].GetSyntax(context.CancellationToken);
-            var page = compilation.GetSemanticModel(syntax.SyntaxTree).GetDeclaredSymbol(syntax, context.CancellationToken);
-            var attribute = page?.GetAttributes().FirstOrDefault(item => SymbolEqualityComparer.Default.Equals(item.AttributeClass?.OriginalDefinition, definition));
+            if (compilation.GetSemanticModel(syntax.SyntaxTree).GetDeclaredSymbol(syntax, context.CancellationToken) is not INamedTypeSymbol owner) continue;
+            var attribute = owner.GetAttributes().FirstOrDefault(item => SymbolEqualityComparer.Default.Equals(item.AttributeClass?.OriginalDefinition, definition));
             if (attribute?.AttributeClass is not { } type) continue;
+            var implementation = type.TypeArguments[1];
+            var aware = owner.AllInterfaces.Any(contract => SymbolEqualityComparer.Default.Equals(contract, navigationAware));
+            var pageContract = compilation.GetTypeByMetadataName("Scaffold.Mvvm.Navigation.IPageViewModel`1")?.Construct(implementation);
+            var isPageModel = owner.AllInterfaces.Any(contract => SymbolEqualityComparer.Default.Equals(contract, pageContract));
+            if (!SymbolEqualityComparer.Default.Equals(owner, implementation) &&
+                !(control != null && compilation.ClassifyCommonConversion(owner, control) is { IsReference: true, IsImplicit: true }) &&
+                !aware && !isPageModel) {
+                context.ReportDiagnostic(Diagnostic.Create(InvalidRegistration, attribute.ApplicationSyntaxReference?.GetSyntax().GetLocation(),
+                    "PageRouter 应标记在页面或实现 INavigationAware 的类上"));
+                continue;
+            }
+            var conversion = compilation.ClassifyCommonConversion(implementation, type.TypeArguments[0]);
+            if (!implementation.IsReferenceType || !type.TypeArguments[0].IsReferenceType ||
+                !(conversion.IsIdentity || conversion.IsImplicit && conversion.IsReference)) {
+                context.ReportDiagnostic(Diagnostic.Create(InvalidRegistration, attribute.ApplicationSyntaxReference?.GetSyntax().GetLocation(),
+                    "PageRouter 的第二个泛型参数必须是可赋值给第一个参数的页面类型，而不是页面的 ViewModel"));
+                continue;
+            }
             var target = Named(attribute, "Target").Value as string;
             var container = Named(attribute, "ContainerName");
             var key = Named(attribute, "ServiceKey");
@@ -190,15 +210,59 @@ public sealed class RouterGenerator : IIncrementalGenerator {
             }
             string TypeName(int index) => type.TypeArguments[index].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
             string Literal(object? value) => value is string text ? SymbolDisplay.FormatLiteral(text, true) : "null";
-            calls.Add(target, $"navigationService.Register<{TypeName(0)}, {TypeName(1)}>({Literal(target)}, {Literal(container.Value)}, {Literal(key.Value)});");
+            var arguments = $"{Literal(target)}, {Literal(container.Value)}, {Literal(key.Value)}";
+            if ((aware || isPageModel) && control != null && !compilation.ClassifyCommonConversion(owner, control).IsImplicit) {
+                var pageConversion = compilation.ClassifyCommonConversion(implementation, control);
+                if (!(pageConversion.IsIdentity || pageConversion is { IsImplicit: true, IsReference: true })) {
+                    context.ReportDiagnostic(Diagnostic.Create(InvalidRegistration, syntax.GetLocation(), "IPageViewModel 的页面类型必须继承 Avalonia.Controls.Control"));
+                    continue;
+                }
+                if (!isPageModel) {
+                    EmitPageViewModel(context, owner, (TypeDeclarationSyntax)syntax, TypeName(1), hintNames);
+                }
+                var vm = owner.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+                calls.Add(target, $"navigationService.RegisterViewModel<{TypeName(0)}, {TypeName(1)}, {vm}>({arguments}, {Literal(Named(attribute, "ViewModelKey").Value)});");
+            } else {
+                calls.Add(target, $"navigationService.Register<{TypeName(0)}, {TypeName(1)}>({arguments});");
+            }
         }
         return calls;
     }
 
     private static TypedConstant Named(AttributeData attribute, string name) => attribute.NamedArguments.FirstOrDefault(pair => pair.Key == name).Value;
 
+    private static void EmitPageViewModel(SourceProductionContext context, INamedTypeSymbol owner, TypeDeclarationSyntax declaration, string page, HashSet<string> hintNames) {
+        var declarations = declaration.AncestorsAndSelf().OfType<TypeDeclarationSyntax>().Reverse().ToArray();
+        var invalid = declarations.FirstOrDefault(item => !item.Modifiers.Any(SyntaxKind.PartialKeyword) || item.Modifiers.Any(SyntaxKind.FileKeyword));
+        if (invalid != null || owner.GetMembers("BindingPage").Length != 0) {
+            context.ReportDiagnostic(Diagnostic.Create(InvalidRegistration, declaration.Identifier.GetLocation(), invalid == null
+                ? "BindingPage 已存在；如需自定义绑定，请显式实现 IPageViewModel<TPage>"
+                : $"生成 IPageViewModel 需要 '{invalid.Identifier.Text}' 为非 file 的 partial 类型"));
+            return;
+        }
+        var source = new StringBuilder("#nullable enable\n");
+        if (!owner.ContainingNamespace.IsGlobalNamespace) source.Append("namespace ").Append(owner.ContainingNamespace.ToDisplayString()).AppendLine(";");
+        foreach (var item in declarations) {
+            var kind = item is RecordDeclarationSyntax record ? "record " + record.ClassOrStructKeyword.Text : item.Keyword.Text;
+            source.Append("partial ").Append(kind).Append(' ').Append(item.Identifier.Text).Append(item.TypeParameterList?.ToString());
+            if (item == declaration) source.Append(" : global::Scaffold.Mvvm.Navigation.IPageViewModel<").Append(page).Append(">, global::Scaffold.Mvvm.Navigation.INavigationPageBinding");
+            source.AppendLine(" {");
+        }
+        source.Append("public ").Append(page).AppendLine("? BindingPage { get; private set; }");
+        source.Append("void global::Scaffold.Mvvm.Navigation.INavigationPageBinding.BindPage(global::Avalonia.Controls.Control page) => BindingPage = page as ").Append(page).AppendLine(";");
+        foreach (var item in declarations) source.AppendLine("}");
+        AddFormattedSource(context, hintNames, owner.Name + ".PageViewModel", source);
+    }
+
+    private static void AddFormattedSource(SourceProductionContext context, HashSet<string> names, string stem, StringBuilder source) {
+        var name = stem;
+        for (var suffix = 2; !names.Add(name); suffix++) name = $"{stem}.{suffix}";
+        var formatted = SyntaxFactory.ParseCompilationUnit(source.ToString()).NormalizeWhitespace(indentation: "    ", eol: "\n");
+        context.AddSource(name + ".g.cs", SourceText.From(formatted.ToFullString() + "\n", Encoding.UTF8));
+    }
+
     private static INamedTypeSymbol? EmitRegistration(SourceProductionContext context, Compilation compilation, IMethodSymbol method,
-        AttributeData attribute, SortedDictionary<string, string> calls, HashSet<string> signatures, int index) {
+        AttributeData attribute, SortedDictionary<string, string> calls, HashSet<string> signatures, HashSet<string> hintNames) {
         var receiver = attribute.NamedArguments.Any(pair => pair.Key == "RegisterType") ? Named(attribute, "RegisterType").Value as INamedTypeSymbol
             : compilation.GetTypeByMetadataName("Scaffold.Mvvm.Navigation.INavigationService");
         var name = attribute.NamedArguments.Any(pair => pair.Key == "RegisterMethod") ? Named(attribute, "RegisterMethod").Value as string : "NavigateRegister";
@@ -219,7 +283,7 @@ public sealed class RouterGenerator : IIncrementalGenerator {
         foreach (var call in calls.Values) source.Append(indent).Append("        ").AppendLine(call);
         source.Append(indent).AppendLine("    }").Append(indent).AppendLine("}");
         if (ns != null) source.AppendLine("}");
-        context.AddSource($"RouteRegister.{index}.g.cs", SourceText.From(source.ToString(), Encoding.UTF8));
+        AddFormattedSource(context, hintNames, method.ContainingType.Name + ".RouteRegister", source);
         return receiver;
     }
 

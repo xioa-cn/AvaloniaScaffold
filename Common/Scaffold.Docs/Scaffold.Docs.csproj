@@ -6,6 +6,7 @@
     <RootNamespace>Scaffold.Modules.Scaffold.Docs</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Avalonia.AvaloniaEdit" Version="12.0.0" />
     <ProjectReference Include="../Scaffold.DependencyInjection/Scaffold.DependencyInjection.csproj" />
     <ProjectReference Include="../Scaffold.Mvvm/Scaffold.Mvvm.csproj" />
     <ProjectReference Include="../../Gen/Scaffold.DiProvider.Attributes/Scaffold.DiProvider.Attributes.csproj" />

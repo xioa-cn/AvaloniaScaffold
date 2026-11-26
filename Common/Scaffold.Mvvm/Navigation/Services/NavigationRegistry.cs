@@ -27,6 +27,26 @@ public sealed class NavigationRegistry : INavigationService {
     }
 
     /// <inheritdoc />
+    public void RegisterViewModel<TService, TPage, TViewModel>(string target, string? containerName = null,
+        string? serviceKey = null, string? viewModelKey = null)
+        where TService : class where TPage : Avalonia.Controls.Control, TService where TViewModel : class, IPageViewModel<TPage> {
+        RegisterCore(target, provider => {
+            var model = viewModelKey == null ? provider.GetRequiredService<TViewModel>() : provider.GetRequiredKeyedService<TViewModel>(viewModelKey);
+            var binding = model as INavigationPageBinding;
+            var page = binding == null && model.BindingPage is { } supplied ? supplied :
+                (serviceKey == null ? provider.GetRequiredService<TService>() : provider.GetRequiredKeyedService<TService>(serviceKey)) as TPage
+                ?? throw new InvalidOperationException($"路由 '{target}' 需要页面 {typeof(TPage)}。");
+            return new PendingPage(page, () => {
+                binding?.BindPage(page);
+                if (!ReferenceEquals(model.BindingPage, page)) throw new InvalidOperationException($"{typeof(TViewModel)} 必须提供 BindingPage 或实现 INavigationPageBinding。");
+                model.Initialize();
+            });
+        }, containerName, typeof(TPage), serviceKey, true);
+    }
+
+    private sealed record PendingPage(object View, Action Initialize);
+
+    /// <inheritdoc />
     public void Register<TService, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TImplementation>(
         string target, string? containerName = null, string? serviceKey = null)
         where TService : class
@@ -72,13 +92,13 @@ public sealed class NavigationRegistry : INavigationService {
         }
     }
 
-    private void RegisterCore(string target, Func<IServiceProvider, object> factory, string? containerName, Type? viewType, string? serviceKey) {
+    private void RegisterCore(string target, Func<IServiceProvider, object> factory, string? containerName, Type? viewType, string? serviceKey, bool vmDriven = false) {
         ArgumentException.ThrowIfNullOrWhiteSpace(target);
         ArgumentNullException.ThrowIfNull(factory);
         if (containerName is not null) { ArgumentException.ThrowIfNullOrWhiteSpace(containerName); }
         if (target.IndexOfAny(['?', '#']) >= 0) { throw new ArgumentException("导航注册名不能包含查询参数或片段。", nameof(target)); }
         lock (_sync) {
-            if (!_registrations.TryAdd(target, new Registration(factory, containerName, viewType, serviceKey))) {
+            if (!_registrations.TryAdd(target, new Registration(factory, containerName, viewType, serviceKey, vmDriven))) {
                 throw new InvalidOperationException($"导航目标 '{target}' 已注册。");
             }
         }
@@ -112,12 +132,18 @@ public sealed class NavigationRegistry : INavigationService {
         }
     }
 
-    internal sealed record Registration(Func<IServiceProvider, object> Factory, string? ContainerName, Type? ViewType, string? ServiceKey = null) {
+    internal sealed record Registration(Func<IServiceProvider, object> Factory, string? ContainerName, Type? ViewType, string? ServiceKey = null, bool VmDriven = false) {
         /// <summary>按现有容器规则解析视图，并通过生成的接口初始化 DataContext。</summary>
         /// <returns>已创建且已通过 IScaffoldDataContext 初始化的页面实例。</returns>
-        public object Resolve() {
+        public object Resolve(Action<object>? validate = null) {
             var provider = ResolveProvider(ContainerName);
             var view = Factory(provider) ?? throw new InvalidOperationException("导航工厂返回了 null。");
+            if (view is PendingPage pending) {
+                validate?.Invoke(pending.View);
+                pending.Initialize();
+                return pending.View;
+            }
+            validate?.Invoke(view);
             if (view is IScaffoldDataContext dataContext) { dataContext.SetDataContext(provider); }
             return view;
         }

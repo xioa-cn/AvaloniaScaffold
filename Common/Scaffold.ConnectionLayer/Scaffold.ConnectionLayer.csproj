@@ -11,6 +11,7 @@
       <ProjectReference Include="..\Scaffold.Common.Utils\Scaffold.Common.Utils.csproj" />
       <ProjectReference Include="..\Scaffold.Configuration\Scaffold.Configuration.csproj" />
       <ProjectReference Include="..\Scaffold.DependencyInjection\Scaffold.DependencyInjection.csproj" />
+      <ProjectReference Include="..\Scaffold.Docs\Scaffold.Docs.csproj" />
       <ProjectReference Include="..\Scaffold.Exceptions\Scaffold.Exceptions.csproj" />
       <ProjectReference Include="..\Scaffold.Foundation.Views\Scaffold.Foundation.Views.csproj" />
       <ProjectReference Include="..\Scaffold.Logger\Scaffold.Logger.csproj" />

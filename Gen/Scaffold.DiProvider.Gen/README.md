@@ -140,7 +140,11 @@ var module = FoundationModule.Instance;
 
 ## 路由常量生成
 
+`[PageRouter<TService, TPage>]` 可标在页面上，也可标在直接或间接实现 `INavigationAware` 的 ViewModel 上。同一路由只在一处声明。两种写法均注册 `TPage`，例如在 `DiDocsViewModel` 上使用 `[PageRouter<Control, DIDocsPage>(Target = nameof(DIDocsPage))]`；页面须单独按匹配的服务类型和键注册到 DI。
+
 在模块重写的 `ScaffoldModule.OnInitialized` 方法上添加 `RouterGenAttribute`：
+
+VM 路由先解析实现 `IPageViewModel<TPage>` 的 VM，由其 `Initialize()` 设置页面的 `DataContext`，不调用页面的 `IScaffoldDataContext.SetDataContext`。`ServiceKey` 是页面的 DI 键；`ViewModelKey` 是具体 VM 的 DI 键，不填则无键解析。多个 VM 可指向同一种 Transient 页面，分别使用不同的 `Target`；回访时只复用属于该路由的页面。
 
 ```csharp
 [RouterGen(typeof(INavigationService), "Common")]

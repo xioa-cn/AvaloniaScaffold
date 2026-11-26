@@ -1,0 +1,58 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:docs="using:Scaffold.Modules.Scaffold.Docs.ViewModels"
+             xmlns:local="using:Scaffold.Modules.Scaffold.Docs.Views"
+             xmlns:editing="using:AvaloniaEdit.Editing"
+             x:DataType="docs:IDocsArticle" x:CompileBindings="True"
+             x:Class="Scaffold.Modules.Scaffold.Docs.Views.DiDocsPage">
+    <UserControl.Resources>
+        <x:Double x:Key="ControlContentThemeFontSize">14</x:Double>
+        <FontFamily x:Key="ContentControlThemeFontFamily">Default</FontFamily>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
+        <Style Selector="editing|TextArea">
+            <Setter Property="SelectionBrush" Value="{DynamicResource ScaffoldPrimaryBrush}" />
+            <Setter Property="SelectionForeground" Value="{DynamicResource ScaffoldOnPrimaryBrush}" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24,16,24,24" Spacing="16">
+            <TextBlock Text="{Binding PageTitle}" FontSize="28" FontWeight="Bold" TextWrapping="Wrap" />
+            <Border CornerRadius="16" Padding="22,16" MinHeight="110" Background="{DynamicResource ScaffoldPrimaryContainerBrush}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                    <StackPanel Spacing="5" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Breadcrumb}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
+                        <TextBlock Text="{Binding Title}" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
+                        <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="&lt;/&gt;" FontFamily="Consolas, monospace" FontSize="44" VerticalAlignment="Center" Opacity="0.16" IsHitTestVisible="False" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
+                </Grid>
+            </Border>
+            <ItemsControl ItemsSource="{Binding Sections}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="docs:DocsSection">
+                        <Border Margin="0,0,0,16" Padding="20" CornerRadius="16" BorderThickness="1" BorderBrush="{DynamicResource ScaffoldOutlineVariantBrush}" Background="{DynamicResource ScaffoldSurfaceContainerLowBrush}">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="{Binding Heading}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Body}" FontSize="15" Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}" TextWrapping="Wrap" />
+                                <Border IsVisible="{Binding HasCode}" Padding="14,12" CornerRadius="10" Background="{DynamicResource ScaffoldSurfaceBrush}">
+                                    <StackPanel Spacing="8">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="C#" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource ScaffoldPrimaryBrush}" />
+                                            <Button Grid.Column="1" Content="复制代码" Click="CopySnippet" />
+                                        </Grid>
+                                        <local:DocsCodeEditor Snippet="{Binding Code}" AutomationProperties.Name="{Binding Heading}" MaxHeight="440" FontFamily="Consolas, monospace" FontSize="14" Background="Transparent" Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" LineNumbersForeground="{DynamicResource ScaffoldOnSurfaceVariantBrush}" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

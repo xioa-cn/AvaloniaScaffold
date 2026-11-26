@@ -111,6 +111,9 @@ public sealed class RegionNavigationService : IRegionNavigationService {
                     try {
                         region.Activate(view);
                         foreach (var participant in GetParticipants(view).OfType<INavigationAware>()) {
+                            if (participant is INavigationPageBinding binding && view is global::Avalonia.Controls.Control page) {
+                                binding.BindPage(page);
+                            }
                             participant.OnNavigatedTo(context);
                         }
                         Navigated?.Invoke(this, new RegionNavigationEventArgs(context));
@@ -156,23 +159,27 @@ public sealed class RegionNavigationService : IRegionNavigationService {
         foreach (var view in region.Views) {
             var matches = _targets.TryGetValue(view, out var previous)
                 ? ReferenceEquals(previous, registration)
-                : registration.ViewType is not null && view.GetType() == registration.ViewType;
+                : !registration.VmDriven && registration.ViewType is not null && view.GetType() == registration.ViewType;
             if (matches && GetParticipants(view).OfType<INavigationAware>().All(participant => participant.IsNavigationTarget(context))) {
                 if (!_targets.TryGetValue(view, out _)) { _targets.Add(view, registration); }
                 return view;
             }
         }
-        var created = registration.Resolve();
-        if (region.Views.Any(view => ReferenceEquals(view, created))) {
-            throw new InvalidOperationException("容器返回了拒绝复用的现有视图，请为需要多个实例的导航视图注册 Transient 生命周期。");
-        }
+        var created = registration.Resolve(candidate => {
+            if (region.Views.Any(view => ReferenceEquals(view, candidate)))
+                throw new InvalidOperationException("容器返回了拒绝复用的现有视图，请为需要多个实例的导航视图注册 Transient 生命周期。");
+        });
         _targets.Remove(created);
         _targets.Add(created, registration);
         return created;
     }
 
     /// <summary>获取视图和 Avalonia DataContext 中的生命周期参与者，防止自身引用导致重复调用。</summary>
-    private static IEnumerable<object> GetParticipants(object view) {
+    private IEnumerable<object> GetParticipants(object view) {
+        if (_targets.TryGetValue(view, out var route) && route.VmDriven && view is global::Avalonia.Controls.Control page) {
+            if (page.DataContext is { } model) yield return model;
+            yield break;
+        }
         yield return view;
         if (view is IScaffoldDataContext context && context.GetDataContext() is { } dataContext && !ReferenceEquals(view, dataContext)) {
             yield return dataContext;

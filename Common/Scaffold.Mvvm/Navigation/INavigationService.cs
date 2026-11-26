@@ -4,6 +4,10 @@ namespace Scaffold.Mvvm.Navigation;
 
 /// <summary>提供导航页面注册入口；区域导航请求仍通过 IRegionManager 或 IRegionNavigationService 发起。</summary>
 public interface INavigationService {
+    void RegisterViewModel<TService, TPage, TViewModel>(string target, string? containerName = null,
+        string? serviceKey = null, string? viewModelKey = null)
+        where TService : class where TPage : Avalonia.Controls.Control, TService where TViewModel : class, IPageViewModel<TPage>;
+
     void AddAccessRule(Func<string, bool> rule);
     /// <summary>以指定服务类型注册容器中已有的具体页面，不会向 DI 添加服务。</summary>
     /// <typeparam name="TService">DI 注册的服务类型。</typeparam>
