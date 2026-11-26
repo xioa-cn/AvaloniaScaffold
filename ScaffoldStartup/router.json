@@ -66,6 +66,12 @@
           "serviceKey": "DiDocsPage"
         },
         {
+          "title": "XAML 数据绑定：显示、编辑与排错",
+          "module": "Scaffold.Docs",
+          "target": "XamlBindingDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
           "title": "RelayCommand按钮调用 ViewModel",
           "module": "Scaffold.Docs",
           "target": "RelayCommandDocs",
