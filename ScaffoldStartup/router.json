@@ -90,6 +90,12 @@
           "serviceKey": "DiDocsPage"
         },
         {
+          "title": "TopLevel：顶层宿主方法",
+          "module": "Scaffold.Docs",
+          "target": "TopLevelDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
           "title": "RelayCommand按钮调用 ViewModel",
           "module": "Scaffold.Docs",
           "target": "RelayCommandDocs",
