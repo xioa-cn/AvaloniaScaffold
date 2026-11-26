@@ -72,6 +72,18 @@
           "serviceKey": "DiDocsPage"
         },
         {
+          "title": "Binding 绑定类型、版本与 Native AOT",
+          "module": "Scaffold.Docs",
+          "target": "BindingReferenceDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "集合与列表绑定",
+          "module": "Scaffold.Docs",
+          "target": "CollectionBindingDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
           "title": "RelayCommand按钮调用 ViewModel",
           "module": "Scaffold.Docs",
           "target": "RelayCommandDocs",
