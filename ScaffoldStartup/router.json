@@ -96,6 +96,12 @@
           "serviceKey": "DiDocsPage"
         },
         {
+          "title": "目标平台",
+          "module": "Scaffold.Docs",
+          "target": "PlatformDetectionDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
           "title": "RelayCommand按钮调用 ViewModel",
           "module": "Scaffold.Docs",
           "target": "RelayCommandDocs",

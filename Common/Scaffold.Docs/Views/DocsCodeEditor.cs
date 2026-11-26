@@ -20,18 +20,11 @@ public sealed class DocsCodeEditor : TextEditor {
         ShowLineNumbers = true;
         WordWrap = false;
         HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto;
-        VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto;
+        VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled;
         Options.AllowScrollBelowDocument = false;
         Options.LineHeightFactor = 1.25;
         SyntaxHighlighting = HighlightingManager.Instance.GetDefinition("C#");
         ActualThemeVariantChanged += (_, _) => TextArea.TextView.Redraw();
-    }
-
-    protected override Size MeasureOverride(Size availableSize) {
-        var lineHeight = TextArea.TextView.DefaultLineHeight;
-        var contentHeight = Math.Ceiling(Document.LineCount * lineHeight) + 2;
-        var size = base.MeasureOverride(new Size(availableSize.Width, Math.Min(availableSize.Height, contentHeight)));
-        return size;
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change) {

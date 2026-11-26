@@ -15,8 +15,9 @@
     <UserControl.Styles>
         <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
         <Style Selector="editing|TextArea">
-            <Setter Property="SelectionBrush" Value="{DynamicResource ScaffoldPrimaryBrush}" />
-            <Setter Property="SelectionForeground" Value="{DynamicResource ScaffoldOnPrimaryBrush}" />
+            <Setter Property="SelectionBrush" Value="{DynamicResource ScaffoldPrimaryContainerBrush}" />
+            <Setter Property="SelectionForeground" Value="{DynamicResource ScaffoldOnPrimaryContainerBrush}" />
+            <Setter Property="SelectionCornerRadius" Value="0" />
         </Style>
     </UserControl.Styles>
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -45,7 +46,9 @@
                                             <TextBlock Text="{Binding Language}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource ScaffoldPrimaryBrush}" />
                                             <Button Grid.Column="1" Content="复制代码" Click="CopySnippet" />
                                         </Grid>
-                                        <local:DocsCodeEditor Snippet="{Binding Code}" CodeLanguage="{Binding Language}" AutomationProperties.Name="{Binding Heading}" MaxHeight="440" FontFamily="Consolas, monospace" FontSize="14" Background="Transparent" Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" LineNumbersForeground="{DynamicResource ScaffoldOnSurfaceVariantBrush}" />
+                                        <ScrollViewer MaxHeight="440" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                            <local:DocsCodeEditor Snippet="{Binding Code}" CodeLanguage="{Binding Language}" AutomationProperties.Name="{Binding Heading}" FontFamily="Consolas, monospace" FontSize="14" Background="Transparent" Foreground="{DynamicResource ScaffoldOnSurfaceBrush}" LineNumbersForeground="{DynamicResource ScaffoldOnSurfaceVariantBrush}" />
+                                        </ScrollViewer>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
