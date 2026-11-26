@@ -12,7 +12,7 @@
 - N4：`Avalonia.Controls`
 - N5：`Scaffold.Modules.Scaffold.Docs.`<br>`DocsModuleRouteExtensions`
 
-## 容器服务（19 条）
+## 容器服务（20 条）
 
 | 实现 / 工厂 | 服务 | 注册方式 | 键 | 来源 |
 | --- | --- | --- | --- | --- |
@@ -32,6 +32,7 @@
 | `N1.ScaffoldDocsRouteRegisterViewModel` | 自身 | `AddKeyedSingleton` | `ScaffoldDocsRouteRegisterViewModel` | `N2.AddScaffoldDocsRouteRegisterViewModel` ✓ |
 | `N1.ScaffoldDocsRouterGenViewModel` | 自身 | `AddKeyedSingleton` | `ScaffoldDocsRouterGenViewModel` | `N2.AddScaffoldDocsRouterGenViewModel` ✓ |
 | `N1.ScaffoldDocsScaffoldModuleViewModel` | 自身 | `AddKeyedSingleton` | `ScaffoldDocsScaffoldModuleViewModel` | `N2.AddScaffoldDocsScaffoldModuleViewModel` ✓ |
+| `N1.ScaffoldDocsSidebarEntryViewModel` | 自身 | `AddKeyedSingleton` | `ScaffoldDocsSidebarEntryViewModel` | `N2.AddScaffoldDocsSidebarEntryViewModel` ✓ |
 | `N1.ScaffoldDocsSingletonModuleViewModel` | 自身 | `AddKeyedSingleton` | `ScaffoldDocsSingletonModuleViewModel` | `N2.AddScaffoldDocsSingletonModuleViewModel` ✓ |
 | `N1.ScaffoldDocsUsingAutoModuleViewModel` | 自身 | `AddKeyedSingleton` | `ScaffoldDocsUsingAutoModuleViewModel` | `N2.AddScaffoldDocsUsingAutoModuleViewModel` ✓ |
 | `N3.DiDocsPage` | `N4.Control` | `AddKeyedTransient` | `DiDocsPage` | `N2.AddDiDocsPage` ✓ |
@@ -42,7 +43,7 @@
 | --- | --- | --- | --- |
 | `N3.DiDocsPage` | `N4.Control` | `DiDocsPage` | `N2.AddDiDocsPage` ✓ |
 
-## 导航路由（18 条）
+## 导航路由（19 条）
 
 | 目标 | 页面 / 工厂 | ViewModel | 容器 | 页面键 | ViewModel 键 | 来源 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -62,5 +63,6 @@
 | `RouteRegisterDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsRouteRegisterViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsRouteRegisterViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `RouterGenDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsRouterGenViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsRouterGenViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `ScaffoldModuleDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsScaffoldModuleViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsScaffoldModuleViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `SidebarEntryDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsSidebarEntryViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsSidebarEntryViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `SingletonModuleDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsSingletonModuleViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsSingletonModuleViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `UsingAutoModuleDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsUsingAutoModuleViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsUsingAutoModuleViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
