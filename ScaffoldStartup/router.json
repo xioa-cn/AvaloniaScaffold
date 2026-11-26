@@ -7,23 +7,299 @@
   },
   "groups": [
     {
-      "title": "演示",
-      "titles": { "en_us": "Demos", "fr_fr": "Démonstrations" },
-      "items": [{
-        "title": "按钮权限演示",
-        "titles": { "en_us": "Button permission demo", "fr_fr": "Démonstration des permissions" },
-        "module": "Common",
-        "target": "BtnAuthDemoPage",
-        "serviceKey": "BtnAuthDemoPage"
-      }]
+      "title": "容器",
+      "titles": {
+        "en_us": "DI"
+      },
+      "items": [
+        {
+          "title": "容器注册-[Component]",
+          "module": "Scaffold.Docs",
+          "target": "ComponentDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "容器注册-[Service]",
+          "module": "Scaffold.Docs",
+          "target": "DiDocsPage",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "服务获取-[Inject]",
+          "module": "Scaffold.Docs",
+          "target": "InjectDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "自动生成构造函数体-[InjectionConstructor]",
+          "module": "Scaffold.Docs",
+          "target": "InjectionConstructorDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "附带初始化-[IAutomaticGeneration]",
+          "module": "Scaffold.Docs",
+          "target": "IAutomaticGenerationDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "容器怎样创建对象-[ScaffoldConstructor]",
+          "module": "Scaffold.Docs",
+          "target": "ScaffoldConstructorDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "注册键和注入键-[KeyedServices]",
+          "module": "Scaffold.Docs",
+          "target": "KeyedServicesDocs",
+          "serviceKey": "DiDocsPage"
+        }
+      ]
+    },
+    {
+      "title": "Mvvm",
+      "items": [
+        {
+          "title": "ViewModelBase 与属性通知",
+          "module": "Scaffold.Docs",
+          "target": "ViewModelBaseDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "RelayCommand按钮调用 ViewModel",
+          "module": "Scaffold.Docs",
+          "target": "RelayCommandDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "ScaffoldView<TDataContext> 由页面指定 ViewModel",
+          "module": "Scaffold.Docs",
+          "target": "ScaffoldViewDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "PropertiesSource 与 IProperties",
+          "module": "Scaffold.Docs",
+          "target": "PropertiesSourceDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "IPageViewModel<TPage> 由 ViewModel 指定页面",
+          "module": "Scaffold.Docs",
+          "target": "IPageViewModelDocs",
+          "serviceKey": "DiDocsPage"
+        }
+      ]
+    },
+    {
+      "title": "区域导航",
+      "items": [
+        {
+          "title": "IRegionManager 区域管理",
+          "module": "Scaffold.Docs",
+          "target": "RegionManagerDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "NavigationParameters 导航参数",
+          "module": "Scaffold.Docs",
+          "target": "NavigationParametersDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "INavigationAware 进入、离开与回访",
+          "module": "Scaffold.Docs",
+          "target": "NavigationAwareDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "NavigationContext 跟踪一次区域导航",
+          "module": "Scaffold.Docs",
+          "target": "NavigationContextDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "IConfirmNavigationRequest 与 IRegionMemberLifetime",
+          "module": "Scaffold.Docs",
+          "target": "NavigationLifetimeDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "IRegionNavigationJournal 区域导航历史",
+          "module": "Scaffold.Docs",
+          "target": "RegionNavigationJournalDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "IRegion 与 IViewsCollection",
+          "module": "Scaffold.Docs",
+          "target": "RegionViewsDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "IRegionNavigationService 与 INavigateAsync",
+          "module": "Scaffold.Docs",
+          "target": "RegionNavigationServiceDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "INavigationService 与 NavigationRegistry",
+          "module": "Scaffold.Docs",
+          "target": "NavigationRegistryDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "IRegionBehavior 让区域报告活动视图",
+          "module": "Scaffold.Docs",
+          "target": "RegionBehaviorDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "IRegionBehaviorCollection 按键管理区域行为",
+          "module": "Scaffold.Docs",
+          "target": "RegionBehaviorCollectionDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "IRegionAnimation 与 RegionFadeAnimation 区域宿主动画",
+          "module": "Scaffold.Docs",
+          "target": "RegionAnimationDocs",
+          "serviceKey": "DiDocsPage"
+        }
+      ]
+    },
+    {
+      "title": "模块",
+      "items": [
+        {
+          "title": "模块创建-[Module]",
+          "module": "Scaffold.Docs",
+          "target": "ModuleCreateDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "模块基类-[ScaffoldModule]",
+          "module": "Scaffold.Docs",
+          "target": "ScaffoldModuleDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "模块名称-[ModuleName]",
+          "module": "Scaffold.Docs",
+          "target": "ModuleNameDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "模块入口-[SingletonModule]",
+          "module": "Scaffold.Docs",
+          "target": "SingletonModuleDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "模块路由-[PageRouter]",
+          "module": "Scaffold.Docs",
+          "target": "PageRouterDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "路由注册-[RouteRegister]",
+          "module": "Scaffold.Docs",
+          "target": "RouteRegisterDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "路由常量-[RouterGen]",
+          "module": "Scaffold.Docs",
+          "target": "RouterGenDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "模块发现-[UsingAutoModule]",
+          "module": "Scaffold.Docs",
+          "target": "UsingAutoModuleDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "启用模块-[module.config]",
+          "module": "Scaffold.Docs",
+          "target": "ModuleConfigDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "模块子容器与跨模块取服务",
+          "module": "Scaffold.Docs",
+          "target": "ModuleContainerDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "宿主怎样把配置变成运行中的模块",
+          "module": "Scaffold.Docs",
+          "target": "HostStartupDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "从模块页面到侧栏入口",
+          "module": "Scaffold.Docs",
+          "target": "SidebarEntryDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "router.json",
+          "module": "Scaffold.Docs",
+          "target": "RouterJsonDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "导航图标-[INavIcon]",
+          "module": "Scaffold.Docs",
+          "target": "INavIconDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "生成语言-[LanguageDetection]",
+          "module": "Scaffold.Docs",
+          "target": "LanguageDetectionDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "依赖清单-[DependencyGraph]",
+          "module": "Scaffold.Docs",
+          "target": "DependencyGraphDocs",
+          "serviceKey": "DiDocsPage"
+        }
+      ]
     }
   ],
   "settings": [
-    { "target": "SettingsAuthPage" },
-    { "target": "UserPage" },
-    { "target": "RoutePage" },
-    { "target": "AuthPage" },
-    { "target": "BtnAuthPage" },
-    { "target": "Themes" }
+    {
+      "target": "SettingsAuthPage"
+    },
+    {
+      "target": "UserPage",
+      "allowedLevels": [
+        1
+      ]
+    },
+    {
+      "target": "RoutePage",
+      "allowedLevels": [
+        1
+      ]
+    },
+    {
+      "target": "AuthPage",
+      "allowedLevels": [
+        1
+      ]
+    },
+    {
+      "target": "BtnAuthPage",
+      "allowedLevels": [
+        1
+      ]
+    },
+    {
+      "target": "Themes"
+    }
   ]
 }
