@@ -12,7 +12,7 @@
 - N4：`Avalonia.Controls`
 - N5：`Scaffold.Modules.Scaffold.Docs.`<br>`DocsModuleRouteExtensions`
 
-## 容器服务（16 条）
+## 容器服务（17 条）
 
 | 实现 / 工厂 | 服务 | 注册方式 | 键 | 来源 |
 | --- | --- | --- | --- | --- |
@@ -23,6 +23,7 @@
 | `N1.ScaffoldDocsDependencyGraphViewModel` | 自身 | `AddKeyedSingleton` | `ScaffoldDocsDependencyGraphViewModel` | `N2.AddScaffoldDocsDependencyGraphViewModel` ✓ |
 | `N1.ScaffoldDocsINavIconViewModel` | 自身 | `AddKeyedSingleton` | `ScaffoldDocsINavIconViewModel` | `N2.AddScaffoldDocsINavIconViewModel` ✓ |
 | `N1.ScaffoldDocsLanguageDetectionViewModel` | 自身 | `AddKeyedSingleton` | `ScaffoldDocsLanguageDetectionViewModel` | `N2.AddScaffoldDocsLanguageDetectionViewModel` ✓ |
+| `N1.ScaffoldDocsModuleConfigViewModel` | 自身 | `AddKeyedSingleton` | `ScaffoldDocsModuleConfigViewModel` | `N2.AddScaffoldDocsModuleConfigViewModel` ✓ |
 | `N1.ScaffoldDocsModuleCreateViewModel` | 自身 | `AddKeyedSingleton` | `ScaffoldDocsModuleCreateViewModel` | `N2.AddScaffoldDocsModuleCreateViewModel` ✓ |
 | `N1.ScaffoldDocsModuleNameViewModel` | 自身 | `AddKeyedSingleton` | `ScaffoldDocsModuleNameViewModel` | `N2.AddScaffoldDocsModuleNameViewModel` ✓ |
 | `N1.ScaffoldDocsPageRouterViewModel` | 自身 | `AddKeyedSingleton` | `ScaffoldDocsPageRouterViewModel` | `N2.AddScaffoldDocsPageRouterViewModel` ✓ |
@@ -39,7 +40,7 @@
 | --- | --- | --- | --- |
 | `N3.DiDocsPage` | `N4.Control` | `DiDocsPage` | `N2.AddDiDocsPage` ✓ |
 
-## 导航路由（15 条）
+## 导航路由（16 条）
 
 | 目标 | 页面 / 工厂 | ViewModel | 容器 | 页面键 | ViewModel 键 | 来源 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -50,6 +51,7 @@
 | `INavIconDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsINavIconViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsINavIconViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `InjectDocs` | `N3.DiDocsPage` | `N1.DiDocsDiInjectViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DiDocsDiInjectViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `LanguageDetectionDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsLanguageDetectionViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsLanguageDetectionViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `ModuleConfigDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsModuleConfigViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsModuleConfigViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `ModuleCreateDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsModuleCreateViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsModuleCreateViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `ModuleNameDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsModuleNameViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsModuleNameViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `PageRouterDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsPageRouterViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsPageRouterViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
