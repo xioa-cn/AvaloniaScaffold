@@ -8,6 +8,6 @@ public interface IDocsArticle {
     IReadOnlyList<DocsSection> Sections { get; }
 }
 
-public sealed record DocsSection(string Heading, string Body, string? Code = null) {
+public sealed record DocsSection(string Heading, string Body, string? Code = null, string Language = "C#") {
     public bool HasCode => Code is not null;
 }

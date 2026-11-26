@@ -11,7 +11,7 @@
 - N3：`Scaffold.Modules.Scaffold.Docs.Views`
 - N4：`Avalonia.Controls`
 
-## 容器服务（5 条）
+## 容器服务（7 条）
 
 | 实现 / 工厂 | 服务 | 注册方式 | 键 | 来源 |
 | --- | --- | --- | --- | --- |
@@ -19,6 +19,8 @@
 | `N1.DiDocsDiIAutomaticGenerationViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiIAutomaticGenerationViewModel` | `N2.AddDiDocsDiIAutomaticGenerationViewModel` ✓ |
 | `N1.DiDocsDiInjectViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiInjectViewModel` | `N2.AddDiDocsDiInjectViewModel` ✓ |
 | `N1.DiDocsDiServiceViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiServiceViewModel` | `N2.AddDiDocsDiServiceViewModel` ✓ |
+| `N1.ScaffoldDocsModuleCreateViewModel` | 自身 | `AddKeyedSingleton` | `ScaffoldDocsModuleCreateViewModel` | `N2.AddScaffoldDocsModuleCreateViewModel` ✓ |
+| `N1.ScaffoldDocsScaffoldModuleViewModel` | 自身 | `AddKeyedSingleton` | `ScaffoldDocsScaffoldModuleViewModel` | `N2.AddScaffoldDocsScaffoldModuleViewModel` ✓ |
 | `N3.DiDocsPage` | `N4.Control` | `AddKeyedTransient` | `DiDocsPage` | `N2.AddDiDocsPage` ✓ |
 
 ## 页面 / 视图控件（1 条）

@@ -9,6 +9,8 @@ using AvaloniaEdit.Rendering;
 namespace Scaffold.Modules.Scaffold.Docs.Views;
 
 public sealed class DocsCodeEditor : TextEditor {
+    public static readonly StyledProperty<string> CodeLanguageProperty = AvaloniaProperty.Register<DocsCodeEditor, string>(nameof(CodeLanguage), "C#");
+    public string CodeLanguage { get => GetValue(CodeLanguageProperty); set => SetValue(CodeLanguageProperty, value); }
     public static readonly StyledProperty<string?> SnippetProperty = AvaloniaProperty.Register<DocsCodeEditor, string?>(nameof(Snippet));
     public string? Snippet { get => GetValue(SnippetProperty); set => SetValue(SnippetProperty, value); }
     protected override Type StyleKeyOverride => typeof(TextEditor);
@@ -35,6 +37,7 @@ public sealed class DocsCodeEditor : TextEditor {
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change) {
         base.OnPropertyChanged(change);
         if (change.Property == SnippetProperty) Text = Snippet ?? string.Empty;
+        if (change.Property == CodeLanguageProperty) SyntaxHighlighting = HighlightingManager.Instance.GetDefinition(CodeLanguage);
     }
 
     protected override IVisualLineTransformer CreateColorizer(IHighlightingDefinition definition) => new CodeColorizer(definition, this);
