@@ -133,11 +133,12 @@ public sealed class DependencyGraphGenerator : IIncrementalGenerator {
                 var type = method.TypeArguments.LastOrDefault() ?? (Operand("implementationType") as ITypeOfOperation)?.TypeOperand ?? (Operand("serviceType") as ITypeOfOperation)?.TypeOperand;
                 if (type != null && control != null && compilation.ClassifyCommonConversion(type, control).IsImplicit)
                     pages.Add($"| {Display(type.ToDisplayString())} | {Display(service)} | {Code(serviceKey)} | {Source()} |");
-            } else if (method.Name == "Register" && routeProviders.OfType<ITypeSymbol>().Any(provider => compilation.ClassifyCommonConversion(call.Instance?.Type ?? method.ContainingType, provider).IsImplicit)) {
+            } else if ((method.Name == "Register" || method.Name == "RegisterViewModel" && method.Arity == 3) && routeProviders.OfType<ITypeSymbol>().Any(provider => compilation.ClassifyCommonConversion(call.Instance?.Type ?? method.ContainingType, provider).IsImplicit)) {
                 var page = TypeAt(1, "viewType");
                 if (page == "—" && Arg("factory") != null) page = "工厂：" + Value("factory");
                 var targetName = method.Parameters.FirstOrDefault()?.Name ?? "target";
-                routes.Add($"| {Code(Value(targetName))} | {Display(page)} | {Code(Value("containerName"))} | {Code(Value("serviceKey"))} | {Source()} |");
+                var viewModel = method.Name == "RegisterViewModel" ? method.TypeArguments[2].ToDisplayString() : "—";
+                routes.Add($"| {Code(Value(targetName))} | {Display(page)} | {Display(viewModel)} | {Code(Value("containerName"))} | {Code(Value("serviceKey"))} | {Code(Value("viewModelKey"))} | {Source()} |");
             }
         }
         var report = new StringBuilder().AppendLine("> 本文件由代码生成器 `DependencyGraphGenerator` 自动生成，请勿手动修改。").AppendLine()
@@ -156,7 +157,7 @@ public sealed class DependencyGraphGenerator : IIncrementalGenerator {
         }
         Section("容器服务", services, "实现 / 工厂", "服务", "注册方式", "键", "来源");
         Section("页面 / 视图控件", pages, "页面", "服务", "键", "来源");
-        Section("导航路由", routes, "目标", "页面 / 工厂", "容器", "键", "来源");
+        Section("导航路由", routes, "目标", "页面 / 工厂", "ViewModel", "容器", "页面键", "ViewModel 键", "来源");
         return report.ToString().Replace("\r\n", "\n");
     }
 

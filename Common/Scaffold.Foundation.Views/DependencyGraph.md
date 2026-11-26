@@ -76,20 +76,20 @@
 
 ## 导航路由（15 条）
 
-| 目标 | 页面 / 工厂 | 容器 | 键 | 来源 |
-| --- | --- | --- | --- | --- |
-| `About` | `N1.AboutPage` | `Common` | `AboutPage` | `N2.OnInitialized` |
-| `AuthPage` | `N1.AuthPage` | `Common` | `AuthPage` | `N2.OnInitialized` |
-| `BtnAuthDemoPage` | `N1.BtnAuthDemoPage` | `Common` | `BtnAuthDemoPage` | `N6.CommNavigationRegister` ✓ |
-| `BtnAuthPage` | `N1.BtnAuthPage` | `Common` | `BtnAuthPage` | `N2.OnInitialized` |
-| `LanguageSettings` | `N1.LanguageSettings` | `Common` | `LanguageSettings` | `N2.OnInitialized` |
-| `LoggerSettingsPage` | `N1.LoggerSettingsPage` | `Common` | `LoggerSettingsPage` | `N6.CommNavigationRegister` ✓ |
-| `MainPage` | `N1.MainPage` | `Common` | `MainPage` | `N2.OnInitialized` |
-| `ModulePage` | `N1.ModulePage` | `Common` | `ModulePage` | `N6.CommNavigationRegister` ✓ |
-| `Notifications` | `N1.NotificationsPage` | `Common` | `NotificationsPage` | `N2.OnInitialized` |
-| `ProfilePage` | `N1.ProfilePage` | `Common` | `ProfilePage` | `N2.OnInitialized` |
-| `RoutePage` | `N1.RoutePage` | `Common` | `RoutePage` | `N2.OnInitialized` |
-| `SettingsAuthPage` | `N1.SettingsAuthPage` | `Common` | `SettingsAuthPage` | `N2.OnInitialized` |
-| `Themes` | `N1.ThemesSettings` | `Common` | `ThemesSettings` | `N2.OnInitialized` |
-| `UserPage` | `N1.UserPage` | `Common` | `UserPage` | `N2.OnInitialized` |
-| `Welcome` | `N1.Welcome` | `Common` | `Welcome` | `N2.OnInitialized` |
+| 目标 | 页面 / 工厂 | ViewModel | 容器 | 页面键 | ViewModel 键 | 来源 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `About` | `N1.AboutPage` | `—` | `Common` | `AboutPage` | `—` | `N2.OnInitialized` |
+| `AuthPage` | `N1.AuthPage` | `—` | `Common` | `AuthPage` | `—` | `N2.OnInitialized` |
+| `BtnAuthDemoPage` | `N1.BtnAuthDemoPage` | `—` | `Common` | `BtnAuthDemoPage` | `—` | `N6.CommNavigationRegister` ✓ |
+| `BtnAuthPage` | `N1.BtnAuthPage` | `—` | `Common` | `BtnAuthPage` | `—` | `N2.OnInitialized` |
+| `LanguageSettings` | `N1.LanguageSettings` | `—` | `Common` | `LanguageSettings` | `—` | `N2.OnInitialized` |
+| `LoggerSettingsPage` | `N1.LoggerSettingsPage` | `—` | `Common` | `LoggerSettingsPage` | `—` | `N6.CommNavigationRegister` ✓ |
+| `MainPage` | `N1.MainPage` | `—` | `Common` | `MainPage` | `—` | `N2.OnInitialized` |
+| `ModulePage` | `N1.ModulePage` | `—` | `Common` | `ModulePage` | `—` | `N6.CommNavigationRegister` ✓ |
+| `Notifications` | `N1.NotificationsPage` | `—` | `Common` | `NotificationsPage` | `—` | `N2.OnInitialized` |
+| `ProfilePage` | `N1.ProfilePage` | `—` | `Common` | `ProfilePage` | `—` | `N2.OnInitialized` |
+| `RoutePage` | `N1.RoutePage` | `—` | `Common` | `RoutePage` | `—` | `N2.OnInitialized` |
+| `SettingsAuthPage` | `N1.SettingsAuthPage` | `—` | `Common` | `SettingsAuthPage` | `—` | `N2.OnInitialized` |
+| `Themes` | `N1.ThemesSettings` | `—` | `Common` | `ThemesSettings` | `—` | `N2.OnInitialized` |
+| `UserPage` | `N1.UserPage` | `—` | `Common` | `UserPage` | `—` | `N2.OnInitialized` |
+| `Welcome` | `N1.Welcome` | `—` | `Common` | `Welcome` | `—` | `N2.OnInitialized` |
