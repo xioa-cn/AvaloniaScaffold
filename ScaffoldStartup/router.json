@@ -84,6 +84,12 @@
           "serviceKey": "DiDocsPage"
         },
         {
+          "title": "列表模板调用父 VM 命令",
+          "module": "Scaffold.Docs",
+          "target": "ParentCommandDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
           "title": "RelayCommand按钮调用 ViewModel",
           "module": "Scaffold.Docs",
           "target": "RelayCommandDocs",
