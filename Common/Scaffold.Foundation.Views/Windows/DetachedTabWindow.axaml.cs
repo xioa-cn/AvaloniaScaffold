@@ -1,4 +1,6 @@
-﻿using Avalonia.Controls;
+﻿using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 
@@ -6,6 +8,13 @@ namespace Scaffold.Foundation.Views.Windows;
 
 public partial class DetachedTabWindow : Window {
     public DetachedTabWindow() => InitializeComponent();
+
+    private void OnFrameContentSizeChanged(object? sender, SizeChangedEventArgs args) {
+        if (sender is Grid { Parent: Border frame } content) {
+            var radius = Math.Max(0, frame.CornerRadius.TopLeft - frame.BorderThickness.Left);
+            content.Clip = new RectangleGeometry { Rect = new Rect(args.NewSize), RadiusX = radius, RadiusY = radius };
+        }
+    }
 
     internal event EventHandler? ReturnRequested;
     internal Control? Page { get => PageHost.Content as Control; set => PageHost.Content = value; }

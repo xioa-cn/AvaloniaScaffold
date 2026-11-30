@@ -149,13 +149,18 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
             }
             owner.UpdateLayout();
             window = new Windows.DetachedTabWindow { Width = owner.ClientSize.Width, Height = owner.ClientSize.Height,
-                WindowStartupLocation = position.HasValue ? WindowStartupLocation.Manual : WindowStartupLocation.CenterOwner, RequestedThemeVariant = owner.ActualThemeVariant };
-            if (position is { } location) window.Position = location;
+                Position = position ?? owner.Position, RequestedThemeVariant = owner.ActualThemeVariant };
             window.Bind(Window.TitleProperty, new Avalonia.Data.Binding(nameof(PageCaption.Text)) { Source = tab.Caption });
             window.Page = page;
             window.ReturnRequested += async (_, _) => await ReturnTabAsync(tab, window, owner);
-            window.Closed += (_, _) => { window.Page = null; _detachedWindows.Remove(tab.Target); };
-            window.Show(owner);
+            void OnMainWindowClosed(object? sender, EventArgs args) => window.Close();
+            window.Closed += (_, _) => {
+                owner.Closed -= OnMainWindowClosed;
+                window.Page = null;
+                _detachedWindows.Remove(tab.Target);
+            };
+            window.Show();
+            owner.Closed += OnMainWindowClosed;
             window.Activate();
             _detachedWindows.Add(tab.Target, window);
             OpenTabs.Remove(tab);
