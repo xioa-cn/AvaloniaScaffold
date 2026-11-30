@@ -1,4 +1,14 @@
 ﻿{
+  "About": {
+    "Catalog": "技术栈与核心功能",
+    "Intro": "这是一个基于 C# 和 .NET 10 的跨平台桌面工作台。业务页面以模块接入，共用导航、身份权限、主题和日志服务。",
+    "Workspace": "界面与工作区",
+    "WorkspaceBody": "Avalonia 负责窗口、托盘与多标签工作区；标签可以拖出为独立窗口，再返回主窗口。CommunityToolkit.Mvvm 将操作绑定到命令，Ursa 和 Semi 控件共用主题资源，切换明暗模式或主色时不必重写页面。",
+    "Modules": "模块加载与动态权限",
+    "ModulesBody": "Roslyn 源生成器在编译期生成服务和路由注册，为 Native AOT 发布减少对运行时反射的依赖。宿主按 module.config 加载模块，通过 router.json 组织菜单。页面级权限决定能否进入，按钮级权限单独控制重置等操作。",
+    "Data": "数据持久化与运行诊断",
+    "DataBody": "SqlSugar 通过 AppDbContext 和仓储访问数据，授权配置保存在 SQLite 数据库中。业务类注入 ILogger<T> 即可记录日志；控制台用于实时排查，NLog 用于保存历史。需要追踪单个模块时，可在日志设置中单独调整其文件日志级别。"
+  },
   "Tray": { "Open": "打开主窗口", "Exit": "退出应用" },
   "TabMove": { "Home": "首页固定在主窗口。请切换到其他标签页后再按 Ctrl+O。", "Unavailable": "当前无法移出此标签页，请在页面操作完成后重试。" },
   "Layout": { "Title": "导航布局", "Aside": "左侧导航", "Header": "顶部导航", "Bottom": "底部导航" },

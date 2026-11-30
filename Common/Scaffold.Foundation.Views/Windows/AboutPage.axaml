@@ -1,8 +1,60 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:foundation="using:Scaffold.Foundation.Views" xmlns:local="using:Scaffold.Foundation.Views.Windows" x:Class="Scaffold.Foundation.Views.Windows.AboutPage">
-    <StackPanel Margin="24" Spacing="12">
-        <TextBlock FontSize="30" FontWeight="Bold" Text="{CompiledBinding MainPage_Settings_About, Source={x:Static foundation:LangSource.Instance}}" />
-        <TextBlock Text="{CompiledBinding MainPage_Navigation_Brand, Source={x:Static foundation:LangSource.Instance}}" />
-        <TextBlock Text="{x:Static local:AboutPage.VersionLabel}" />
-    </StackPanel>
+    <UserControl.Resources>
+        <DataTemplate x:Key="LibraryBadgeTemplate" x:DataType="local:LibraryBadge">
+            <StackPanel Orientation="Horizontal" Margin="0,0,8,6" TextElement.Foreground="White" TextElement.FontSize="12">
+                <Border Background="#50545C" CornerRadius="4,0,0,4" Padding="9,3"><TextBlock Text="{CompiledBinding Name}" /></Border>
+                <Border Background="{CompiledBinding Accent}" CornerRadius="0,4,4,0" Padding="7,3"><TextBlock FontWeight="SemiBold" Text="{CompiledBinding Version}" /></Border>
+            </StackPanel>
+        </DataTemplate>
+        <ItemsPanelTemplate x:Key="BadgePanel"><WrapPanel /></ItemsPanelTemplate>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Padding" Value="18" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Background" Value="{DynamicResource ScaffoldSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ScaffoldOutlineVariantBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="TextBlock"><Setter Property="TextWrapping" Value="Wrap" /></Style>
+        <Style Selector="TextBlock.section"><Setter Property="FontSize" Value="18" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
+        <Style Selector="ItemsControl.badges">
+            <Setter Property="ItemsPanel" Value="{StaticResource BadgePanel}" />
+            <Setter Property="ItemTemplate" Value="{StaticResource LibraryBadgeTemplate}" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,16,24,24" Spacing="16">
+            <TextBlock FontSize="28" FontWeight="Bold" Text="{CompiledBinding MainPage_Settings_About, Source={x:Static foundation:LangSource.Instance}}" />
+            <Border Background="{DynamicResource ScaffoldPrimaryContainerBrush}" CornerRadius="16" Padding="22,14" MinHeight="110">
+                <Grid ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="4" TextElement.Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}">
+                    <TextBlock Text="{x:Static local:AboutPage.VersionLabel}" />
+                    <TextBlock FontSize="26" FontWeight="SemiBold" Text="{CompiledBinding MainPage_Navigation_Brand, Source={x:Static foundation:LangSource.Instance}}" />
+                </StackPanel>
+                <PathIcon Grid.Column="1" Width="64" Height="64" Margin="12,0,0,0" Opacity="0.18" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Data="M8,5 L1,12 L8,19 L9.5,17.5 L4,12 L9.5,6.5 Z M16,5 L23,12 L16,19 L14.5,17.5 L20,12 L14.5,6.5 Z" />
+                </Grid>
+            </Border>
+            <StackPanel Spacing="4">
+                <TextBlock FontSize="20" FontWeight="SemiBold" Text="{CompiledBinding About_Catalog, Source={x:Static foundation:LangSource.Instance}}" />
+                <TextBlock Text="{CompiledBinding About_Intro, Source={x:Static foundation:LangSource.Instance}}" />
+            </StackPanel>
+            <Border Classes="card"><StackPanel Spacing="8">
+                <TextBlock Classes="section" Text="{CompiledBinding About_Workspace, Source={x:Static foundation:LangSource.Instance}}" />
+                <ItemsControl Classes="badges" ItemsSource="{x:Static local:AboutPage.WorkspaceLibraries}" />
+                <TextBlock Text="{CompiledBinding About_WorkspaceBody, Source={x:Static foundation:LangSource.Instance}}" />
+            </StackPanel></Border>
+            <Border Classes="card"><StackPanel Spacing="8">
+                <TextBlock Classes="section" Text="{CompiledBinding About_Modules, Source={x:Static foundation:LangSource.Instance}}" />
+                <ItemsControl Classes="badges" ItemsSource="{x:Static local:AboutPage.ModuleLibraries}" />
+                <TextBlock Text="{CompiledBinding About_ModulesBody, Source={x:Static foundation:LangSource.Instance}}" />
+            </StackPanel></Border>
+            <Border Classes="card"><StackPanel Spacing="8">
+                <TextBlock Classes="section" Text="{CompiledBinding About_Data, Source={x:Static foundation:LangSource.Instance}}" />
+                <ItemsControl Classes="badges" ItemsSource="{x:Static local:AboutPage.DataLibraries}" />
+                <TextBlock Text="{CompiledBinding About_DataBody, Source={x:Static foundation:LangSource.Instance}}" />
+            </StackPanel></Border>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

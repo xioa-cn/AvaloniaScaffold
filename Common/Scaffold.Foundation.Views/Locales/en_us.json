@@ -1,4 +1,14 @@
 ﻿{
+  "About": {
+    "Catalog": "Technology and features",
+    "Intro": "A cross-platform desktop workspace built with C# and .NET 10. Feature modules share navigation, authorization, themes and logging.",
+    "Workspace": "Interface and workspace",
+    "WorkspaceBody": "Avalonia supplies windows, the system tray and the tabbed workspace. Drag a tab out to open a separate window and return it later. CommunityToolkit.Mvvm binds actions to commands; Ursa and Semi controls share resources for light mode, dark mode and accent colors.",
+    "Modules": "Modules and permissions",
+    "ModulesBody": "Roslyn source generators register services and routes at compile time, reducing reliance on reflection for Native AOT. The host loads modules listed in module.config and builds menus from router.json. Page permissions control entry; button permissions separately govern actions such as resetting data.",
+    "Data": "Storage and diagnostics",
+    "DataBody": "SqlSugar accesses data through AppDbContext and repositories. Authorization settings are stored in SQLite. Services use ILogger<T> for live console output and NLog file history. Log settings let you change the file logging threshold for one module without increasing noise elsewhere."
+  },
   "Tray": { "Open": "Open Main Window", "Exit": "Quit Application" },
   "TabMove": { "Home": "Home stays in the main window. Switch to another tab before pressing Ctrl+O.", "Unavailable": "This tab cannot be moved right now. Try again after the current operation." },
   "Layout": { "Title": "Navigation layout", "Aside": "Left sidebar", "Header": "Top navigation", "Bottom": "Bottom navigation" },

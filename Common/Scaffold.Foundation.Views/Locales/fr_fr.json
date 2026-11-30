@@ -1,4 +1,14 @@
 ﻿{
+  "About": {
+    "Catalog": "Technologies et fonctionnalités",
+    "Intro": "Un espace de travail de bureau multiplateforme développé en C# avec .NET 10. Les modules partagent la navigation, les autorisations, les thèmes et la journalisation.",
+    "Workspace": "Interface et espace de travail",
+    "WorkspaceBody": "Avalonia gère les fenêtres, la zone de notification et les onglets détachables. CommunityToolkit.Mvvm relie les actions aux commandes. Les contrôles Ursa et Semi partagent les ressources des thèmes clair et sombre ainsi que la couleur d’accentuation.",
+    "Modules": "Modules et autorisations",
+    "ModulesBody": "Les générateurs Roslyn enregistrent les services et les routes à la compilation pour limiter la réflexion avec Native AOT. L’hôte charge les modules de module.config et organise les menus selon router.json. L’accès à une page et le droit d’y réinitialiser des données sont contrôlés séparément.",
+    "Data": "Stockage et diagnostic",
+    "DataBody": "SqlSugar accède aux données via AppDbContext et les dépôts. SQLite conserve les autorisations. Les services utilisent ILogger<T> pour la console en direct et NLog pour les journaux sur disque. Le seuil de journalisation des fichiers peut être réglé par module."
+  },
   "Tray": { "Open": "Ouvrir la fenêtre principale", "Exit": "Quitter l’application" },
   "TabMove": { "Home": "L’accueil reste dans la fenêtre principale. Sélectionnez un autre onglet avant d’appuyer sur Ctrl+O.", "Unavailable": "Cet onglet ne peut pas être déplacé pour le moment. Réessayez après l’opération en cours." },
   "Layout": { "Title": "Disposition de la navigation", "Aside": "Barre latérale gauche", "Header": "Navigation en haut", "Bottom": "Navigation en bas" },

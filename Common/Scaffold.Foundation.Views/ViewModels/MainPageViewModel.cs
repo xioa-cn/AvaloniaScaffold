@@ -149,7 +149,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
             }
             owner.UpdateLayout();
             window = new Windows.DetachedTabWindow { Width = owner.ClientSize.Width, Height = owner.ClientSize.Height,
-                Position = position ?? owner.Position, RequestedThemeVariant = owner.ActualThemeVariant };
+                Position = position ?? owner.Position };
             window.Bind(Window.TitleProperty, new Avalonia.Data.Binding(nameof(PageCaption.Text)) { Source = tab.Caption });
             window.Page = page;
             window.ReturnRequested += async (_, _) => await ReturnTabAsync(tab, window, owner);
