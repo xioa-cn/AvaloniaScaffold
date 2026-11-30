@@ -43,6 +43,7 @@ public partial class MainPage : UserControl {
             _shortcutWindow?.AddHandler(KeyDownEvent, OnMoveTabShortcut, RoutingStrategies.Tunnel, handledEventsToo: true);
         };
         DetachedFromVisualTree += (_, _) => {
+            ClearTabDrag();
             MainLayoutPreference.Current.PropertyChanged -= OnLayoutPreferenceChanged;
             _layoutMotion?.Cancel();
             _shortcutWindow?.RemoveHandler(KeyDownEvent, OnMoveTabShortcut);
@@ -50,6 +51,58 @@ public partial class MainPage : UserControl {
         };
         AddHandler(KeyDownEvent, OnCloseTabShortcut, RoutingStrategies.Tunnel);
         BreadcrumbArea.AddHandler(PointerWheelChangedEvent, OnTabWheel, RoutingStrategies.Tunnel);
+        BreadcrumbArea.AddHandler(PointerPressedEvent, OnTabDragPressed, RoutingStrategies.Tunnel);
+        BreadcrumbArea.AddHandler(PointerMovedEvent, OnTabDragMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
+        BreadcrumbArea.AddHandler(PointerReleasedEvent, OnTabDragReleased, RoutingStrategies.Tunnel);
+    }
+
+    private (IPointer Pointer, Button Header, Route Tab, Point Start)? _tabDrag;
+
+    private void OnTabDragPressed(object? sender, PointerPressedEventArgs args) {
+        if (args.Pointer.Type != PointerType.Mouse || args.GetCurrentPoint(this).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed ||
+            DataContext is not MainPageViewModel vm || args.Source is not Visual source) return;
+        var header = source as Button ?? Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<Button>(source);
+        if (header is not { DataContext: Route tab } || !header.Classes.Contains("tabHeader") || !vm.CanMoveTab(tab)) return;
+        _tabDrag = (args.Pointer, header, tab, args.GetPosition(BreadcrumbArea));
+        header.PointerCaptureLost += OnTabDragCaptureLost;
+        args.Pointer.Capture(header);
+    }
+
+    private void OnTabDragCaptureLost(object? sender, PointerCaptureLostEventArgs args) {
+        if (_tabDrag is { } drag && drag.Pointer == args.Pointer) ClearTabDrag();
+    }
+
+    private void ClearTabDrag() {
+        if (_tabDrag is { } drag) drag.Header.PointerCaptureLost -= OnTabDragCaptureLost;
+        _tabDrag = null;
+        TabDragPreview.IsOpen = false;
+    }
+
+    private static bool PastDragThreshold(Point start, Point point) => new Vector(point.X - start.X, point.Y - start.Y).Length >= 8;
+
+    private void OnTabDragMoved(object? sender, PointerEventArgs args) {
+        if (_tabDrag is not { } drag || drag.Pointer != args.Pointer) return;
+        var point = args.GetPosition(BreadcrumbArea);
+        if (!TabDragPreview.IsOpen) {
+            if (!PastDragThreshold(drag.Start, point)) return;
+            TabDragCaption.Text = drag.Tab.Caption.Text;
+        }
+        TabDragFrame.BorderThickness = new Thickness(new Rect(BreadcrumbArea.Bounds.Size).Contains(point) ? 1 : 2);
+        TabDragPreview.HorizontalOffset = point.X + 14;
+        TabDragPreview.VerticalOffset = point.Y + 16;
+        TabDragPreview.IsOpen = true;
+    }
+
+    private async void OnTabDragReleased(object? sender, PointerReleasedEventArgs args) {
+        if (_tabDrag is not { } drag || drag.Pointer != args.Pointer || args.InitialPressMouseButton != MouseButton.Left) return;
+        ClearTabDrag();
+        var point = args.GetPosition(BreadcrumbArea);
+        if (new Rect(BreadcrumbArea.Bounds.Size).Contains(point) || !PastDragThreshold(drag.Start, point) ||
+            TopLevel.GetTopLevel(this) is not Window owner || DataContext is not MainPageViewModel vm || !vm.CanMoveTab(drag.Tab)) return;
+        var position = BreadcrumbArea.PointToScreen(point - new Vector(48, 16));
+        args.Handled = true;
+        args.Pointer.Capture(null);
+        await vm.MoveTabAsync(drag.Tab, owner, position);
     }
 
     private readonly CreateLoginPage _createLoginPage;

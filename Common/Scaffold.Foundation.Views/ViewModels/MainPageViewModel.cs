@@ -130,7 +130,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     internal bool CanMoveTab(Route tab) => tab.CanCloseTab && tab.Allowed && OpenTabs.Contains(tab) &&
         !NavigateCommand.IsRunning && !CloseTabCommand.IsRunning && !_detachedWindows.ContainsKey(tab.Target);
 
-    internal async Task MoveTabAsync(Route tab, Window owner) {
+    internal async Task MoveTabAsync(Route tab, Window owner, PixelPoint? position = null) {
         if (!CanMoveTab(tab) || !_regions.Regions.ContainsRegionWithName("MainContent")) {
             Notice = tab.CanCloseTab ? LangSource.Instance.TabMove_Unavailable : LangSource.Instance.TabMove_Home;
             return;
@@ -149,7 +149,8 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
             }
             owner.UpdateLayout();
             window = new Windows.DetachedTabWindow { Width = owner.ClientSize.Width, Height = owner.ClientSize.Height,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner, RequestedThemeVariant = owner.ActualThemeVariant };
+                WindowStartupLocation = position.HasValue ? WindowStartupLocation.Manual : WindowStartupLocation.CenterOwner, RequestedThemeVariant = owner.ActualThemeVariant };
+            if (position is { } location) window.Position = location;
             window.Bind(Window.TitleProperty, new Avalonia.Data.Binding(nameof(PageCaption.Text)) { Source = tab.Caption });
             window.Page = page;
             window.ReturnRequested += async (_, _) => await ReturnTabAsync(tab, window, owner);
