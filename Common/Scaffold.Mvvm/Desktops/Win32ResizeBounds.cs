@@ -14,13 +14,9 @@ internal sealed class Win32ResizeBounds(nint handle, PixelRect initialBounds) {
         return new(platform.Handle, new(rect.Left, rect.Top, rect.Right - rect.Left, rect.Bottom - rect.Top));
     }
 
-    public bool TryApply(int widthDelta, int heightDelta) => Move(BoundsFor(widthDelta, heightDelta));
+    public PixelRect InitialBounds => initialBounds;
 
-    private PixelRect BoundsFor(int widthDelta, int heightDelta) => new(initialBounds.X - widthDelta / 2,
-            initialBounds.Y - heightDelta / 2, initialBounds.Width + widthDelta,
-            initialBounds.Height + heightDelta);
-
-    private bool Move(PixelRect bounds) {
+    public bool TryApply(PixelRect bounds) {
         if (bounds == _last) return true;
         if (SetWindowPos(handle, 0, bounds.X, bounds.Y, bounds.Width, bounds.Height, NoActivateOrZOrderChange) == 0) return false;
         _last = bounds;

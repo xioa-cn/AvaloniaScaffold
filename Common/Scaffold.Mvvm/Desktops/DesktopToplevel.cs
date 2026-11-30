@@ -144,17 +144,41 @@ public class DesktopToplevel : IDesktopToplevel, IDisposable {
         var start = window.ClientSize;
         size = new Size(Math.Clamp(size.Width, window.MinWidth, window.MaxWidth),
             Math.Clamp(size.Height, window.MinHeight, window.MaxHeight));
-        if (!window.IsVisible || window.WindowState != WindowState.Normal || start.Width <= 0 || start.Height <= 0 || start == size) {
+        if (!window.IsVisible || window.WindowState != WindowState.Normal || start.Width <= 0 || start.Height <= 0) {
             window.Width = size.Width;
             window.Height = size.Height;
             return Task.CompletedTask;
         }
 
-        var origin = window.Position;
-        var scale = window.RenderScaling;
+        var scale = window.DesktopScaling;
+        var nativeBounds = Win32ResizeBounds.TryCreate(window);
+        var frame = window.FrameSize ?? start;
+        var initial = nativeBounds?.InitialBounds ?? new PixelRect(window.Position, PixelSize.FromSize(frame, scale));
+        var area = (window.Screens.ScreenFromWindow(window) ?? window.Screens.Primary)?.WorkingArea;
+        if (area is { Width: > 0, Height: > 0 } work) {
+            var extraWidth = Math.Max(0, initial.Width - (int)Math.Round(start.Width * scale));
+            var extraHeight = Math.Max(0, initial.Height - (int)Math.Round(start.Height * scale));
+            size = new Size(Math.Min(size.Width, Math.Max(window.MinWidth, Math.Max(1, work.Width - extraWidth) / scale)),
+                Math.Min(size.Height, Math.Max(window.MinHeight, Math.Max(1, work.Height - extraHeight) / scale)));
+        }
+        PixelRect BoundsFor(int dx, int dy) {
+            var width = initial.Width + dx;
+            var height = initial.Height + dy;
+            var x = initial.X - dx / 2;
+            var y = initial.Y - dy / 2;
+            if (area is { Width: > 0, Height: > 0 } bounds) {
+                x = Math.Clamp(x, bounds.X, Math.Max(bounds.X, bounds.Right - width));
+                y = Math.Clamp(y, bounds.Y, Math.Max(bounds.Y, bounds.Bottom - height));
+            }
+            return new PixelRect(x, y, width, height);
+        }
+        if (start == size) {
+            var position = BoundsFor(0, 0).Position;
+            if (window.Position != position) window.Position = position;
+            return Task.CompletedTask;
+        }
         var targetWidthDelta = (int)Math.Round(size.Width * scale) - (int)Math.Round(start.Width * scale);
         var targetHeightDelta = (int)Math.Round(size.Height * scale) - (int)Math.Round(start.Height * scale);
-        var nativeBounds = Win32ResizeBounds.TryCreate(window);
         var resizeFrames = 0;
         var lastFrameMs = 0d;
         var longestGapMs = 0d;
@@ -189,14 +213,14 @@ public class DesktopToplevel : IDesktopToplevel, IDisposable {
                 var heightDelta = CenteredPixelDelta(targetHeightDelta, eased, progress >= 1);
                 var width = progress >= 1 ? size.Width : start.Width + widthDelta / scale;
                 var height = progress >= 1 ? size.Height : start.Height + heightDelta / scale;
-                var position = new PixelPoint(origin.X - widthDelta / 2, origin.Y - heightDelta / 2);
-                if (nativeBounds != null && !nativeBounds.TryApply(widthDelta, heightDelta)) {
+                var bounds = BoundsFor(widthDelta, heightDelta);
+                if (nativeBounds != null && !nativeBounds.TryApply(bounds)) {
                     nativeBounds = null;
                 }
                 if (nativeBounds == null || progress >= 1) {
                     if (window.Width != width) window.Width = width;
                     if (window.Height != height) window.Height = height;
-                    if (nativeBounds == null && window.Position != position) window.Position = position;
+                    if (nativeBounds == null && window.Position != bounds.Position) window.Position = bounds.Position;
                 }
                 resizeFrames++;
                 longestGapMs = Math.Max(longestGapMs, elapsedMs - lastFrameMs);

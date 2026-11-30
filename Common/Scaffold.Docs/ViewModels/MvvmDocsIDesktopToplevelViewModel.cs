@@ -35,7 +35,7 @@ public partial class MvvmDocsIDesktopToplevelViewModel : ViewModelBase, INavigat
         new("SetContent(Control content)：在原窗口换页", "将传入的控件赋给窗口的 Content。适用于从登录页进入工作区：换的是内容，不是 MainWindow，也不会打开第二个窗口。"),
         new("SetDecorations(WindowDecorations decorations)：改变系统装饰", "设置标题栏、边框等系统装饰，并返回修改前的模式。登录页临时去掉装饰时，保存返回值，进入工作区后再恢复。",
             "var previous = desktop.SetDecorations(WindowDecorations.None);\n// 切回工作区时恢复\ndesktop.SetDecorations(previous);"),
-        new("ChangeSize(Size size) 与 ChangeSizeAsync(Size size)：调整尺寸", "宽高以设备无关像素计，必须是有限正数；实现会切到手动尺寸，并按窗口最小、最大值限制目标。在可见、正常状态且有有效起始尺寸时，围绕窗口中心缩放；未显示或非正常状态等情况下直接设置宽高。ChangeSize 启动后返回；需要等动画完成再做下一步时，用 await ChangeSizeAsync。新的尺寸请求、关闭窗口、隐藏窗口或离开正常状态都可能取消正在进行的动画。",
+        new("ChangeSize(Size size) 与 ChangeSizeAsync(Size size)：调整尺寸", "宽高以设备无关像素计，必须是有限正数。Windows、Linux 和 macOS 共用一套边界计算：对已显示的普通窗口，使用桌面定位倍率将尺寸换算为屏幕坐标，按所在显示器的可用区域限制大小和位置，并尊重窗口最小、最大尺寸。空间充足时围绕原中心放大，贴边时向内移动；如果桌面系统接管窗口定位，最终位置由系统决定。未显示或非普通状态时只设置尺寸。ChangeSize 启动后返回；需要等待动画完成时使用 await ChangeSizeAsync。新的尺寸请求、关闭、隐藏窗口或离开普通状态都可能取消动画。",
             "await desktop.ChangeSizeAsync(new Size(1024, 720));"),
         new("SetWindowState(WindowState state) 与 SetWindowStateAsync(WindowState state)", "设置 Normal、Minimized、Maximized 或 FullScreen。同步方法立即赋值；异步方法可等待 UI 线程完成赋值。登录流程先检查状态，若原来最大化或全屏，先恢复 Normal，再设置登录窗口尺寸。"),
         new("GetCurrentSize()、GetCurrentPosition()、GetCurrentState()：读取窗口信息", "GetCurrentSize 返回 Size，取自 ClientSize，是客户区的实际尺寸，不含系统边框，单位为设备无关像素。GetCurrentPosition 返回 PixelPoint，是屏幕上的物理像素坐标，不能直接与前者相加。GetCurrentState 返回当前 WindowState，用于判断是否最大化、最小化、全屏或处于正常状态。"),
