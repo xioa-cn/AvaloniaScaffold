@@ -12,7 +12,7 @@
 - N4：`Avalonia.Controls`
 - N5：`Scaffold.Modules.Scaffold.Docs.`<br>`DocsModuleRouteExtensions`
 
-## 容器服务（47 条）
+## 容器服务（48 条）
 
 | 实现 / 工厂 | 服务 | 注册方式 | 键 | 来源 |
 | --- | --- | --- | --- | --- |
@@ -25,6 +25,7 @@
 | `N1.DiDocsDiServiceViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiServiceViewModel` | `N2.AddDiDocsDiServiceViewModel` ✓ |
 | `N1.MvvmDocsBindingReferenceViewModel` | 自身 | `AddKeyedSingleton` | `MvvmDocsBindingReferenceViewModel` | `N2.AddMvvmDocsBindingReferenceViewModel` ✓ |
 | `N1.MvvmDocsCollectionBindingViewModel` | 自身 | `AddKeyedSingleton` | `MvvmDocsCollectionBindingViewModel` | `N2.AddMvvmDocsCollectionBindingViewModel` ✓ |
+| `N1.MvvmDocsIDesktopToplevelViewModel` | 自身 | `AddKeyedSingleton` | `MvvmDocsIDesktopToplevelViewModel` | `N2.AddMvvmDocsIDesktopToplevelViewModel` ✓ |
 | `N1.MvvmDocsIPageViewModelViewModel` | 自身 | `AddKeyedSingleton` | `MvvmDocsIPageViewModelViewModel` | `N2.AddMvvmDocsIPageViewModelViewModel` ✓ |
 | `N1.MvvmDocsNavigationAwareViewModel` | 自身 | `AddKeyedSingleton` | `MvvmDocsNavigationAwareViewModel` | `N2.AddMvvmDocsNavigationAwareViewModel` ✓ |
 | `N1.MvvmDocsNavigationContextViewModel` | 自身 | `AddKeyedSingleton` | `MvvmDocsNavigationContextViewModel` | `N2.AddMvvmDocsNavigationContextViewModel` ✓ |
@@ -70,7 +71,7 @@
 | --- | --- | --- | --- |
 | `N3.DiDocsPage` | `N4.Control` | `DiDocsPage` | `N2.AddDiDocsPage` ✓ |
 
-## 导航路由（46 条）
+## 导航路由（47 条）
 
 | 目标 | 页面 / 工厂 | ViewModel | 容器 | 页面键 | ViewModel 键 | 来源 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -81,6 +82,7 @@
 | `DiDocsPage` | `N3.DiDocsPage` | `N1.DiDocsDiServiceViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DiDocsDiServiceViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `HostStartupDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsHostStartupViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsHostStartupViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `IAutomaticGenerationDocs` | `N3.DiDocsPage` | `N1.DiDocsDiIAutomaticGenerationViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DiDocsDiIAutomaticGenerationViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `IDesktopToplevelDocs` | `N3.DiDocsPage` | `N1.MvvmDocsIDesktopToplevelViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsIDesktopToplevelViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `INavIconDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsINavIconViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsINavIconViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `IPageViewModelDocs` | `N3.DiDocsPage` | `N1.MvvmDocsIPageViewModelViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsIPageViewModelViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `InjectDocs` | `N3.DiDocsPage` | `N1.DiDocsDiInjectViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DiDocsDiInjectViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |

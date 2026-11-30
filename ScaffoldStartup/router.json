@@ -96,6 +96,12 @@
           "serviceKey": "DiDocsPage"
         },
         {
+          "title": "IDesktopToplevel：操作桌面主窗口",
+          "module": "Scaffold.Docs",
+          "target": "IDesktopToplevelDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
           "title": "目标平台",
           "module": "Scaffold.Docs",
           "target": "PlatformDetectionDocs",
