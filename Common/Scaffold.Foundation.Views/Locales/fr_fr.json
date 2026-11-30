@@ -219,7 +219,7 @@
     "ToggleNavigation": "Réduire ou développer le volet de navigation",
     "SwitchingPage": "Changement de page en cours",
     "Navigation": {
-      "Brand": "Portail d’administration",
+      "Brand": "Scaffolding d’administration",
       "Workspace": "Espace de travail",
       "Dashboard": "Tableau de bord",
       "Customers": "Clients",

@@ -9,9 +9,11 @@ using Scaffold.DependencyInjection.Build;
 using Scaffold.DependencyInjection.Extensions;
 using Scaffold.DependencyInjection.Shared;
 using Scaffold.DiProvider.Attributes;
+using Scaffold.Foundation.Views;
 using Scaffold.Foundation.Views.ComTray;
 using Scaffold.Logger;
 using Scaffold.Mvvm.Desktops;
+using Scaffold.Mvvm.Input;
 using Scaffold.Resources;
 using Scaffold.Mvvm.Module;
 using Scaffold.Mvvm.Mvvm;
@@ -48,6 +50,7 @@ public static class Program {
                     "logo.png")),
                 menu: new LocalNativeMenu()
             )
+            .UseAppNameBinding<LangSource>(LangSource.Instance,lang => lang.MainPage_Navigation_Brand)
             .UsePlatformDetect()
 #if DEBUG
             .WithDeveloperTools()
