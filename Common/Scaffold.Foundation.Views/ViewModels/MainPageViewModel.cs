@@ -89,6 +89,11 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     }
 
     [RelayCommand]
+    private void NavigateFromSidebar(Route item) {
+        if (NavigateCommand.CanExecute(item)) NavigateCommand.Execute(item);
+    }
+
+    [RelayCommand]
     private async Task NavigateAsync(Route item) {
         if (item.IsFolder) {
             item.Toggle(Collapsed || !item.ShowChildren);

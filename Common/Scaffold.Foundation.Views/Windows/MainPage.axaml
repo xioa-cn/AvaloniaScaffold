@@ -84,7 +84,7 @@
             <StackPanel IsVisible="{CompiledBinding Visible}">
                 <Button Classes="route" Classes.current="{CompiledBinding IsCurrent}"
                         IsEnabled="{CompiledBinding IsEnabled}"
-                        Command="{CompiledBinding $parent[UserControl].((vm:MainPageViewModel)DataContext).NavigateCommand}"
+                        Command="{CompiledBinding $parent[UserControl].((vm:MainPageViewModel)DataContext).NavigateFromSidebarCommand}"
                         CommandParameter="{CompiledBinding}"
                         AutomationProperties.Name="{CompiledBinding Caption.Text}">
                     <Grid ColumnDefinitions="15,*,Auto">
