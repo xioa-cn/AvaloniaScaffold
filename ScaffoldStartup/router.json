@@ -270,6 +270,53 @@
       ]
     },
     {
+      "title": "资源",
+      "items": [
+        {
+          "title": "Ursa 与 Semi：常用控件适配主题",
+          "module": "Scaffold.Docs",
+          "target": "UrsaResourcesDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "颜色资源选用指南",
+          "module": "Scaffold.Docs",
+          "target": "ColorRolesDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "编写 Style",
+          "module": "Scaffold.Docs",
+          "target": "BasicsStyleDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "编写 动画",
+          "module": "Scaffold.Docs",
+          "target": "BasicsAnimationDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "编写 模板",
+          "module": "Scaffold.Docs",
+          "target": "BasicsTemplateDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "编写 依赖属性",
+          "module": "Scaffold.Docs",
+          "target": "BasicsPropertyDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "编写 附加属性",
+          "module": "Scaffold.Docs",
+          "target": "BasicsAttachedPropertyDocs",
+          "serviceKey": "DiDocsPage"
+        }
+      ]
+    },
+    {
       "title": "动态权限",
       "items": [
         {
