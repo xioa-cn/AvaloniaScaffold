@@ -9,6 +9,7 @@
         <PublishAot>true</PublishAot>
         <InvariantGlobalization>false</InvariantGlobalization>
         <ApplicationManifest>app.manifest</ApplicationManifest>
+        <ApplicationIcon>Resources\logo_32x32.ico</ApplicationIcon>
     </PropertyGroup>
 
     <ItemGroup>
