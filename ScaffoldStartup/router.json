@@ -102,6 +102,12 @@
           "serviceKey": "DiDocsPage"
         },
         {
+          "title": "INotificationMessage：显示提示与确认",
+          "module": "Scaffold.Docs",
+          "target": "INotificationMessageDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
           "title": "目标平台",
           "module": "Scaffold.Docs",
           "target": "PlatformDetectionDocs",
