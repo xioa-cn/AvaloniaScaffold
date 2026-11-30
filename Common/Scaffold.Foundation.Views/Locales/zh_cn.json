@@ -1,4 +1,5 @@
 ﻿{
+  "Tray": { "Open": "打开主窗口", "Exit": "退出应用" },
   "TabMove": { "Home": "首页固定在主窗口。请切换到其他标签页后再按 Ctrl+O。", "Unavailable": "当前无法移出此标签页，请在页面操作完成后重试。" },
   "Layout": { "Title": "导航布局", "Aside": "左侧导航", "Header": "顶部导航", "Bottom": "底部导航" },
   "Logger": {

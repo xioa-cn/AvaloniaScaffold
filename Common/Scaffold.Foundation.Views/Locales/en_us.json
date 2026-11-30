@@ -1,4 +1,5 @@
 ﻿{
+  "Tray": { "Open": "Open Main Window", "Exit": "Quit Application" },
   "TabMove": { "Home": "Home stays in the main window. Switch to another tab before pressing Ctrl+O.", "Unavailable": "This tab cannot be moved right now. Try again after the current operation." },
   "Layout": { "Title": "Navigation layout", "Aside": "Left sidebar", "Header": "Top navigation", "Bottom": "Bottom navigation" },
   "Logger": {

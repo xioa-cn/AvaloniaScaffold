@@ -1,0 +1,8 @@
+﻿<NativeMenu xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:foundation="using:Scaffold.Foundation.Views"
+            x:Class="Scaffold.Foundation.Views.ComTray.LocalNativeMenu">
+    <NativeMenuItem Header="{CompiledBinding Tray_Open, Source={x:Static foundation:LangSource.Instance}}" Click="OnOpen" />
+    <NativeMenuItemSeparator />
+    <NativeMenuItem Header="{CompiledBinding Tray_Exit, Source={x:Static foundation:LangSource.Instance}}" Click="OnExit" />
+</NativeMenu>

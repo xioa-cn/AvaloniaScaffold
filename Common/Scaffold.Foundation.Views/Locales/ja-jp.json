@@ -1,4 +1,5 @@
 ﻿{
+  "Tray": { "Open": "メインウィンドウを開く", "Exit": "アプリを終了" },
   "SettingsRoutes": { "SettingsAuthPage": "設定ページの権限", "BtnAuthPage": "ボタンの権限", "LoggerSettingsPage": "ログ設定" },
   "AuthPage": {
     "Title": "権限レベル", "Intro": "ユーザーに割り当てる権限レベルを管理します。各レベルには固有の数値を指定します。",

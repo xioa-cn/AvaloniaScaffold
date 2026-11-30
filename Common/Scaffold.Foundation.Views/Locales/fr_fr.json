@@ -1,4 +1,5 @@
 ﻿{
+  "Tray": { "Open": "Ouvrir la fenêtre principale", "Exit": "Quitter l’application" },
   "TabMove": { "Home": "L’accueil reste dans la fenêtre principale. Sélectionnez un autre onglet avant d’appuyer sur Ctrl+O.", "Unavailable": "Cet onglet ne peut pas être déplacé pour le moment. Réessayez après l’opération en cours." },
   "Layout": { "Title": "Disposition de la navigation", "Aside": "Barre latérale gauche", "Header": "Navigation en haut", "Bottom": "Navigation en bas" },
   "Logger": {

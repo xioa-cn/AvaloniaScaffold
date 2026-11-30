@@ -9,6 +9,7 @@ using Scaffold.DependencyInjection.Build;
 using Scaffold.DependencyInjection.Extensions;
 using Scaffold.DependencyInjection.Shared;
 using Scaffold.DiProvider.Attributes;
+using Scaffold.Foundation.Views.ComTray;
 using Scaffold.Logger;
 using Scaffold.Mvvm.Desktops;
 using Scaffold.Resources;
@@ -42,6 +43,11 @@ public static class Program {
             .BuildAvaloniaApp()
             .AfterSetup(_ => Scaffold.Foundation.Views.Models.AppearancePreferences.Restore())
             .UseStartup(Scaffold.Foundation.Views.Windows.LoginStartup.SelectView)
+            .UseThemedAppTrayIcon(
+                LocalTrayIcon.Create(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources",
+                    "logo.png")),
+                menu: new LocalNativeMenu()
+            )
             .UsePlatformDetect()
 #if DEBUG
             .WithDeveloperTools()
