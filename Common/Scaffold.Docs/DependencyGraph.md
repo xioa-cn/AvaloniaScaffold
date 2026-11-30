@@ -12,10 +12,18 @@
 - N4：`Avalonia.Controls`
 - N5：`Scaffold.Modules.Scaffold.Docs.`<br>`DocsModuleRouteExtensions`
 
-## 容器服务（49 条）
+## 容器服务（57 条）
 
 | 实现 / 工厂 | 服务 | 注册方式 | 键 | 来源 |
 | --- | --- | --- | --- | --- |
+| `N1.DataPersistenceDocsAppDbContextViewModel` | 自身 | `AddKeyedSingleton` | `DataPersistenceDocsAppDbContextViewModel` | `N2.AddDataPersistenceDocsAppDbContextViewModel` ✓ |
+| `N1.DataPersistenceDocsCodeFirstViewModel` | 自身 | `AddKeyedSingleton` | `DataPersistenceDocsCodeFirstViewModel` | `N2.AddDataPersistenceDocsCodeFirstViewModel` ✓ |
+| `N1.DataPersistenceDocsCreateDbContextViewModel` | 自身 | `AddKeyedSingleton` | `DataPersistenceDocsCreateDbContextViewModel` | `N2.AddDataPersistenceDocsCreateDbContextViewModel` ✓ |
+| `N1.DataPersistenceDocsCreateRepositoryViewModel` | 自身 | `AddKeyedSingleton` | `DataPersistenceDocsCreateRepositoryViewModel` | `N2.AddDataPersistenceDocsCreateRepositoryViewModel` ✓ |
+| `N1.DataPersistenceDocsDbSetMapperViewModel` | 自身 | `AddKeyedSingleton` | `DataPersistenceDocsDbSetMapperViewModel` | `N2.AddDataPersistenceDocsDbSetMapperViewModel` ✓ |
+| `N1.DataPersistenceDocsRepositoryViewModel` | 自身 | `AddKeyedSingleton` | `DataPersistenceDocsRepositoryViewModel` | `N2.AddDataPersistenceDocsRepositoryViewModel` ✓ |
+| `N1.DataPersistenceDocsSqlSugarViewModel` | 自身 | `AddKeyedSingleton` | `DataPersistenceDocsSqlSugarViewModel` | `N2.AddDataPersistenceDocsSqlSugarViewModel` ✓ |
+| `N1.DataPersistenceDocsUnitOfWorkViewModel` | 自身 | `AddKeyedSingleton` | `DataPersistenceDocsUnitOfWorkViewModel` | `N2.AddDataPersistenceDocsUnitOfWorkViewModel` ✓ |
 | `N1.DiDocsDiComponentViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiComponentViewModel` | `N2.AddDiDocsDiComponentViewModel` ✓ |
 | `N1.DiDocsDiIAutomaticGenerationViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiIAutomaticGenerationViewModel` | `N2.AddDiDocsDiIAutomaticGenerationViewModel` ✓ |
 | `N1.DiDocsDiInjectViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiInjectViewModel` | `N2.AddDiDocsDiInjectViewModel` ✓ |
@@ -72,13 +80,18 @@
 | --- | --- | --- | --- |
 | `N3.DiDocsPage` | `N4.Control` | `DiDocsPage` | `N2.AddDiDocsPage` ✓ |
 
-## 导航路由（48 条）
+## 导航路由（56 条）
 
 | 目标 | 页面 / 工厂 | ViewModel | 容器 | 页面键 | ViewModel 键 | 来源 |
 | --- | --- | --- | --- | --- | --- | --- |
+| `AppDbContextDocs` | `N3.DiDocsPage` | `N1.DataPersistenceDocsAppDbContextViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DataPersistenceDocsAppDbContextViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `BindingReferenceDocs` | `N3.DiDocsPage` | `N1.MvvmDocsBindingReferenceViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsBindingReferenceViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `CodeFirstDocs` | `N3.DiDocsPage` | `N1.DataPersistenceDocsCodeFirstViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DataPersistenceDocsCodeFirstViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `CollectionBindingDocs` | `N3.DiDocsPage` | `N1.MvvmDocsCollectionBindingViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsCollectionBindingViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `ComponentDocs` | `N3.DiDocsPage` | `N1.DiDocsDiComponentViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DiDocsDiComponentViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `CreateDbContextDocs` | `N3.DiDocsPage` | `N1.DataPersistenceDocsCreateDbContextViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DataPersistenceDocsCreateDbContextViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `CreateRepositoryDocs` | `N3.DiDocsPage` | `N1.DataPersistenceDocsCreateRepositoryViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DataPersistenceDocsCreateRepositoryViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `DbSetMapperDocs` | `N3.DiDocsPage` | `N1.DataPersistenceDocsDbSetMapperViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DataPersistenceDocsDbSetMapperViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `DependencyGraphDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsDependencyGraphViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsDependencyGraphViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `DiDocsPage` | `N3.DiDocsPage` | `N1.DiDocsDiServiceViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DiDocsDiServiceViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `HostStartupDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsHostStartupViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsHostStartupViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
@@ -112,6 +125,7 @@
 | `RegionNavigationServiceDocs` | `N3.DiDocsPage` | `N1.MvvmDocsRegionNavigationServiceViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsRegionNavigationServiceViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `RegionViewsDocs` | `N3.DiDocsPage` | `N1.MvvmDocsRegionViewsViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsRegionViewsViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `RelayCommandDocs` | `N3.DiDocsPage` | `N1.MvvmDocsRelayCommandViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsRelayCommandViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `RepositoryDocs` | `N3.DiDocsPage` | `N1.DataPersistenceDocsRepositoryViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DataPersistenceDocsRepositoryViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `RouteRegisterDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsRouteRegisterViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsRouteRegisterViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `RouterGenDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsRouterGenViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsRouterGenViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `RouterJsonDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsRouterJsonViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsRouterJsonViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
@@ -120,7 +134,9 @@
 | `ScaffoldViewDocs` | `N3.DiDocsPage` | `N1.MvvmDocsScaffoldViewViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsScaffoldViewViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `SidebarEntryDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsSidebarEntryViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsSidebarEntryViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `SingletonModuleDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsSingletonModuleViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsSingletonModuleViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `SqlSugarDocs` | `N3.DiDocsPage` | `N1.DataPersistenceDocsSqlSugarViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DataPersistenceDocsSqlSugarViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `TopLevelDocs` | `N3.DiDocsPage` | `N1.MvvmDocsTopLevelViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsTopLevelViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `UnitOfWorkDocs` | `N3.DiDocsPage` | `N1.DataPersistenceDocsUnitOfWorkViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DataPersistenceDocsUnitOfWorkViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `UsingAutoModuleDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsUsingAutoModuleViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsUsingAutoModuleViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `ViewModelBaseDocs` | `N3.DiDocsPage` | `N1.MvvmDocsViewModelBaseViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsViewModelBaseViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `XamlBindingDocs` | `N3.DiDocsPage` | `N1.MvvmDocsXamlBindingViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsXamlBindingViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |

@@ -217,6 +217,59 @@
       ]
     },
     {
+      "title": "数据持久化",
+      "items": [
+        {
+          "title": "SqlSugar 授权库与 Native AOT",
+          "module": "Scaffold.Docs",
+          "target": "SqlSugarDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "AppDbContext 从登记写入到事务提交",
+          "module": "Scaffold.Docs",
+          "target": "AppDbContextDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "Repository 按实体查询与写入",
+          "module": "Scaffold.Docs",
+          "target": "RepositoryDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "UnitOfWork 与 Repository 多个仓储一次提交",
+          "module": "Scaffold.Docs",
+          "target": "UnitOfWorkDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "DbSetMapper 与 DbSetModel 从实体生成查询入口",
+          "module": "Scaffold.Docs",
+          "target": "DbSetMapperDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "创建自己的 DbContext 和数据表",
+          "module": "Scaffold.Docs",
+          "target": "CreateDbContextDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "创建自己的 Repository",
+          "module": "Scaffold.Docs",
+          "target": "CreateRepositoryDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "Code First 执行时机与旧库加表",
+          "module": "Scaffold.Docs",
+          "target": "CodeFirstDocs",
+          "serviceKey": "DiDocsPage"
+        }
+      ]
+    },
+    {
       "title": "模块",
       "items": [
         {
