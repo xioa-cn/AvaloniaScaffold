@@ -270,6 +270,29 @@
       ]
     },
     {
+      "title": "动态权限",
+      "items": [
+        {
+          "title": "添加权限",
+          "module": "Scaffold.Docs",
+          "target": "DynamicAuthDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "页面级权限",
+          "module": "Scaffold.Docs",
+          "target": "PageAuthDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "按钮级权限",
+          "module": "Scaffold.Docs",
+          "target": "ButtonAuthDocs",
+          "serviceKey": "DiDocsPage"
+        }
+      ]
+    },
+    {
       "title": "模块",
       "items": [
         {

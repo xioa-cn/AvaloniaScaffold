@@ -12,10 +12,13 @@
 - N4：`Avalonia.Controls`
 - N5：`Scaffold.Modules.Scaffold.Docs.`<br>`DocsModuleRouteExtensions`
 
-## 容器服务（57 条）
+## 容器服务（60 条）
 
 | 实现 / 工厂 | 服务 | 注册方式 | 键 | 来源 |
 | --- | --- | --- | --- | --- |
+| `N1.AuthorizationDocsButtonAuthViewModel` | 自身 | `AddKeyedSingleton` | `AuthorizationDocsButtonAuthViewModel` | `N2.AddAuthorizationDocsButtonAuthViewModel` ✓ |
+| `N1.AuthorizationDocsDynamicAuthViewModel` | 自身 | `AddKeyedSingleton` | `AuthorizationDocsDynamicAuthViewModel` | `N2.AddAuthorizationDocsDynamicAuthViewModel` ✓ |
+| `N1.AuthorizationDocsPageAuthViewModel` | 自身 | `AddKeyedSingleton` | `AuthorizationDocsPageAuthViewModel` | `N2.AddAuthorizationDocsPageAuthViewModel` ✓ |
 | `N1.DataPersistenceDocsAppDbContextViewModel` | 自身 | `AddKeyedSingleton` | `DataPersistenceDocsAppDbContextViewModel` | `N2.AddDataPersistenceDocsAppDbContextViewModel` ✓ |
 | `N1.DataPersistenceDocsCodeFirstViewModel` | 自身 | `AddKeyedSingleton` | `DataPersistenceDocsCodeFirstViewModel` | `N2.AddDataPersistenceDocsCodeFirstViewModel` ✓ |
 | `N1.DataPersistenceDocsCreateDbContextViewModel` | 自身 | `AddKeyedSingleton` | `DataPersistenceDocsCreateDbContextViewModel` | `N2.AddDataPersistenceDocsCreateDbContextViewModel` ✓ |
@@ -80,12 +83,13 @@
 | --- | --- | --- | --- |
 | `N3.DiDocsPage` | `N4.Control` | `DiDocsPage` | `N2.AddDiDocsPage` ✓ |
 
-## 导航路由（56 条）
+## 导航路由（59 条）
 
 | 目标 | 页面 / 工厂 | ViewModel | 容器 | 页面键 | ViewModel 键 | 来源 |
 | --- | --- | --- | --- | --- | --- | --- |
 | `AppDbContextDocs` | `N3.DiDocsPage` | `N1.DataPersistenceDocsAppDbContextViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DataPersistenceDocsAppDbContextViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `BindingReferenceDocs` | `N3.DiDocsPage` | `N1.MvvmDocsBindingReferenceViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsBindingReferenceViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `ButtonAuthDocs` | `N3.DiDocsPage` | `N1.AuthorizationDocsButtonAuthViewModel` | `Scaffold.Docs` | `DiDocsPage` | `AuthorizationDocsButtonAuthViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `CodeFirstDocs` | `N3.DiDocsPage` | `N1.DataPersistenceDocsCodeFirstViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DataPersistenceDocsCodeFirstViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `CollectionBindingDocs` | `N3.DiDocsPage` | `N1.MvvmDocsCollectionBindingViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsCollectionBindingViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `ComponentDocs` | `N3.DiDocsPage` | `N1.DiDocsDiComponentViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DiDocsDiComponentViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
@@ -94,6 +98,7 @@
 | `DbSetMapperDocs` | `N3.DiDocsPage` | `N1.DataPersistenceDocsDbSetMapperViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DataPersistenceDocsDbSetMapperViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `DependencyGraphDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsDependencyGraphViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsDependencyGraphViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `DiDocsPage` | `N3.DiDocsPage` | `N1.DiDocsDiServiceViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DiDocsDiServiceViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `DynamicAuthDocs` | `N3.DiDocsPage` | `N1.AuthorizationDocsDynamicAuthViewModel` | `Scaffold.Docs` | `DiDocsPage` | `AuthorizationDocsDynamicAuthViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `HostStartupDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsHostStartupViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsHostStartupViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `IAutomaticGenerationDocs` | `N3.DiDocsPage` | `N1.DiDocsDiIAutomaticGenerationViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DiDocsDiIAutomaticGenerationViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `IDesktopToplevelDocs` | `N3.DiDocsPage` | `N1.MvvmDocsIDesktopToplevelViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsIDesktopToplevelViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
@@ -113,6 +118,7 @@
 | `NavigationLifetimeDocs` | `N3.DiDocsPage` | `N1.MvvmDocsNavigationLifetimeViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsNavigationLifetimeViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `NavigationParametersDocs` | `N3.DiDocsPage` | `N1.MvvmDocsNavigationParametersViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsNavigationParametersViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `NavigationRegistryDocs` | `N3.DiDocsPage` | `N1.MvvmDocsNavigationRegistryViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsNavigationRegistryViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `PageAuthDocs` | `N3.DiDocsPage` | `N1.AuthorizationDocsPageAuthViewModel` | `Scaffold.Docs` | `DiDocsPage` | `AuthorizationDocsPageAuthViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `PageRouterDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsPageRouterViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsPageRouterViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `ParentCommandDocs` | `N3.DiDocsPage` | `N1.MvvmDocsParentCommandViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsParentCommandViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `PlatformDetectionDocs` | `N3.DiDocsPage` | `N1.MvvmDocsPlatformDetectionViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsPlatformDetectionViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
