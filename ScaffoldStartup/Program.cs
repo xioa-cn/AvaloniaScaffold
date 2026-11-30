@@ -23,6 +23,7 @@ public static class Program {
     static void Main(string[] args) {
         using var loggerFactory = MSDIExtensions.CreateLoggerFactory();
         AvaloniaApp.CreateApplication<App>()
+            .DetectionPreventOverOpening("1327916255@qq.com")
             .AddLoggerFactoryUtil(loggerFactory)
             .AddLogger(DiILoggerFactory.LoggerFactory!)
             .AddStartupCommands(args)

@@ -14,18 +14,11 @@ public static class AvaloniaStartup {
             var serviceProvider = ScaffoldDiCollection.ServiceProvider(moduleName)
                 ?? throw new InvalidOperationException("Not Found KeyedServiceProvider " + moduleName);
 
-            Control CreateView() {
-                var view = serviceProvider.GetRequiredKeyedService<Control>(viewName);
-                if (view is IScaffoldDataContext scaffoldDataContext) {
-                    scaffoldDataContext.SetDataContext(serviceProvider);
-                }
-                return view;
-            }
-
             switch (builder.Instance?.ApplicationLifetime) {
                 case IClassicDesktopStyleApplicationLifetime desktop: {
                     var window = serviceProvider.GetRequiredKeyedService<Window>(windowName);
                     desktop.MainWindow = window;
+                    PreventOverOpening.AttachWindow(window);
                     if (window is IScaffoldDataContext windowScaffoldDataContext) {
                         windowScaffoldDataContext.SetDataContext(serviceProvider);
                     }
@@ -45,6 +38,16 @@ public static class AvaloniaStartup {
 
                 default:
                     throw new InvalidOperationException("启动视图需要桌面或单视图应用生命周期，请使用对应的 Avalonia 启动入口。");
+            }
+
+            return;
+
+            Control CreateView() {
+                var view = serviceProvider.GetRequiredKeyedService<Control>(viewName);
+                if (view is IScaffoldDataContext scaffoldDataContext) {
+                    scaffoldDataContext.SetDataContext(serviceProvider);
+                }
+                return view;
             }
         });
     }
