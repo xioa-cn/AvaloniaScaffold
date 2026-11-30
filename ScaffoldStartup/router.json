@@ -317,6 +317,23 @@
       ]
     },
     {
+      "title": "日志",
+      "items": [
+        {
+          "title": "内置控制台日志",
+          "module": "Scaffold.Docs",
+          "target": "LoggerDocsBuiltInDebugger",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "内置 NLog 文件日志",
+          "module": "Scaffold.Docs",
+          "target": "LoggerDocsNLog",
+          "serviceKey": "DiDocsPage"
+        }
+      ]
+    },
+    {
       "title": "动态权限",
       "items": [
         {
