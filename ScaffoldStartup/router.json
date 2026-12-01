@@ -53,6 +53,24 @@
           "module": "Scaffold.Docs",
           "target": "KeyedServicesDocs",
           "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "内置任务责任链基础 源码解析",
+          "module": "Scaffold.Docs",
+          "target": "ResponsibilityChainDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "内置任务责任链基础 执行者与管理器 Demo",
+          "module": "Scaffold.Docs",
+          "target": "ResponsibilityChainDemoDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "构造工厂-[BuilderFactory]",
+          "module": "Scaffold.Docs",
+          "target": "BuilderFactoryDocs",
+          "serviceKey": "DiDocsPage"
         }
       ]
     },

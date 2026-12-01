@@ -8,6 +8,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Scaffold.Common.Package\Scaffold.Common.Package.csproj" />
+      <ProjectReference Include="..\..\Gen\Scaffold.DiProvider.Gen\Scaffold.DiProvider.Gen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     </ItemGroup>
 
     <ItemGroup>

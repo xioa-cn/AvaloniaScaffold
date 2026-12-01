@@ -34,7 +34,7 @@ internal static class ModuleWriter {
             if (analyzer) item.Add(new XAttribute("OutputItemType", "Analyzer"), new XAttribute("ReferenceOutputAssembly", "false"));
             references.Add(item);
         }
-        foreach (var project in new[] { "Scaffold.DependencyInjection", "Scaffold.Mvvm" })
+        foreach (var project in new[] { "Scaffold.DependencyInjection", "Scaffold.Mvvm", "Scaffold.Common.Utils" })
             Reference(Path.Combine(root, "Common", project, project + ".csproj"));
         var gen = Path.Combine(root, "Gen");
         Reference(Path.Combine(gen, "Scaffold.DiProvider.Attributes", "Scaffold.DiProvider.Attributes.csproj"));

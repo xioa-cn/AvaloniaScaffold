@@ -34,3 +34,7 @@ SDI029 | Scaffold.DependencyInjection | Error | ScaffoldConstructor requires Com
 SDI030 | Scaffold.DependencyInjection | Error | Component and Service require a ScaffoldConstructor on their own constructor
 SDI031 | Scaffold.DependencyInjection | Error | Invalid declarative route registration or duplicate page target
 SDI032 | Scaffold.DependencyInjection | Error | Missing or invalid dependency graph output file
+SDI033 | Scaffold.DependencyInjection | Error | Invalid responsibility chain configuration
+SDI034 | Scaffold.DependencyInjection | Error | Manager executor injection does not resolve the chain head
+SDI035 | Scaffold.DependencyInjection | Error | Chain executor lifetime must match its manager
+SDI036 | Scaffold.DependencyInjection | Error | Invalid builder factory constructor or conflicting Create method

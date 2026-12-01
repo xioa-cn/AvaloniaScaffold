@@ -70,11 +70,7 @@ public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator
                     component.ToDisplayString(), attribute.AttributeClass!.ToDisplayString() == ComponentAttributeName ? "Component" : "Service"));
             }
         }
-        var assemblyName = compilation.AssemblyName ?? "Assembly";
-        var projectName = new string(assemblyName.Where(char.IsLetterOrDigit).ToArray());
-        if (projectName.Length == 0) {
-            projectName = "Assembly";
-        }
+        var projectName = ProjectName(compilation);
 
         var validConstructors = new List<(IMethodSymbol Constructor, string MethodName, int Lifetime, string? ServiceKey, ITypeSymbol RegistrationType)>();
         var seenTypes = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
@@ -136,7 +132,7 @@ public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator
             : modules.Select(module => module.Name).Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.Ordinal).ToArray();
 
         var extensions = new StringBuilder("#nullable enable\nnamespace Microsoft.Extensions.DependencyInjection {\n");
-        extensions.Append("    public static class Generated").Append(projectName).AppendLine("ServiceCollectionExtensions {");
+        extensions.Append("    public static partial class Generated").Append(projectName).AppendLine("ServiceCollectionExtensions {");
         foreach (var (constructor, methodName, lifetime, serviceKey, registrationType) in validConstructors) {
             var implementationTypeName = constructor.ContainingType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
             var registrationTypeName = registrationType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
@@ -144,6 +140,9 @@ public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator
             extensions.Append("        public static ").Append(DiNamespace).Append("IServiceCollection ").Append(methodName)
                 .Append("(this ").Append(DiNamespace).AppendLine("IServiceCollection services) {");
             extensions.AppendLine("            if (services is null) throw new global::System.ArgumentNullException(nameof(services));");
+            if (constructor.ContainingType.GetAttributes().Any(item => item.AttributeClass?.ToDisplayString() == ResponsibilityChainGenerator.ManagerAttribute)) {
+                extensions.Append("            Register").Append(constructor.ContainingType.Name).AppendLine("ChainHead(services);");
+            }
             extensions.Append("            global::System.Func<global::System.IServiceProvider, ").Append(implementationTypeName)
                 .Append("> ").Append(factoryName).Append(" = static provider => new ").Append(implementationTypeName).Append('(');
             extensions.Append(string.Join(", ", constructor.Parameters.Select(parameter => ResolveParameter(parameter, serviceKey))));
@@ -178,7 +177,12 @@ public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator
         context.AddSource("ModuleServiceCollectionExtensions.g.cs", SourceText.From(extensions.ToString(), Encoding.UTF8));
     }
 
-    private static string? ValidateConstructor(Compilation compilation, IMethodSymbol constructor) {
+    internal static string ProjectName(Compilation compilation) {
+        var name = new string((compilation.AssemblyName ?? "").Where(char.IsLetterOrDigit).ToArray());
+        return name.Length == 0 ? "Assembly" : name;
+    }
+
+    internal static string? ValidateConstructor(Compilation compilation, IMethodSymbol constructor) {
         var serviceType = constructor.ContainingType;
         if (serviceType.TypeKind != TypeKind.Class || serviceType.IsAbstract || constructor.IsStatic) {
             return "仅支持非抽象类的实例构造函数";
@@ -229,7 +233,7 @@ public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator
         return false;
     }
 
-    private static string ResolveParameter(IParameterSymbol parameter, string? serviceKey) {
+    internal static string ResolveParameter(IParameterSymbol parameter, string? serviceKey) {
         var typeName = parameter.Type.WithNullableAnnotation(NullableAnnotation.NotAnnotated)
             .ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
         var keyedAttribute = parameter.GetAttributes().FirstOrDefault(attribute => attribute.AttributeClass?.ToDisplayString() ==
