@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using System.Text;
 using NLog;
+using NLog.Common;
 using NLog.Targets;
 
 namespace Scaffold.Logger.NLogs;
@@ -11,6 +12,8 @@ internal sealed class DailyNumberedTarget(string root, long sizeLimit, int retai
     internal bool SplitByLevel { get; init; }
     private static readonly string[] LevelFolders = ["trace", "debug", "info", "warning", "error", "fatal"];
     private readonly Dictionary<string, Volume> _volumes = new();
+    private Timer? _flushTimer;
+    private bool _flushScheduled;
 
     protected override void Write(LogEventInfo logEvent) {
         var day = logEvent.TimeStamp.Date;
@@ -27,6 +30,35 @@ internal sealed class DailyNumberedTarget(string root, long sizeLimit, int retai
             _volumes[destination] = volume = new Volume(destination);
         }
         volume.Write(Encoding.UTF8.GetBytes(Layout.Render(logEvent) + Environment.NewLine), sizeLimit);
+        if (logEvent.Level >= LogLevel.Error) volume.Flush();
+        else if (!_flushScheduled) {
+            _flushTimer ??= new Timer(FlushBuffered);
+            _flushTimer.Change(250, Timeout.Infinite);
+            _flushScheduled = true;
+        }
+    }
+
+    private void FlushBuffered(object? state) {
+        lock (SyncRoot) {
+            _flushScheduled = false;
+            foreach (var volume in _volumes.Values) {
+                try { volume.Flush(); }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException) {
+                    InternalLogger.Warn(error, "Cannot flush buffered numbered log file");
+                }
+            }
+        }
+    }
+
+    protected override void FlushAsync(AsyncContinuation continuation) {
+        Exception? failure = null;
+        lock (SyncRoot) {
+            foreach (var volume in _volumes.Values) {
+                try { volume.Flush(); }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException) { failure ??= error; }
+            }
+        }
+        continuation(failure);
     }
 
     private static void EnsureFolder(string folder) {
@@ -40,18 +72,24 @@ internal sealed class DailyNumberedTarget(string root, long sizeLimit, int retai
     private sealed class Volume(string folder) : IDisposable {
         private int _number = Math.Max(1, Directory.EnumerateFiles(folder, "*.log").Select(Number).DefaultIfEmpty().Max());
         private FileStream? _stream;
+        private bool _dirty;
         private FileStream Open() => new(Path.Combine(folder, _number.ToString(CultureInfo.InvariantCulture) + ".log"), FileMode.Append, FileAccess.Write, FileShare.Read);
         public void Write(byte[] bytes, long limit) {
             _stream ??= Open();
-            if (_stream.Length > 0 && _stream.Length + bytes.Length > limit) {
+            if (_stream.Position > 0 && _stream.Position + bytes.Length > limit) {
                 Dispose();
                 _number = checked(_number + 1);
                 _stream = Open();
             }
             _stream.Write(bytes);
-            _stream.Flush();
+            _dirty = true;
         }
-        public void Dispose() { _stream?.Dispose(); _stream = null; }
+        public void Flush() {
+            if (!_dirty) return;
+            _stream!.Flush();
+            _dirty = false;
+        }
+        public void Dispose() { _stream?.Dispose(); _stream = null; _dirty = false; }
     }
     private static int Number(string path) => int.TryParse(Path.GetFileNameWithoutExtension(path), NumberStyles.None, CultureInfo.InvariantCulture, out var value) ? value : 0;
 
@@ -81,5 +119,14 @@ internal sealed class DailyNumberedTarget(string root, long sizeLimit, int retai
     }
 
     private void CloseFiles() { foreach (var volume in _volumes.Values) volume.Dispose(); _volumes.Clear(); }
-    protected override void CloseTarget() { CloseFiles(); base.CloseTarget(); }
+    protected override void CloseTarget() {
+        lock (SyncRoot) {
+            _flushTimer?.Dispose();
+            _flushTimer = null;
+            _flushScheduled = false;
+            CloseFiles();
+            _folder = null;
+        }
+        base.CloseTarget();
+    }
 }

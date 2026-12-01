@@ -28,11 +28,7 @@ public static class XmlSerialization {
                 new XmlSerializer(typeof(T)).Serialize(writer, obj);
             }
             var xml = stream.ToArray();
-            var directory = Path.GetDirectoryName(fullPath);
-            if (!string.IsNullOrEmpty(directory)) {
-                Directory.CreateDirectory(directory);
-            }
-            File.WriteAllBytes(fullPath, xml);
+            AtomicFile.Write(fullPath, xml);
             return Result<Unit, Exception>.Ok(Unit.Value);
         } catch (Exception exception) {
             return Result<Unit, Exception>.Err(exception);

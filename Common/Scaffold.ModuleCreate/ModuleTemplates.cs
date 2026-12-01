@@ -17,7 +17,7 @@ internal static class ModuleTemplates {
         [LanguageDetection(Source = "Locales", Instance = true, Generator = "{{type}}Lang")]
         [SingletonModule]
         [ModuleName("{{name}}", GeneratorClassName = "{{type}}Cfg")]
-        public partial class {{type}} : ScaffoldModule {
+        public partial class {{type}} : global::Scaffold.Mvvm.Module.ScaffoldModule {
             public override void StartupCommand(StartupCommand? command = null) { }
 
             public override void RegisterTypes(IServiceCollection servicesCollection) {

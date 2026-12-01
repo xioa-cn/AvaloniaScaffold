@@ -24,11 +24,7 @@ public static class JsonSerialization {
             ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
             var fullPath = Path.GetFullPath(filePath);
             var json = JsonSerializer.SerializeToUtf8Bytes(obj, jsonSerializerOptions ?? GlobalJsonOptions.JsonSerializerOptions);
-            var directory = Path.GetDirectoryName(fullPath);
-            if (!string.IsNullOrEmpty(directory)) {
-                Directory.CreateDirectory(directory);
-            }
-            File.WriteAllBytes(fullPath, json);
+            AtomicFile.Write(fullPath, json);
             return Result<Unit, Exception>.Ok(Unit.Value);
         } catch (Exception exception) {
             return Result<Unit, Exception>.Err(exception);

@@ -46,17 +46,37 @@ internal static class ModuleWriter {
                 new XElement("Nullable", "enable"), new XElement("RootNamespace", "Scaffold.Modules." + name)), references,
             new XElement("ItemGroup", new XElement("CompilerVisibleProperty", new XAttribute("Include", "MSBuildProjectDirectory")),
                 new XElement("AdditionalFiles", new XAttribute("Include", "Locales/*.json"))));
-        Directory.CreateDirectory(Path.Combine(target, "Locales"));
+        var existing = Directory.Exists(target);
+        var staging = Path.Combine(Path.GetDirectoryName(target)!, ".scaffold-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(staging);
         void Write(string path, string content) {
-            using var writer = new StreamWriter(new FileStream(Path.Combine(target, path), FileMode.CreateNew, FileAccess.Write));
+            using var writer = new StreamWriter(new FileStream(Path.Combine(staging, path), FileMode.CreateNew, FileAccess.Write));
             writer.WriteLine(content);
         }
-        Write(name + ".csproj", projectFile.ToString());
-        Write(type + ".cs", ModuleTemplates.Module(name, type));
-        Write(type + ".Icon.cs", ModuleTemplates.Icon(name, type));
-        Write("DependencyGraph.md", "# Dependency Graph");
-        Write("Locales/zh_cn.json", $$"""{ "Title": "{{name}} 模块" }""");
-        Write("Locales/en_us.json", $$"""{ "Title": "{{name}} module" }""");
+        var moved = new Stack<string>();
+        try {
+            Directory.CreateDirectory(Path.Combine(staging, "Locales"));
+            Write(name + ".csproj", projectFile.ToString());
+            Write(type + ".cs", ModuleTemplates.Module(name, type));
+            Write(type + ".Icon.cs", ModuleTemplates.Icon(name, type));
+            Write("DependencyGraph.md", "# Dependency Graph");
+            Write("Locales/zh_cn.json", $$"""{ "Title": "{{name}} 模块" }""");
+            Write("Locales/en_us.json", $$"""{ "Title": "{{name}} module" }""");
+            if (!existing) Directory.Move(staging, target);
+            else {
+                foreach (var file in Directory.GetFiles(staging)) {
+                    var destination = Path.Combine(target, Path.GetFileName(file));
+                    File.Move(file, destination);
+                    moved.Push(destination);
+                }
+                Directory.Move(Path.Combine(staging, "Locales"), Path.Combine(target, "Locales"));
+            }
+        } catch {
+            foreach (var file in moved) File.Delete(file);
+            throw;
+        } finally {
+            if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true);
+        }
         return Path.Combine(target, name + ".csproj");
     }
 }
