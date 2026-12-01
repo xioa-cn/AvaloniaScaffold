@@ -16,12 +16,11 @@ public sealed class MorphingTabIndicator : Control {
 
     static MorphingTabIndicator() => AffectsRender<MorphingTabIndicator>(StartProperty, SpanProperty, FillProperty);
 
-    internal void Follow(Border tab) {
-        if (tab.Bounds.Width <= 0 || tab.TranslatePoint(default, this) is not { } point) return;
-        var target = (point.X, tab.Bounds.Width);
+    internal void Follow(double left, double width) {
+        var target = (Start: left, Span: width);
         if (_target == target) return;
-        SetValue(StartProperty, target.X);
-        SetValue(SpanProperty, target.Width);
+        SetValue(StartProperty, target.Start);
+        SetValue(SpanProperty, target.Span);
         if (_target == null) {
             var duration = TimeSpan.FromMilliseconds(210);
             Transitions = [new DoubleTransition { Property = StartProperty, Duration = duration, Easing = new CubicEaseOut() },

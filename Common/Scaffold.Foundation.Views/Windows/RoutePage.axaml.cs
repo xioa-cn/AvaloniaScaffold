@@ -18,7 +18,7 @@ public partial class RoutePage : UserControl {
     private async void OnConfigureAccess(object? sender, RoutedEventArgs args) {
         if (DataContext is not RouteViewModel { Ready: true, Selected: { IsPage: true } page }) return;
         var editor = new RouteAccessSelection(page);
-        await OverlayDialog.ShowCustomAsync<RouteAccessDialog, RouteAccessSelection, object>(editor, "MainDialogs",
+        await OverlayDialog.ShowCustomAsync<RouteAccessDialog, RouteAccessSelection, object>(editor, DetachedTabWindow.DialogHostFor(this),
             new OverlayDialogOptions { CanLightDismiss = false });
         if (editor.Accepted) page.ApplyAccess(editor.Restricted, editor.Grades);
     }

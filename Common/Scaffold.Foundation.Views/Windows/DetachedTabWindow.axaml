@@ -1,5 +1,5 @@
 ﻿<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:local="using:Scaffold.Foundation.Views.Windows" xmlns:foundation="using:Scaffold.Foundation.Views"
+        xmlns:local="using:Scaffold.Foundation.Views.Windows" xmlns:foundation="using:Scaffold.Foundation.Views" xmlns:ursa="using:Ursa.Controls"
         x:Class="Scaffold.Foundation.Views.Windows.DetachedTabWindow" WindowDecorations="BorderOnly"
         ExtendClientAreaToDecorationsHint="True" ExtendClientAreaTitleBarHeightHint="0" CanResize="True"
         Background="Transparent" TransparencyLevelHint="Transparent" WindowStartupLocation="Manual">
@@ -8,7 +8,7 @@
         <Grid RowDefinitions="44,1,*" SizeChanged="OnFrameContentSizeChanged">
             <Grid ColumnDefinitions="*,Auto">
                 <Border Background="Transparent" Padding="16,0" PointerPressed="OnTitlePressed">
-                    <TextBlock Text="{ReflectionBinding $parent[Window].Title}" VerticalAlignment="Center"
+                    <TextBlock Text="{CompiledBinding $parent[Window].Title}" VerticalAlignment="Center"
                                TextTrimming="CharacterEllipsis" />
                 </Border>
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
@@ -27,6 +27,7 @@
             <Border Grid.Row="1" Background="{DynamicResource ScaffoldOutlineVariantBrush}" />
             <ContentControl x:Name="PageHost" Grid.Row="2" HorizontalContentAlignment="Stretch"
                             VerticalContentAlignment="Stretch" />
+            <ursa:OverlayDialogHost x:Name="Dialogs" Grid.Row="2" ZIndex="1000" />
         </Grid>
     </Border>
 </Window>

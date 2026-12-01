@@ -609,7 +609,7 @@
                     </ScrollViewer.Template>
                     <Grid x:Name="TabStripContent">
                     <local:MorphingTabIndicator x:Name="TabIndicator" IsHitTestVisible="False" Fill="{DynamicResource ScaffoldSurfaceBrush}" />
-                    <ItemsControl x:Name="WorkspaceTabs" Margin="6,0" ItemsSource="{Binding OpenTabs}">
+                    <ItemsControl x:Name="WorkspaceTabs" Margin="6,0" ItemsSource="{Binding OpenTabs}" LayoutUpdated="OnWorkspaceTabLayoutUpdated">
                         <ItemsControl.Resources>
                             <ControlTheme x:Key="WorkspaceTabAction" TargetType="Button">
                                 <Setter Property="MinHeight" Value="0" />
@@ -628,7 +628,7 @@
                         <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="models:Route">
-                                <Border Classes="workspaceTab" Classes.current="{Binding IsCurrent}" Background="Transparent" Padding="2,0" LayoutUpdated="OnWorkspaceTabLayoutUpdated" ContextRequested="OnTabContextRequested">
+                                <Border Classes="workspaceTab" Classes.current="{Binding IsCurrent}" Background="Transparent" Padding="2,0" ContextRequested="OnTabContextRequested">
                                     <Border.Styles>
                                         <Style Selector="Button.tabClose"><Setter Property="IsVisible" Value="False" /></Style>
                                         <Style Selector="Border.workspaceTab.current Button.tabClose, Border.workspaceTab:pointerover Button.tabClose"><Setter Property="IsVisible" Value="True" /></Style>

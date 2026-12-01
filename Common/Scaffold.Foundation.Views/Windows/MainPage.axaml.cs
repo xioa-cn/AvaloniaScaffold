@@ -12,6 +12,8 @@ using System.Globalization;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Controls.Presenters;
+using Avalonia.VisualTree;
 using Scaffold.DiProvider.Attributes;
 using Scaffold.DiProvider.Gen;
 using Scaffold.Foundation.Views.ViewModels;
@@ -44,6 +46,8 @@ public partial class MainPage : UserControl {
         };
         DetachedFromVisualTree += (_, _) => {
             ClearTabDrag();
+            _currentTabHeader = null;
+            _lastTabLayout = null;
             MainLayoutPreference.Current.PropertyChanged -= OnLayoutPreferenceChanged;
             _layoutMotion?.Cancel();
             _shortcutWindow?.RemoveHandler(KeyDownEvent, OnMoveTabShortcut);
@@ -233,15 +237,19 @@ public partial class MainPage : UserControl {
     }
 
     private (Route Route, double Left, double Width, double Viewport, double Extent)? _lastTabLayout;
+    private Border? _currentTabHeader;
     private void OnWorkspaceTabLayoutUpdated(object? sender, EventArgs args) {
-        if (sender is not Border { DataContext: Route { IsCurrent: true } route } tab) return;
-        TabIndicator.Follow(tab);
+        if (sender is not ItemsControl tabs || DataContext is not MainPageViewModel { CurrentTab: { } route }) return;
+        if (_currentTabHeader?.DataContext != route || !_currentTabHeader.IsAttachedToVisualTree())
+            _currentTabHeader = (tabs.ContainerFromItem(route) as ContentPresenter)?.Child as Border;
+        if (_currentTabHeader is not { } tab) return;
         var viewport = TabScroller.Viewport.Width;
         var extent = TabScroller.Extent.Width;
         if (viewport <= 0 || tab.Bounds.Width <= 0 || tab.TranslatePoint(default, TabIndicator) is not { } position) return;
         var layout = (route, position.X, tab.Bounds.Width, viewport, extent);
         if (_lastTabLayout == layout) return;
         _lastTabLayout = layout;
+        TabIndicator.Follow(position.X, tab.Bounds.Width);
         const double gutter = 6;
         var left = position.X - gutter;
         var right = position.X + tab.Bounds.Width + gutter;

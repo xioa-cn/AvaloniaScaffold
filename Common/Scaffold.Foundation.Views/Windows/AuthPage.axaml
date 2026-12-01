@@ -39,9 +39,9 @@
             <TextBlock Text="{CompiledBinding Error}" TextWrapping="Wrap" Foreground="{DynamicResource ScaffoldErrorBrush}">
                 <TextBlock.IsVisible>
                     <MultiBinding Converter="{x:Static conv:BoolConverters.And}">
-                        <ReflectionBinding Path="!Editing" />
-                        <ReflectionBinding Path="!Deleting" />
-                        <ReflectionBinding Path="Error" Converter="{x:Static conv:StringConverters.IsNotNullOrEmpty}" />
+                        <CompiledBindingExtension Path="!Editing" />
+                        <CompiledBindingExtension Path="!Deleting" />
+                        <CompiledBindingExtension Path="Error" Converter="{x:Static conv:StringConverters.IsNotNullOrEmpty}" />
                     </MultiBinding>
                 </TextBlock.IsVisible>
             </TextBlock>

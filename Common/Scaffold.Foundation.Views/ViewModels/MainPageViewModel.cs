@@ -28,6 +28,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
     [Inject] [FromContainer(ScaffoldFoundationViewsCfg.Module)] private readonly ILogger<MainPageViewModel> _logger;
     private RouteGroup[] _groups = [];
     private Route? _current;
+    internal Route? CurrentTab => _current;
     private readonly Dictionary<string, Window> _detachedWindows = [];
     private readonly Route _home = new() { Title = "Workspace", Target = nameof(Windows.Welcome), CanNavigate = true,
         FixedCaption = PageCaption.Bind(nameof(LangSource.Welcome_Title), lang => lang.Welcome_Title) };

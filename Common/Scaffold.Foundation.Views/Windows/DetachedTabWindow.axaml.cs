@@ -7,7 +7,14 @@ using Avalonia.Interactivity;
 namespace Scaffold.Foundation.Views.Windows;
 
 public partial class DetachedTabWindow : Window {
-    public DetachedTabWindow() => InitializeComponent();
+    public DetachedTabWindow() {
+        InitializeComponent();
+        Dialogs.HostId = $"DetachedDialogs-{Guid.NewGuid():N}";
+    }
+
+    internal static string DialogHostFor(Control page) => TopLevel.GetTopLevel(page) is DetachedTabWindow window
+        ? window.Dialogs.HostId!
+        : "MainDialogs";
 
     private void OnFrameContentSizeChanged(object? sender, SizeChangedEventArgs args) {
         if (sender is Grid { Parent: Border frame } content) {

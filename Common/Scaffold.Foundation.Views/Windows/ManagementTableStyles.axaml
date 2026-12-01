@@ -49,12 +49,12 @@
             <ControlTemplate>
                 <Grid>
                     <Border CornerRadius="4" Background="{DynamicResource ScaffoldSurfaceVariantBrush}"/>
-                    <Border CornerRadius="4" Background="{DynamicResource ScaffoldPrimaryBrush}">
+                    <Border CornerRadius="4" Background="{DynamicResource ScaffoldPrimaryBrush}" Tag="{TemplateBinding Tag}">
                         <Border.Opacity>
                             <MultiBinding>
                                 <MultiBinding.Converter><local:GradeTintConverter/></MultiBinding.Converter>
-                                <ReflectionBinding Path="Tag" RelativeSource="{RelativeSource TemplatedParent}"/>
-                                <ReflectionBinding Path="Grades" RelativeSource="{RelativeSource AncestorType=local:ManagementTable}"/>
+                                <CompiledBindingExtension Path="$self.Tag"/>
+                                <CompiledBindingExtension Path="$parent[local:ManagementTable].Grades"/>
                             </MultiBinding>
                         </Border.Opacity>
                     </Border>

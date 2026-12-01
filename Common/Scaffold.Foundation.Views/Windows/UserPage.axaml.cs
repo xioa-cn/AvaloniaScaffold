@@ -26,7 +26,7 @@ public partial class UserPage : UserControl {
         else if (delete) vm.RequestDeleteCommand.Execute(row);
         else vm.EditCommand.Execute(row);
         try {
-            await OverlayDialog.ShowCustomAsync<UserManagementDialog, UserViewModel, object>(vm, "MainDialogs",
+            await OverlayDialog.ShowCustomAsync<UserManagementDialog, UserViewModel, object>(vm, DetachedTabWindow.DialogHostFor(this),
                 new OverlayDialogOptions { CanLightDismiss = false, IsCloseButtonVisible = false });
         } finally {
             if (!vm.Browsing) vm.CancelCommand.Execute(null);

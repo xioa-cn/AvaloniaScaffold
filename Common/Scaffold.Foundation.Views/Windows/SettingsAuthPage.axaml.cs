@@ -34,7 +34,7 @@ public partial class SettingsAuthPage : UserControl {
     private async void Configure(object? sender, RoutedEventArgs args) {
         if (!Online.Shared.IsSuperuser || DataContext is not SettingsAuthViewModel { Selected: { } row } vm) return;
         var editor = new RouteAccessSelection(LangSource.Instance.ButtonAccess_SettingsDialog, row.FixedCaption!.Text, row.Restricted, row.Grades);
-        await OverlayDialog.ShowCustomAsync<RouteAccessDialog, RouteAccessSelection, object>(editor, "MainDialogs", new OverlayDialogOptions { CanLightDismiss = false });
+        await OverlayDialog.ShowCustomAsync<RouteAccessDialog, RouteAccessSelection, object>(editor, DetachedTabWindow.DialogHostFor(this), new OverlayDialogOptions { CanLightDismiss = false });
         if (editor.Accepted) vm.Apply(row, editor.Restricted, editor.Grades);
     }
 }

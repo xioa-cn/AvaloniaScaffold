@@ -209,7 +209,7 @@
                 </Viewbox>
                 <StackPanel Margin="22,16" Spacing="5" VerticalAlignment="Center">
                     <TextBlock FontSize="13" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Text="{CompiledBinding LanguageSettings_Current, Source={x:Static foundation:LangSource.Instance}}" />
-                    <TextBlock FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Text="{ReflectionBinding SelectedItem.Content, ElementName=Picker}" />
+                    <TextBlock FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource ScaffoldOnPrimaryContainerBrush}" Text="{CompiledBinding #Picker.((ListBoxItem)SelectedItem).Content}" />
                 </StackPanel>
             </Grid>
         </Border>

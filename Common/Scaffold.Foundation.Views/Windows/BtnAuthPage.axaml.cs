@@ -17,7 +17,7 @@ public partial class BtnAuthPage : UserControl {
     private async void OnConfigureAccess(object? sender, RoutedEventArgs args) {
         if (DataContext is not BtnAuthViewModel { Ready: true, Saving: false, Page: { } page, ControlName: { } name } vm) return;
         var editor = new RouteAccessSelection(LangSource.Instance.ButtonAccess_Dialog, $"{page} / {name}", vm.Restricted, vm.Grades);
-        await OverlayDialog.ShowCustomAsync<RouteAccessDialog, RouteAccessSelection, object>(editor, "MainDialogs",
+        await OverlayDialog.ShowCustomAsync<RouteAccessDialog, RouteAccessSelection, object>(editor, DetachedTabWindow.DialogHostFor(this),
             new OverlayDialogOptions { CanLightDismiss = false });
         if (editor.Accepted && DataContext == vm && vm.Ready && vm.Page == page && vm.ControlName == name)
             vm.ApplyAccess(editor.Restricted, editor.Grades);

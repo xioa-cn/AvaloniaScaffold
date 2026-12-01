@@ -25,7 +25,7 @@ public partial class AuthPage : UserControl {
         if (row is null) vm.CreateCommand.Execute(null);
         else vm.EditCommand.Execute(row);
         try {
-            await OverlayDialog.ShowCustomAsync<AuthGradeDialog, AuthViewModel, object>(vm, "MainDialogs",
+            await OverlayDialog.ShowCustomAsync<AuthGradeDialog, AuthViewModel, object>(vm, DetachedTabWindow.DialogHostFor(this),
                 new OverlayDialogOptions { CanLightDismiss = false });
         } finally {
             if (vm.Editing) vm.CancelCommand.Execute(null);
@@ -44,7 +44,7 @@ public partial class AuthPage : UserControl {
             if (vm.Busy || vm.Editing || vm.Deleting) return;
             vm.RequestDeleteCommand.Execute(row);
             try {
-                await OverlayDialog.ShowCustomAsync<AuthDeleteDialog, AuthViewModel, object>(vm, "MainDialogs",
+                await OverlayDialog.ShowCustomAsync<AuthDeleteDialog, AuthViewModel, object>(vm, DetachedTabWindow.DialogHostFor(this),
                     new OverlayDialogOptions { CanLightDismiss = false, IsCloseButtonVisible = false });
             } finally {
                 if (vm.Deleting) vm.CancelCommand.Execute(null);

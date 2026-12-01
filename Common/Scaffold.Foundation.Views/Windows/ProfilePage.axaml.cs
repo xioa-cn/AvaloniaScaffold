@@ -22,7 +22,7 @@ public partial class ProfilePage : UserControl {
         _dialogOpen = true;
         try {
             vm.BeginEdit(password);
-            await OverlayDialog.ShowCustomAsync<ProfileEditDialog, ProfileViewModel, object>(vm, "MainDialogs",
+            await OverlayDialog.ShowCustomAsync<ProfileEditDialog, ProfileViewModel, object>(vm, DetachedTabWindow.DialogHostFor(this),
                 new OverlayDialogOptions { CanLightDismiss = false, IsCloseButtonVisible = false });
         } finally { vm.EndEdit(); _dialogOpen = false; }
     }
