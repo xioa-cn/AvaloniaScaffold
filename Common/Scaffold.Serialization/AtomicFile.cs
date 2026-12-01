@@ -1,4 +1,7 @@
-﻿namespace Scaffold.Serialization;
+﻿using System;
+using System.IO;
+
+namespace Scaffold.Serialization;
 
 internal static class AtomicFile {
     internal static void Write(string path, byte[] data) {

@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using System.Xml;
 using System.Xml.Serialization;
 using Scaffold.Common.Package.RustSharp;

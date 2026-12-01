@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System;
+using System.Text.Json;
 using Scaffold.Common.Package.RustSharp;
 
 namespace Scaffold.Serialization.JsonExtensions;
