@@ -38,7 +38,7 @@ public partial class DiDocsBuilderFactoryViewModel : ViewModelBase, INavigationA
             var constructors = context.SyntaxProvider.ForAttributeWithMetadataName(Marker, static (_, _) => true,
                 static (item, _) => item.TargetSymbol as IMethodSymbol).Where(static method => method != null);
             """),
-        new("关键源码：为什么 private 构造函数也能用？", "Emit 重建目标类型的命名空间和 partial 声明，再在类型内部写入下面这行。生成的 Create 总是 public；mode 为 NonStatic 时只去掉 static，右侧仍是 new，而不是 return this。因为工厂属于目标类型本身，它可以调用 private 构造函数；private 限制的是直接 new，并不限制调用方通过这个公开工厂创建对象。嵌套类型的外层也要声明为 partial，生成器才能在另一份源码中重新打开它。", """
+        new("关键源码：为什么 private 构造函数也能用？", "工厂在类型内部生成，因此可以调用 private 构造函数。参数类型均可公开时，Create 为 public；签名含非公开类型时，Create 沿用构造函数的可访问性。NonStatic 只去掉 static，仍然创建新对象。嵌套类型的外层也要声明为 partial。", """
             source.Append(' ', indent).AppendLine($"public {(mode is 1 ? "" : "static ")}{unsafeModifier}{typeName} Create({signature}) => new {typeName}({arguments});");
             """),
         new("完整示例1：在同一类型上选择两个构造重载", "把下面的代码放入 Label.cs。项目需要普通引用 Scaffold.Common.Utils，并将 Scaffold.DiProvider.Gen 作为 Analyzer 引用；Scaffold.ModuleCreate 生成的新模块已带这两项。第一个构造函数指定文本和份数，适合作为创建首个对象的静态入口。第二个构造函数只收份数，并明确把文本设为“空白”；用它观察实例工厂到底会不会继承旧文本。", """

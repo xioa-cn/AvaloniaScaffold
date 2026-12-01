@@ -95,12 +95,13 @@ public sealed class ResponsibilityChainGenerator : IIncrementalGenerator {
             ValidateManagerInjection(output, manager, head, ordered[0].Constructor.ContainingType, ordered[0].ServiceKey,
                 ordered.Select(step => step.Constructor.ContainingType).ToArray());
             var headName = FullName(head);
+            var managerId = ManagerId(manager);
             string RegistrationKey(int index) => ordered[index].ServiceKey is string key
                 ? Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(key, true)
                 : $"typeof({FullName(ordered[index].Constructor.ContainingType)})";
-            source.AppendLine($"        internal static void Register{manager.Name}ChainHead(IServiceCollection services) {{");
+            source.AppendLine($"        internal static void Register{managerId}ChainHead(IServiceCollection services) {{");
             for (var index = 0; index < ordered.Length; index++) {
-                var factory = $"Create{manager.Name}Chain" + (index == 0 ? "Head" : "Node" + index);
+                var factory = $"Create{managerId}Chain" + (index == 0 ? "Head" : "Node" + index);
                 if (index == 0 && ordered[index].ServiceKey == null) {
                     source.AppendLine($"            ServiceCollectionServiceExtensions.Add{ordered[index].Lifetime}<{headName}>(services, {factory});");
                 } else {
@@ -114,7 +115,7 @@ public sealed class ResponsibilityChainGenerator : IIncrementalGenerator {
                 var suffix = index == 0 ? "Head" : "Node" + index;
                 var next = index + 1 == ordered.Length ? "null" :
                     $"ServiceProviderKeyedServiceExtensions.GetRequiredKeyedService<{headName}>(provider, {RegistrationKey(index + 1)})";
-                source.AppendLine($"        private static {headName} Create{manager.Name}Chain{suffix}(global::System.IServiceProvider provider) {{")
+                source.AppendLine($"        private static {headName} Create{managerId}Chain{suffix}(global::System.IServiceProvider provider) {{")
                     .AppendLine($"            var node = new {FullName(constructor.ContainingType)}({arguments});")
                     .AppendLine($"            (({FullName(link)})node).Next = {next};")
                     .AppendLine("            return node;").AppendLine("        }");
@@ -153,4 +154,6 @@ public sealed class ResponsibilityChainGenerator : IIncrementalGenerator {
     private static AttributeData? Attribute(ISymbol symbol, string name) => symbol.GetAttributes().FirstOrDefault(item => item.AttributeClass?.ToDisplayString() == name);
     private static bool Equal(ISymbol? left, ISymbol? right) => SymbolEqualityComparer.Default.Equals(left, right);
     private static string FullName(ITypeSymbol type) => type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+    internal static string ManagerId(INamedTypeSymbol type) => string.Concat(FullName(type).Select(character =>
+        char.IsLetterOrDigit(character) ? character.ToString() : "_" + ((int)character).ToString("x4")));
 }

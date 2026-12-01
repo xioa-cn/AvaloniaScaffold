@@ -4,27 +4,31 @@ public readonly struct Result<T, E>
     where T : notnull
     where E : notnull
 {
-    private readonly bool _isOk;
+    private enum State : byte { Uninitialized, Ok, Err }
+    private readonly State _state;
+    private bool _isOk => IsInitialized ? IsOk : throw new InvalidOperationException("Result is uninitialized");
     private readonly T _okValue;
     private readonly E _errValue;
 
     private Result(bool isOk, T okValue, E errValue)
     {
-        _isOk = isOk;
+        _state = isOk ? State.Ok : State.Err;
         _okValue = okValue;
         _errValue = errValue;
     }
 
-    public static Result<T, E> Ok(T value) => new(true, value, default!);
+    public static Result<T, E> Ok(T value) => new(true, value ?? throw new ArgumentNullException(nameof(value)), default!);
 
     /// <summary>创建错误结果。</summary>
-    public static Result<T, E> Err(E error) => new(false, default!, error);
+    public static Result<T, E> Err(E error) => new(false, default!, error ?? throw new ArgumentNullException(nameof(error)));
+
+    public bool IsInitialized => _state != State.Uninitialized;
 
     /// <summary>指示当前是否为成功结果。</summary>
-    public bool IsOk => _isOk;
+    public bool IsOk => _state == State.Ok;
 
     /// <summary>指示当前是否为错误结果。</summary>
-    public bool IsErr => !_isOk;
+    public bool IsErr => _state == State.Err;
 
     /// <summary>当成功且成功值满足谓词时返回 true。</summary>
     public bool IsOkAnd(Func<T, bool> predicate) => _isOk && predicate(_okValue);
@@ -59,18 +63,18 @@ public readonly struct Result<T, E>
     public T UnwrapOrElse(Func<E, T> fallback) => _isOk ? _okValue : fallback(_errValue);
 
     /// <summary>返回适合日志和调试的文本表示。</summary>
-    public override string ToString() => _isOk ? $"Ok({_okValue})" : $"Err({_errValue})";
+    public override string ToString() => !IsInitialized ? "Uninitialized" : IsOk ? $"Ok({_okValue})" : $"Err({_errValue})";
 
     /// <summary>判断两个 Result 的状态和值是否相等。</summary>
-    public override bool Equals(object? obj) => obj is Result<T, E> other && _isOk == other._isOk &&
-                                                (_isOk
+    public override bool Equals(object? obj) => obj is Result<T, E> other && _state == other._state &&
+                                                (!IsInitialized || (IsOk
                                                     ? System.Collections.Generic.EqualityComparer<T>.Default.Equals(
                                                         _okValue, other._okValue)
                                                     : System.Collections.Generic.EqualityComparer<E>.Default.Equals(
-                                                        _errValue, other._errValue));
+                                                        _errValue, other._errValue)));
 
     /// <summary>返回当前 Result 的哈希值。</summary>
-    public override int GetHashCode() => _isOk
+    public override int GetHashCode() => !IsInitialized ? 0 : IsOk
         ? System.Collections.Generic.EqualityComparer<T>.Default.GetHashCode(_okValue)
         : System.Collections.Generic.EqualityComparer<E>.Default.GetHashCode(_errValue);
 

@@ -116,6 +116,16 @@ public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator
             validConstructors.Add((constructor, "Add" + serviceType.Name, lifetime, serviceKey, registrationType));
         }
 
+        var sharedNames = new HashSet<string>(validConstructors.GroupBy(item => item.MethodName, StringComparer.Ordinal)
+            .Where(group => group.Count() > 1).Select(group => group.Key), StringComparer.Ordinal);
+        for (var index = 0; index < validConstructors.Count; index++) {
+            var item = validConstructors[index];
+            var type = item.Constructor.ContainingType;
+            if (sharedNames.Contains(item.MethodName) && type.GetAttributes().Any(attribute => attribute.AttributeClass?.ToDisplayString() == ResponsibilityChainGenerator.ManagerAttribute)) {
+                item.MethodName = "Add" + ResponsibilityChainGenerator.ManagerId(type);
+                validConstructors[index] = item;
+            }
+        }
         foreach (var duplicate in validConstructors.GroupBy(item => item.MethodName, StringComparer.Ordinal).Where(group => group.Count() > 1)) {
             foreach (var item in duplicate) {
                 context.ReportDiagnostic(Diagnostic.Create(DuplicateServiceMethod,
@@ -141,7 +151,7 @@ public sealed partial class ScaffoldConstructorGenerator : IIncrementalGenerator
                 .Append("(this ").Append(DiNamespace).AppendLine("IServiceCollection services) {");
             extensions.AppendLine("            if (services is null) throw new global::System.ArgumentNullException(nameof(services));");
             if (constructor.ContainingType.GetAttributes().Any(item => item.AttributeClass?.ToDisplayString() == ResponsibilityChainGenerator.ManagerAttribute)) {
-                extensions.Append("            Register").Append(constructor.ContainingType.Name).AppendLine("ChainHead(services);");
+                extensions.Append("            Register").Append(ResponsibilityChainGenerator.ManagerId(constructor.ContainingType)).AppendLine("ChainHead(services);");
             }
             extensions.Append("            global::System.Func<global::System.IServiceProvider, ").Append(implementationTypeName)
                 .Append("> ").Append(factoryName).Append(" = static provider => new ").Append(implementationTypeName).Append('(');

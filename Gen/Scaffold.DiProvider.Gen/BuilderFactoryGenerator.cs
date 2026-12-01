@@ -39,6 +39,10 @@ public sealed class BuilderFactoryGenerator : IIncrementalGenerator {
         var mode = marker.NamedArguments.FirstOrDefault(argument => argument.Key == "BuildFactoryLeft").Value.Value;
         if (mode is not (null or 0 or 1)) { Error("BuildFactoryLeft 必须是 Static 或 NonStatic"); return; }
         if (type.IsAbstract || constructor.IsStatic) { Error("需要可实例化类型的实例构造函数"); return; }
+        var access = constructor.Parameters.All(parameter => IsPublicSignatureType(parameter.Type)) ? "public" : constructor.DeclaredAccessibility switch {
+            Accessibility.Private => "private", Accessibility.Internal => "internal", Accessibility.Protected => "protected",
+            Accessibility.ProtectedAndInternal => "private protected", Accessibility.ProtectedOrInternal => "protected internal", _ => "public"
+        };
         if (type.Name == "Create" || type.GetMembers("Create").Any(member => member is not IMethodSymbol method ||
             (method.Arity == 0 && method.Parameters.Length == constructor.Parameters.Length && method.Parameters.Zip(constructor.Parameters,
                 (left, right) => SymbolEqualityComparer.Default.Equals(left.Type, right.Type) && (left.RefKind == RefKind.None) == (right.RefKind == RefKind.None)).All(equal => equal)))) {
@@ -67,11 +71,23 @@ public sealed class BuilderFactoryGenerator : IIncrementalGenerator {
         }) + "@" + parameter.Name));
         var unsafeModifier = constructor.DeclaringSyntaxReferences.Any(reference => reference.GetSyntax(output.CancellationToken).AncestorsAndSelf()
             .OfType<MemberDeclarationSyntax>().Any(member => member.Modifiers.Any(SyntaxKind.UnsafeKeyword))) ? "unsafe " : "";
-        source.Append(' ', indent).AppendLine($"public {(mode is 1 ? "" : "static ")}{unsafeModifier}{typeName} Create({signature}) => new {typeName}({arguments});");
+        source.Append(' ', indent).AppendLine($"{access} {(mode is 1 ? "" : "static ")}{unsafeModifier}{typeName} Create({signature}) => new {typeName}({arguments});");
         for (var index = 0; index < shells.Count; index++) {
             indent -= 4;
             source.Append(' ', indent).AppendLine("}");
         }
         if (hasNamespace) source.AppendLine("}");
+    }
+
+    private static bool IsPublicSignatureType(ITypeSymbol parameter) {
+        if (parameter is IArrayTypeSymbol array) return IsPublicSignatureType(array.ElementType);
+        if (parameter is IPointerTypeSymbol pointer) return IsPublicSignatureType(pointer.PointedAtType);
+        if (parameter is IFunctionPointerTypeSymbol function) return IsPublicSignatureType(function.Signature.ReturnType) &&
+            function.Signature.Parameters.All(item => IsPublicSignatureType(item.Type));
+        if (parameter is not INamedTypeSymbol named) return true;
+        for (var part = named; part != null; part = part.ContainingType) {
+            if (part.DeclaredAccessibility != Accessibility.Public || !part.TypeArguments.All(IsPublicSignatureType)) return false;
+        }
+        return true;
     }
 }
