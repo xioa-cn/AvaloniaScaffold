@@ -6,25 +6,20 @@ using Avalonia.Threading;
 namespace Scaffold.Mvvm.Desktops;
 
 public class DesktopToplevel : IDesktopToplevel, IDisposable {
-    private Func<Window> getWindow;
-    private Window? __window;
-
-    private Window? _window {
-        get {
-            if (__window == null) {
-                __window = getWindow();
-            }
-
-            return __window;
-        }
-        set { __window = value; }
-    }
+    private Func<Window>? _getWindow;
+    private Window? _window;
+    private int _targetVersion;
 
     private bool _disposed;
     private Action? _cancelResize;
 
     public void Window(Func<Window> func) {
-        getWindow = func;
+        ArgumentNullException.ThrowIfNull(func);
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_getWindow != null || _window != null) Dispatcher.UIThread.VerifyAccess();
+        DetachWindow();
+        _getWindow = func;
+        Interlocked.Increment(ref _targetVersion);
     }
 
     public void ChangeSize(Size size) {
@@ -41,7 +36,8 @@ public class DesktopToplevel : IDesktopToplevel, IDisposable {
     }
 
     public async Task ChangeSizeAsync(Size size) {
-        await Dispatcher.UIThread.InvokeAsync(() => ChangeSize(GetWindow(), size));
+        var version = Volatile.Read(ref _targetVersion);
+        await Dispatcher.UIThread.InvokeAsync(() => ChangeSize(GetWindow(version), size));
     }
 
     public void SetWindowState(WindowState state) {
@@ -107,7 +103,6 @@ public class DesktopToplevel : IDesktopToplevel, IDisposable {
         }
 
         _disposed = true;
-        _cancelResize?.Invoke();
         DetachWindow();
         WindowClosing = null;
         WindowResized = null;
@@ -117,20 +112,22 @@ public class DesktopToplevel : IDesktopToplevel, IDisposable {
     private Window GetWindow() {
         Dispatcher.UIThread.VerifyAccess();
         ObjectDisposedException.ThrowIf(_disposed, this);
-        return _window ?? throw new InvalidOperationException("请先调用 Window(window) 指定目标窗口。");
+        if (_window != null) return _window;
+        var window = _getWindow?.Invoke() ?? throw new InvalidOperationException("请先调用 Window(window) 指定目标窗口。");
+        window.Closing += OnWindowClosing;
+        window.Closed += OnWindowClosed;
+        window.Resized += OnWindowResized;
+        window.PropertyChanged += OnWindowPropertyChanged;
+        return _window = window;
     }
 
-    private async Task InvokeAsync(Action<Window> action) {
-        var target = _window
-                     ?? throw new InvalidOperationException("请先调用 Window(window) 指定目标窗口。");
-        await Dispatcher.UIThread.InvokeAsync(() => {
-            var current = GetWindow();
-            if (!ReferenceEquals(current, target)) {
-                throw new InvalidOperationException("目标窗口已切换，无法执行原窗口的异步操作。");
-            }
+    private Window GetWindow(int version) => version == Volatile.Read(ref _targetVersion)
+        ? GetWindow()
+        : throw new InvalidOperationException("目标窗口已切换或关闭，无法执行原窗口的异步操作。");
 
-            action(target);
-        });
+    private async Task InvokeAsync(Action<Window> action) {
+        var version = Volatile.Read(ref _targetVersion);
+        await Dispatcher.UIThread.InvokeAsync(() => action(GetWindow(version)));
     }
 
     private Task ChangeSize(Window window, Size size) {
@@ -271,6 +268,8 @@ public class DesktopToplevel : IDesktopToplevel, IDisposable {
     }
 
     private void DetachWindow() {
+        _getWindow = null;
+        _cancelResize?.Invoke();
         if (_window is not { } window) {
             return;
         }
@@ -281,7 +280,6 @@ public class DesktopToplevel : IDesktopToplevel, IDisposable {
         window.PropertyChanged -= OnWindowPropertyChanged;
         window.PointerPressed -= OnWindowPointerPressed;
         _window = null;
-        // Volatile.Write(ref _window, null);
     }
 
     private void OnWindowClosing(object? sender, WindowClosingEventArgs args) {
@@ -290,6 +288,7 @@ public class DesktopToplevel : IDesktopToplevel, IDisposable {
 
     private void OnWindowClosed(object? sender, EventArgs args) {
         if (ReferenceEquals(sender, _window)) {
+            Interlocked.Increment(ref _targetVersion);
             DetachWindow();
         }
     }

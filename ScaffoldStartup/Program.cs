@@ -45,9 +45,8 @@ public static class Program {
             .BuildAvaloniaApp()
             .AfterSetup(_ => Scaffold.Foundation.Views.Models.AppearancePreferences.Restore())
             .UseStartup(Scaffold.Foundation.Views.Windows.LoginStartup.SelectView)
-            .UseThemedAppTrayIcon(
-                LocalTrayIcon.Create(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources",
-                    "logo.png")),
+            .UseAppTrayIcon(
+                LocalTrayIcon.GetPngPath(System.IO.Path.Combine("Resources", "logo.png")),
                 menu: new LocalNativeMenu()
             )
             .UseAppNameBinding<LangSource>(LangSource.Instance,lang => lang.MainPage_Navigation_Brand)

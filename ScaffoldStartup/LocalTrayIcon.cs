@@ -21,12 +21,12 @@ internal static class LocalTrayIcon {
         return new WindowIcon(bitmap);
     }
 
-    internal static Func<Application, WindowIcon> Create(string filePath) {
+    internal static string GetPngPath(string filePath) {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
         var path = Path.GetFullPath(filePath, AppContext.BaseDirectory);
         if (!string.Equals(Path.GetExtension(path), ".png", StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("托盘图标必须是 PNG 文件。", nameof(filePath));
         if (!File.Exists(path)) throw new FileNotFoundException("找不到托盘图标文件。", path);
-        return _ => new WindowIcon(path);
+        return path;
     }
 }

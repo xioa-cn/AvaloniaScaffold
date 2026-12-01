@@ -59,13 +59,22 @@ public partial class PageFooter : UserControl {
         if (SizePicker?.SelectedItem is int size && size != PageSize) SetCurrentValue(PageSizeProperty, size);
     }
 
-    private void OnPrevious(object? sender, RoutedEventArgs args) => SetCurrentValue(CurrentPageProperty, CurrentPage - 1);
-    private void OnNext(object? sender, RoutedEventArgs args) => SetCurrentValue(CurrentPageProperty, CurrentPage + 1);
+    private int DisplayPage => PageCount <= 0 ? 0 : Math.Clamp(CurrentPage, 1, PageCount);
+
+    private void OnPrevious(object? sender, RoutedEventArgs args) {
+        var page = DisplayPage;
+        if (page > 1) SetCurrentValue(CurrentPageProperty, page - 1);
+    }
+
+    private void OnNext(object? sender, RoutedEventArgs args) {
+        var page = DisplayPage;
+        if (page < PageCount) SetCurrentValue(CurrentPageProperty, page + 1);
+    }
 
     private void RenderPages() {
         if (Numbers is null) return;
         var count = Math.Max(0, PageCount);
-        var current = count == 0 ? 0 : Math.Clamp(CurrentPage, 1, count);
+        var current = DisplayPage;
         Summary.Text = string.Format(SummaryFormat, current, count);
         Previous.Content = PreviousText;
         Next.Content = NextText;
