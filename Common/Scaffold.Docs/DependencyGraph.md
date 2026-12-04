@@ -12,7 +12,7 @@
 - N4：`Avalonia.Controls`
 - N5：`Scaffold.Modules.Scaffold.Docs.`<br>`DocsModuleRouteExtensions`
 
-## 容器服务（74 条）
+## 容器服务（75 条）
 
 | 实现 / 工厂 | 服务 | 注册方式 | 键 | 来源 |
 | --- | --- | --- | --- | --- |
@@ -39,6 +39,7 @@
 | `N1.DiDocsDiInjectViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiInjectViewModel` | `N2.AddDiDocsDiInjectViewModel` ✓ |
 | `N1.DiDocsDiInjectionConstructorViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiInjectionConstructorViewModel` | `N2.AddDiDocsDiInjectionConstructorViewModel` ✓ |
 | `N1.DiDocsDiKeyedServicesViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiKeyedServicesViewModel` | `N2.AddDiDocsDiKeyedServicesViewModel` ✓ |
+| `N1.DiDocsDiQuartzViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiQuartzViewModel` | `N2.AddDiDocsDiQuartzViewModel` ✓ |
 | `N1.DiDocsDiScaffoldConstructorViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiScaffoldConstructorViewModel` | `N2.AddDiDocsDiScaffoldConstructorViewModel` ✓ |
 | `N1.DiDocsDiScheduledTimeWorkViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiScheduledTimeWorkViewModel` | `N2.AddDiDocsDiScheduledTimeWorkViewModel` ✓ |
 | `N1.DiDocsDiServiceViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiServiceViewModel` | `N2.AddDiDocsDiServiceViewModel` ✓ |
@@ -97,7 +98,7 @@
 | --- | --- | --- | --- |
 | `N3.DiDocsPage` | `N4.Control` | `DiDocsPage` | `N2.AddDiDocsPage` ✓ |
 
-## 导航路由（73 条）
+## 导航路由（74 条）
 
 | 目标 | 页面 / 工厂 | ViewModel | 容器 | 页面键 | ViewModel 键 | 来源 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -147,6 +148,7 @@
 | `ParentCommandDocs` | `N3.DiDocsPage` | `N1.MvvmDocsParentCommandViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsParentCommandViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `PlatformDetectionDocs` | `N3.DiDocsPage` | `N1.MvvmDocsPlatformDetectionViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsPlatformDetectionViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `PropertiesSourceDocs` | `N3.DiDocsPage` | `N1.MvvmDocsPropertiesSourceViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsPropertiesSourceViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `QuartzDocs` | `N3.DiDocsPage` | `N1.DiDocsDiQuartzViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DiDocsDiQuartzViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `RegionAnimationDocs` | `N3.DiDocsPage` | `N1.MvvmDocsRegionAnimationViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsRegionAnimationViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `RegionBehaviorCollectionDocs` | `N3.DiDocsPage` | `N1.MvvmDocsRegionBehaviorCollectionViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsRegionBehaviorCollectionViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `RegionBehaviorDocs` | `N3.DiDocsPage` | `N1.MvvmDocsRegionBehaviorViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsRegionBehaviorViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |

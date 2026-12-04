@@ -17,7 +17,6 @@
         <PackageReference Include="HotAvalonia" Version="3.1.5" PrivateAssets="All" Publish="True"/>
         <PackageReference Include="Irihi.Ursa.Themes.Semi" Version="2.3.1"/>
         <PackageReference Include="Quartz" Version="4.9.2" />
-        <PackageReference Include="Quartz.Extensions.DependencyInjection" Version="4.9.2" />
         <PackageReference Include="Semi.Avalonia.ColorPicker" Version="12.1.0.1"/>
         <PackageReference Include="SqlSugarCore" Version="5.1.4.221"/>
         <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.15"/>

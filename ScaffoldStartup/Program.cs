@@ -37,6 +37,7 @@ public static class Program {
             .AddStartupCommands(args)
             .AddDispatcherHelper()
             .AddBackgroundWork()
+            .AddScaffoldQuartz()
             .AddScheduledTimeWork(maxConcurrency: 4, notificationConcurrency: 4, bufferMode: NotificationBufferMode.BoundedDropWrite)
             .AddConfiguration()
             .AddStartupSetting()

@@ -40,6 +40,7 @@
                             <StackPanel Spacing="10">
                                 <TextBlock Text="{Binding Heading}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
                                 <TextBlock Text="{Binding Body}" FontSize="15" Foreground="{DynamicResource ScaffoldOnSurfaceVariantBrush}" TextWrapping="Wrap" />
+                                <Button HorizontalAlignment="Left" IsVisible="{Binding HasDemo}" Command="{Binding DemoCommand}" Content="运行 Demo" />
                                 <Border IsVisible="{Binding HasCode}" Padding="14,12" CornerRadius="10" Background="{DynamicResource ScaffoldSurfaceBrush}">
                                     <StackPanel Spacing="8">
                                         <Grid ColumnDefinitions="*,Auto">

@@ -73,15 +73,21 @@
           "serviceKey": "DiDocsPage"
         },
         {
-          "title": "后台任务：优先级队列与取消",
+          "title": "后台任务 优先级队列与取消",
           "module": "Scaffold.Docs",
           "target": "BackgroundWorkDocs",
           "serviceKey": "DiDocsPage"
         },
         {
-          "title": "定点后台任务：单次与每日调度",
+          "title": "定点后台任务 单次与每日调度",
           "module": "Scaffold.Docs",
           "target": "ScheduledTimeWorkDocs",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "Quartz 任务调度",
+          "module": "Scaffold.Docs",
+          "target": "QuartzDocs",
           "serviceKey": "DiDocsPage"
         }
       ]
