@@ -71,6 +71,12 @@
           "module": "Scaffold.Docs",
           "target": "BuilderFactoryDocs",
           "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "后台任务：优先级队列与取消",
+          "module": "Scaffold.Docs",
+          "target": "BackgroundWorkDocs",
+          "serviceKey": "DiDocsPage"
         }
       ]
     },

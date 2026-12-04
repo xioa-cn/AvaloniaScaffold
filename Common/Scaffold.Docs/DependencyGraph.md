@@ -12,7 +12,7 @@
 - N4：`Avalonia.Controls`
 - N5：`Scaffold.Modules.Scaffold.Docs.`<br>`DocsModuleRouteExtensions`
 
-## 容器服务（72 条）
+## 容器服务（73 条）
 
 | 实现 / 工厂 | 服务 | 注册方式 | 键 | 来源 |
 | --- | --- | --- | --- | --- |
@@ -33,6 +33,7 @@
 | `N1.DataPersistenceDocsSqlSugarViewModel` | 自身 | `AddKeyedSingleton` | `DataPersistenceDocsSqlSugarViewModel` | `N2.AddDataPersistenceDocsSqlSugarViewModel` ✓ |
 | `N1.DataPersistenceDocsUnitOfWorkViewModel` | 自身 | `AddKeyedSingleton` | `DataPersistenceDocsUnitOfWorkViewModel` | `N2.AddDataPersistenceDocsUnitOfWorkViewModel` ✓ |
 | `N1.DiDocsBuilderFactoryViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsBuilderFactoryViewModel` | `N2.AddDiDocsBuilderFactoryViewModel` ✓ |
+| `N1.DiDocsDiBackgroundServiceViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiBackgroundServiceViewModel` | `N2.AddDiDocsDiBackgroundServiceViewModel` ✓ |
 | `N1.DiDocsDiComponentViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiComponentViewModel` | `N2.AddDiDocsDiComponentViewModel` ✓ |
 | `N1.DiDocsDiIAutomaticGenerationViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiIAutomaticGenerationViewModel` | `N2.AddDiDocsDiIAutomaticGenerationViewModel` ✓ |
 | `N1.DiDocsDiInjectViewModel` | 自身 | `AddKeyedSingleton` | `DiDocsDiInjectViewModel` | `N2.AddDiDocsDiInjectViewModel` ✓ |
@@ -95,11 +96,12 @@
 | --- | --- | --- | --- |
 | `N3.DiDocsPage` | `N4.Control` | `DiDocsPage` | `N2.AddDiDocsPage` ✓ |
 
-## 导航路由（71 条）
+## 导航路由（72 条）
 
 | 目标 | 页面 / 工厂 | ViewModel | 容器 | 页面键 | ViewModel 键 | 来源 |
 | --- | --- | --- | --- | --- | --- | --- |
 | `AppDbContextDocs` | `N3.DiDocsPage` | `N1.DataPersistenceDocsAppDbContextViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DataPersistenceDocsAppDbContextViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `BackgroundWorkDocs` | `N3.DiDocsPage` | `N1.DiDocsDiBackgroundServiceViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DiDocsDiBackgroundServiceViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `BasicsAnimationDocs` | `N3.DiDocsPage` | `N1.BasicsAnimationDocsViewModel` | `Scaffold.Docs` | `DiDocsPage` | `BasicsAnimationDocsViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `BasicsAttachedPropertyDocs` | `N3.DiDocsPage` | `N1.BasicsAttachedPropertyDocsViewModel` | `Scaffold.Docs` | `DiDocsPage` | `BasicsAttachedPropertyDocsViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `BasicsPropertyDocs` | `N3.DiDocsPage` | `N1.BasicsPropertyDocsViewModel` | `Scaffold.Docs` | `DiDocsPage` | `BasicsPropertyDocsViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |

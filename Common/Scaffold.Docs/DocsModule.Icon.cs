@@ -24,6 +24,7 @@ public partial class DocsModule : INavIcon {
         var path = navKeyed switch {
             DocsModuleCfg.Module => "M3,4 Q7,3 11,6 Q15,3 19,4 V17 Q15,16 11,19 Q7,16 3,17 Z M11,6 V19",
             "ComponentDocs" or "ScaffoldModuleDocs" => Box,
+            "BackgroundWorkDocs" => "M3,5 H19 M3,10 H13 M3,15 H8 M13,12 L20,16 L13,20 Z",
             "DiDocsPage" or "ModuleCreateDocs" => "M3,5 H14 V9 M3,5 V18 H14 V15 M11,12 H20 M16,8 V16",
             "InjectDocs" or "ModuleContainerDocs" => "M3,4 H17 V8 M3,4 V18 H17 V14 M20,11 H8 M12,7 L8,11 L12,15",
             "InjectionConstructorDocs" or "RouterGenDocs" => Code,
