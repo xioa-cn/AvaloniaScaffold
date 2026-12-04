@@ -3,13 +3,27 @@
 namespace Scaffold.DependencyInjection.Shared;
 
 public static class SharedServiceExtensions {
+    internal sealed record HostRegistration(ServiceDescriptor Descriptor);
+
+    internal static void AddHostShared(this IServiceCollection services, ServiceDescriptor descriptor) {
+        if (services.Any(entry => entry.ServiceType == typeof(SharedServiceCollection)))
+            throw new InvalidOperationException("请先登记共享服务，再调用 AddSharedService。");
+        services.AddSingleton(new HostRegistration(descriptor));
+        services.Add(descriptor);
+    }
     /// <summary>
     /// 添加已经留存的共享服务
     /// </summary>
     /// <param name="serviceCollection"></param>
     /// <returns></returns>
-    public static IServiceCollection AddSharedService(this IServiceCollection serviceCollection) {
-        SharedServiceCollection.Instance.AddToParent(serviceCollection);
+    public static IServiceCollection AddSharedService(this IServiceCollection serviceCollection, SharedServiceCollection? template = null) {
+        if (serviceCollection.Any(entry => entry.ServiceType == typeof(SharedServiceCollection)))
+            throw new InvalidOperationException("当前父容器已添加共享服务。");
+        var registry = (template ?? SharedServiceCollection.Instance).Snapshot();
+        foreach (var entry in serviceCollection.Where(entry => !entry.IsKeyedService && entry.ServiceType == typeof(HostRegistration)))
+            registry.Register(((HostRegistration)entry.ImplementationInstance!).Descriptor);
+        registry.AddToParent(serviceCollection);
+        serviceCollection.AddSingleton(registry);
         return serviceCollection;
     }
 }

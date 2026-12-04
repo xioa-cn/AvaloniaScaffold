@@ -7,14 +7,13 @@ using Scaffold.DependencyInjection.Shared;
 namespace Scaffold.DependencyInjection.Background;
 
 public static class BackgroundWorkExtensions {
-    public static IServiceCollection UseBackgroundWork(this IServiceCollection serviceCollection, int capacity = 1024) {
+    public static IServiceCollection AddBackgroundWork(this IServiceCollection serviceCollection, int capacity = 1024) {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capacity);
         if (serviceCollection.Any(entry => !entry.IsKeyedService && entry.ServiceType == typeof(BackgroundWorkQueue)))
             return serviceCollection;
         var sharedQueue = ServiceDescriptor.Singleton<IBackgroundWorkQueue>(services => services.GetRequiredService<BackgroundWorkQueue>());
-        SharedServiceCollection.Instance.Register(sharedQueue);
         serviceCollection.TryAddSingleton<BackgroundWorkQueue>(_ => new BackgroundWorkQueue(capacity));
-        serviceCollection.Add(sharedQueue);
+        serviceCollection.AddHostShared(sharedQueue);
         serviceCollection.AddHostedService<BackgroundWork>();
         return serviceCollection;
     }

@@ -28,14 +28,14 @@ public partial class DiDocsDiBackgroundServiceViewModel : ViewModelBase, INaviga
         new("队列为空或已满时会怎样？", "执行器在同一把锁内检查队列并登记唤醒信号，然后在锁外异步等待。提交方在同一把锁内入队并发出信号，因此即便执行器尚未开始等待，也不会错过这次提交。容量只统计等待项，出队即释放名额；队满时直接拒绝新任务，不会等待空位，也不会挤掉低优先级任务。"),
         new("调用方怎样知道任务结束？", "每个任务有自己的 TaskCompletionSource。EnqueueAsync 返回的是完成凭证，不是入队回执：委托正常返回，Task 才成功；抛出 OperationCanceledException，Task 变为已取消；其他异常会记入执行器日志，并由 await 重新抛给调用方。单项失败不阻止执行器取下一项。队列只在内存中，不会在进程重启后恢复任务，也不会自动重试。"),
         new("取消和停机分别影响谁？", "等待期间，调用方令牌的取消回调按链表节点直接移除任务并释放名额，无需扫描队列。若执行器已经取走任务，就改由执行令牌协作取消：调用委托前会检查一次，开始后由委托自行响应。宿主停止时先关闭队列，取消所有等待项；运行项默认同时响应用户取消和宿主停止。cancelOnStop 为 false 时只响应用户令牌，并不保证进程一定等到它完成。"),
-        new("二、使用步骤｜1. 在根容器注册", "在 AddSharedService 封存共享注册之前调用 UseBackgroundWork。项目入口已经注册，无需在页面或子容器重复调用。capacity 必须大于零，默认 1024；下面的 256 表示最多等待 256 项，正在执行的一项不占名额。将示例中的导出服务注册在使用它的模块即可。", """
+        new("二、使用步骤｜1. 在根容器注册", "在 AddSharedService 封存共享注册之前调用 AddBackgroundWork。项目入口已经注册，无需在页面或子容器重复调用。capacity 必须大于零，默认 1024；下面的 256 表示最多等待 256 项，正在执行的一项不占名额。将示例中的导出服务注册在使用它的模块即可。", """
             using Scaffold.DependencyInjection.Background;
             using Scaffold.DependencyInjection.Shared;
 
-            services.UseBackgroundWork(capacity: 256);
+            services.AddBackgroundWork(capacity: 256);
             services.AddSharedService();
             """),
-        new("2. 确认宿主启动了执行器", "UseBackgroundWork 只注册 IHostedService。若入口使用 .NET Host，由根 host 的 StartAsync / RunAsync 启动，退出时由宿主停止。若桌面入口只构建 ServiceProvider，则要在应用启动、退出时分别安排根托管服务的 StartAsync、StopAsync。仅解析队列并不会启动消费；也不要在每个窗口或子容器再启动执行器。"),
+        new("2. 确认宿主启动了执行器", "AddBackgroundWork 注册队列和托管执行器，但不启动它们。本项目由根 Host 的 StartAsync 启动执行器，桌面退出时由 StopAsync 停止。仅解析队列并不会启动消费；也不要在每个窗口或子容器再启动执行器。"),
         new("3. 在业务服务中提交导出", "构造函数只注入队列。work 是真正要执行的异步操作；priority 默认 Normal；cancelOnStop 默认 true；cancellationToken 来自调用方。下面直接返回队列给出的 Task，让上层知道文件何时写完。注意传给文件操作的是委托参数 token，而不是外层 userToken，否则会漏掉宿主停止信号。", """
             using Scaffold.DependencyInjection.Background;
 

@@ -7,9 +7,7 @@ namespace Scaffold.Mvvm.Module;
 public static class InitializedModule {
     public static IServiceProvider UseModule(this IServiceProvider serviceProvider) {
         ArgumentNullException.ThrowIfNull(serviceProvider);
-        if (!ReferenceEquals(ScaffoldDiCollection.ServiceProvider(), serviceProvider)) {
-            throw new InvalidOperationException("请先使用 BuildServiceProviderAndOpenChild 构建主容器，再调用 UseModule。");
-        }
+        using var context = serviceProvider.EnterHostContext();
 
         var projectModule = serviceProvider.GetRequiredService<ProjectModule>();
         var usingModules = projectModule.UsingModules ??

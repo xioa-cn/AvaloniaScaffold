@@ -28,14 +28,15 @@ public static class Program {
     [STAThread]
     static void Main(string[] args) {
         using var loggerFactory = MSDIExtensions.CreateLoggerFactory();
-        AvaloniaApp.CreateApplication<App>()
+        using var host = AvaloniaApp.CreateApplication<App>()
             .DetectionPreventOverOpening("1327916255@qq.com")
             .AddLoggerFactoryUtil(loggerFactory)
             .AddLogger(loggerFactory)
             // 先准备日志，再订阅未观察任务异常；后续模块无需重复注册。
             .AddTaskException()
             .AddStartupCommands(args)
-            .UseBackgroundWork()
+            .AddBackgroundWork()
+            .AddScheduledTimeWork(maxConcurrency: 4, notificationConcurrency: 4, bufferMode: NotificationBufferMode.BoundedDropWrite)
             .AddConfiguration()
             .AddStartupSetting()
             .AddAuthorizationSetting()
@@ -44,8 +45,13 @@ public static class Program {
             .AddProjectModule(ModuleCollection.AddLocatorModules)
             .AddUsingModule()
             .AddSharedService()
-            .BuildServiceProviderAndOpenChild()
-            .BuildUsingModules()
+            .BuildHostAndOpenChild();
+        using var hostContext = host.Services.EnterHostContext();
+        // Build 只构建根容器；StartAsync 才启动已注册的托管服务（后台队列和定点调度）。
+        // 这里只等待服务启动，不等待后台任务结束；主线程接下来要运行 Avalonia 的消息循环。
+        host.StartAsync().GetAwaiter().GetResult();
+        try {
+            host.Services.BuildUsingModules()
             .UseModule()
             .UseDesktopToplevel()
             .BuildAvaloniaApp()
@@ -54,14 +60,20 @@ public static class Program {
             .UseUserActionTracking(loggerFactory)
             .AfterSetup(_ => Scaffold.Foundation.Views.Models.AppearancePreferences.Restore())
             .UseStartup(Scaffold.Foundation.Views.Windows.LoginStartup.SelectView)
-            .UseAppTrayIcon(LocalTrayIcon.GetPngPath(Path.Combine("Resources", "logo.png")), menu: new LocalNativeMenu())
-            .UseAppNameBinding<LangSource>(LangSource.Instance,lang => lang.MainPage_Navigation_Brand)
+            .UseAppTrayIcon(LocalTrayIcon.GetPngPath(Path.Combine("Resources", "logo.png")),
+                menu: new LocalNativeMenu())
+            .UseAppNameBinding<LangSource>(LangSource.Instance, lang => lang.MainPage_Navigation_Brand)
             .UsePlatformDetect()
 #if DEBUG
             .WithDeveloperTools()
 #endif
             .WithInterFont()
             .LogToTrace()
+            // 窗口和桌面退出由 Avalonia 管理，因此这里不用 host.Run() 占用主线程。
             .StartWithClassicDesktopLifetime(args);
+        } finally {
+            // 桌面循环退出或 UI 初始化抛错时，先请求后台服务停止，再由 using 释放 Host 和根容器。
+            host.StopAsync().GetAwaiter().GetResult();
+        }
     }
 }

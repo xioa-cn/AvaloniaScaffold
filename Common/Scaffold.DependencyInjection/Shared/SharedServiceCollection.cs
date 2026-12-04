@@ -24,9 +24,18 @@ public sealed class SharedServiceCollection {
     private bool _sealed;
 
     /// <summary>
-    /// 仅允许通过 Instance 获取集合，避免创建多个彼此独立的全局注册表。
+    /// 创建独立的注册模板，可传给 AddSharedService 以隔离不同 Host 的共享配置。
     /// </summary>
-    private SharedServiceCollection() {
+    public SharedServiceCollection() {
+    }
+
+    internal SharedServiceCollection Snapshot() {
+        lock (_syncRoot) {
+            var registry = new SharedServiceCollection();
+            registry._registrations.AddRange(_registrations);
+            registry._childRegistrations.AddRange(_childRegistrations);
+            return registry;
+        }
     }
 
     /// <summary>
@@ -165,6 +174,8 @@ public sealed class SharedServiceCollection {
     public IServiceCollection AddToChild(IServiceCollection services, IServiceProvider parentProvider) {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(parentProvider);
+        if (ReferenceEquals(this, Instance) && parentProvider.GetService<SharedServiceCollection>() is { } registry && !ReferenceEquals(this, registry))
+            return registry.AddToChild(services, parentProvider);
         ServiceDescriptor[] registrations;
         ServiceDescriptor[] childRegistrations;
         lock (_syncRoot) {
