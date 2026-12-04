@@ -10,6 +10,7 @@ using Scaffold.DependencyInjection.Extensions;
 using Scaffold.DependencyInjection.Shared;
 using Scaffold.DiProvider.Attributes;
 using Scaffold.Foundation.Views;
+using Scaffold.Exceptions.GlobalException;
 using Scaffold.Foundation.Views.ComTray;
 using Scaffold.Logger;
 using Scaffold.Mvvm.Desktops;
@@ -29,6 +30,8 @@ public static class Program {
             .DetectionPreventOverOpening("1327916255@qq.com")
             .AddLoggerFactoryUtil(loggerFactory)
             .AddLogger(DiILoggerFactory.LoggerFactory!)
+            // 先准备日志，再订阅未观察任务异常；后续模块无需重复注册。
+            .AddTaskException()
             .AddStartupCommands(args)
             .AddConfiguration()
             .AddStartupSetting()
@@ -43,6 +46,8 @@ public static class Program {
             .UseModule()
             .UseDesktopToplevel()
             .BuildAvaloniaApp()
+            // 应用实例就绪后，在 UI 线程绑定调度器异常回调，再继续恢复外观和初始化窗口。
+            .AfterSetup(builder => builder.Instance!.TryGlobalAvalonia())
             .AfterSetup(_ => Scaffold.Foundation.Views.Models.AppearancePreferences.Restore())
             .UseStartup(Scaffold.Foundation.Views.Windows.LoginStartup.SelectView)
             .UseAppTrayIcon(
