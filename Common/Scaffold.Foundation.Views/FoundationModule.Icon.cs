@@ -14,6 +14,14 @@ public partial class FoundationModule : INavIcon {
     public static Geometry WorkspaceTabFallbackIcon => field ??= Geometry.Parse(GroupIconPath("工作台"));
 
     internal static string GroupIconPath(string title) => title switch {
+        "容器" => "M3,7 L12,3 L21,7 L12,11 Z M3,7 V17 L12,21 L21,17 V7 M12,11 V21",
+        "Mvvm" => "M2,5 H11 V12 H2 Z M13,13 H22 V20 H13 Z M14,7 H18 V10 M10,18 H6 V15",
+        "区域导航" => "M3,3 H21 V21 H3 Z M9,3 V21 M12,12 H18 M15,9 L18,12 L15,15",
+        "数据持久化" => "M4,6 C4,2 20,2 20,6 C20,10 4,10 4,6 Z M4,6 V18 C4,22 20,22 20,18 V6 M4,12 C4,16 20,16 20,12",
+        "资源" => "M2,7 L12,3 L22,7 L12,11 Z M2,12 L12,16 L22,12 M2,17 L12,21 L22,17",
+        "日志" => "M3,4 H21 V20 H3 Z M6,9 L9,12 L6,15 M12,15 H17",
+        "动态权限" => "M12,2 L20,5 V11 Q20,17 12,22 Q4,17 4,11 V5 Z M8,11 L11,14 L16,8",
+        "模块" => "M3,3 H10 V10 H3 Z M15,2 L21,6 L17,12 L11,8 Z M3,14 H10 V21 H3 Z M14,15 H21 V22 H14 Z",
         "工作台" => "M3,3 H10 V10 H3 Z M14,3 H21 V10 H14 Z M3,14 H10 V21 H3 Z M14,14 H21 V21 H14 Z",
         "财务管理" => "M3,3 V21 H22 M8,17 V12 M13,17 V6 M18,17 V9",
         "系统设置" => "M3,7 H8 M12,7 H21 M3,17 H14 M18,17 H21 M8,4 H12 V10 H8 Z M14,14 H18 V20 H14 Z",
