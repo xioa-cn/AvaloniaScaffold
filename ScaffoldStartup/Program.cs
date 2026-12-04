@@ -5,6 +5,7 @@ using Scaffold.Authorization.AuthorizationMapper;
 using Scaffold.Common.Utils.LoggerUtils;
 using Scaffold.Configuration;
 using Scaffold.Configuration.Settings;
+using Scaffold.DependencyInjection.Background;
 using Scaffold.DependencyInjection.Build;
 using Scaffold.DependencyInjection.Extensions;
 using Scaffold.DependencyInjection.Shared;
@@ -34,6 +35,7 @@ public static class Program {
             // 先准备日志，再订阅未观察任务异常；后续模块无需重复注册。
             .AddTaskException()
             .AddStartupCommands(args)
+            .UseBackgroundWork()
             .AddConfiguration()
             .AddStartupSetting()
             .AddAuthorizationSetting()
