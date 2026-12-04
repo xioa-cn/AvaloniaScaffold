@@ -637,7 +637,11 @@
                                         <Button Classes="tabHeader" Theme="{StaticResource WorkspaceTabAction}" Padding="12,0" Height="32" MaxWidth="192"
                                                 Command="{CompiledBinding $parent[UserControl].((vm:MainPageViewModel)DataContext).NavigateCommand}" CommandParameter="{Binding}"
                                                 AutomationProperties.Name="{Binding Caption.Text}">
-                                            <TextBlock Text="{Binding Caption.Text}" TextTrimming="CharacterEllipsis" />
+                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                                <PathIcon Width="15" Height="15" VerticalAlignment="Center"
+                                                          Data="{CompiledBinding Icon, TargetNullValue={x:Static foundation:FoundationModule.WorkspaceTabFallbackIcon}}" />
+                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Caption.Text}" TextTrimming="CharacterEllipsis" />
+                                            </Grid>
                                         </Button>
                                         <Grid Grid.Column="1" Width="28" IsVisible="{Binding CanCloseTab}">
                                         <Button Classes="tabClose" Theme="{StaticResource WorkspaceTabAction}" Width="24" Height="24" Padding="0" Margin="0,0,4,0" VerticalAlignment="Center"

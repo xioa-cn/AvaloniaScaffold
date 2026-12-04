@@ -11,6 +11,8 @@ public partial class FoundationModule : INavIcon {
     public static Geometry FolderIconGeometry => field ??= Geometry.Parse(
         "M2,5 Q2,3 4,3 H8 L10,5 H18 Q20,5 20,7 V15 Q20,17 18,17 H4 Q2,17 2,15 Z").GetWidenedGeometry(IconOutline);
 
+    public static Geometry WorkspaceTabFallbackIcon => field ??= Geometry.Parse(GroupIconPath("工作台"));
+
     internal static string GroupIconPath(string title) => title switch {
         "工作台" => "M3,3 H10 V10 H3 Z M14,3 H21 V10 H14 Z M3,14 H10 V21 H3 Z M14,14 H21 V21 H14 Z",
         "财务管理" => "M3,3 V21 H22 M8,17 V12 M13,17 V6 M18,17 V9",

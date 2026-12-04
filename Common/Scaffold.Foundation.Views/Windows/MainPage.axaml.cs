@@ -396,7 +396,13 @@ public partial class MainPage : UserControl {
     }
 
     private static MenuItem CreateMenuItem(Route route, MainPageViewModel vm) {
-        var item = new MenuItem { IsEnabled = route.IsEnabled };
+        var item = new MenuItem {
+            IsEnabled = route.IsEnabled,
+            Icon = new PathIcon {
+                Width = 15, Height = 15,
+                Data = route.IsFolder ? FoundationModule.FolderIconGeometry : route.Icon
+            }
+        };
         item.Bind(MenuItem.HeaderProperty,
             new Avalonia.Data.Binding(nameof(PageCaption.Text)) { Source = route.Caption });
         if (route.IsFolder) {

@@ -24,6 +24,9 @@ public partial class DetachedTabWindow : Window {
     }
 
     internal event EventHandler? ReturnRequested;
+    internal DetachedTabWindow(Geometry? icon) : this() {
+        if (icon != null) TitleIcon.Data = icon;
+    }
     internal Control? Page { get => PageHost.Content as Control; set => PageHost.Content = value; }
 
     private void OnReturnClick(object? sender, RoutedEventArgs args) => ReturnRequested?.Invoke(this, EventArgs.Empty);

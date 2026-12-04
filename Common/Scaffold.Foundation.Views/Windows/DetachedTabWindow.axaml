@@ -8,8 +8,12 @@
         <Grid RowDefinitions="44,1,*" SizeChanged="OnFrameContentSizeChanged">
             <Grid ColumnDefinitions="*,Auto">
                 <Border Background="Transparent" Padding="16,0" PointerPressed="OnTitlePressed">
-                    <TextBlock Text="{CompiledBinding $parent[Window].Title}" VerticalAlignment="Center"
-                               TextTrimming="CharacterEllipsis" />
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                        <PathIcon x:Name="TitleIcon" Width="15" Height="15" VerticalAlignment="Center"
+                                  Data="{x:Static foundation:FoundationModule.WorkspaceTabFallbackIcon}" />
+                        <TextBlock Grid.Column="1" Text="{CompiledBinding $parent[Window].Title}" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+                    </Grid>
                 </Border>
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                     <StackPanel.Styles>

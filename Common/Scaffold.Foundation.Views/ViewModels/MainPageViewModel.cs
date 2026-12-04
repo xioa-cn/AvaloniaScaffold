@@ -149,7 +149,7 @@ public partial class MainPageViewModel : ViewModelBase, IAutomaticGeneration {
                 if (_current == tab || !CanMoveTab(tab)) return;
             }
             owner.UpdateLayout();
-            window = new Windows.DetachedTabWindow { Width = owner.ClientSize.Width, Height = owner.ClientSize.Height,
+            window = new Windows.DetachedTabWindow(tab.Icon) { Width = owner.ClientSize.Width, Height = owner.ClientSize.Height,
                 Position = position ?? owner.Position };
             window.Bind(Window.TitleProperty, new Avalonia.Data.Binding(nameof(PageCaption.Text)) { Source = tab.Caption });
             window.Page = page;
