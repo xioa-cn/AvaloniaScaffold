@@ -35,6 +35,7 @@ public static class Program {
             // 先准备日志，再订阅未观察任务异常；后续模块无需重复注册。
             .AddTaskException()
             .AddStartupCommands(args)
+            .AddDispatcherHelper()
             .AddBackgroundWork()
             .AddScheduledTimeWork(maxConcurrency: 4, notificationConcurrency: 4, bufferMode: NotificationBufferMode.BoundedDropWrite)
             .AddConfiguration()
@@ -73,7 +74,8 @@ public static class Program {
             .StartWithClassicDesktopLifetime(args);
         } finally {
             // 桌面循环退出或 UI 初始化抛错时，先请求后台服务停止，再由 using 释放 Host 和根容器。
-            host.StopAsync().GetAwaiter().GetResult();
+            try { host.StopAsync().GetAwaiter().GetResult(); }
+            finally { DispatcherHelper.Reset(); }
         }
     }
 }

@@ -5,6 +5,10 @@ using Scaffold.Exceptions.Custom;
 
 namespace Scaffold.DependencyInjection.Build;
 
+public interface IAvaloniaAppBuilderSetup {
+    void Configure(AppBuilder builder);
+}
+
 public static class AvaloniaApp {
     public static IServiceCollection? CurrentServiceCollection { get; private set; }
     
@@ -44,6 +48,8 @@ public static class AvaloniaApp {
             throw new ServiceNotResolvedException(typeof(Application));
         }
 
-        return AppBuilder.Configure(() => application);
+        var builder = AppBuilder.Configure(() => application);
+        foreach (var setup in serviceCollection.GetServices<IAvaloniaAppBuilderSetup>()) setup.Configure(builder);
+        return builder;
     }
 }
