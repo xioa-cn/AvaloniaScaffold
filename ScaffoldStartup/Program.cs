@@ -11,6 +11,7 @@ using Scaffold.DependencyInjection.Shared;
 using Scaffold.DiProvider.Attributes;
 using Scaffold.Foundation.Views;
 using Scaffold.Exceptions.GlobalException;
+using Scaffold.Exceptions.TrackingTags;
 using Scaffold.Foundation.Views.ComTray;
 using Scaffold.Logger;
 using Scaffold.Mvvm.Desktops;
@@ -29,7 +30,7 @@ public static class Program {
         AvaloniaApp.CreateApplication<App>()
             .DetectionPreventOverOpening("1327916255@qq.com")
             .AddLoggerFactoryUtil(loggerFactory)
-            .AddLogger(DiILoggerFactory.LoggerFactory!)
+            .AddLogger(loggerFactory)
             // 先准备日志，再订阅未观察任务异常；后续模块无需重复注册。
             .AddTaskException()
             .AddStartupCommands(args)
@@ -48,12 +49,10 @@ public static class Program {
             .BuildAvaloniaApp()
             // 应用实例就绪后，在 UI 线程绑定调度器异常回调，再继续恢复外观和初始化窗口。
             .AfterSetup(builder => builder.Instance!.TryGlobalAvalonia())
+            .UseUserActionTracking(loggerFactory)
             .AfterSetup(_ => Scaffold.Foundation.Views.Models.AppearancePreferences.Restore())
             .UseStartup(Scaffold.Foundation.Views.Windows.LoginStartup.SelectView)
-            .UseAppTrayIcon(
-                LocalTrayIcon.GetPngPath(System.IO.Path.Combine("Resources", "logo.png")),
-                menu: new LocalNativeMenu()
-            )
+            .UseAppTrayIcon(LocalTrayIcon.GetPngPath(Path.Combine("Resources", "logo.png")), menu: new LocalNativeMenu())
             .UseAppNameBinding<LangSource>(LangSource.Instance,lang => lang.MainPage_Navigation_Brand)
             .UsePlatformDetect()
 #if DEBUG

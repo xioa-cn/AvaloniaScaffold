@@ -8,6 +8,9 @@ namespace Scaffold.Logger.NLogs;
 
 internal sealed class DailyNumberedTarget(string root, long sizeLimit, int retainDays) : TargetWithLayout {
     private const string Marker = ".scaffold-numbered-logs";
+    internal const string UserActions = "UserActions";
+    private static readonly object DayDirectoryLock = new();
+    internal bool IsUserActionTarget { get; init; }
     private string? _folder;
     internal bool SplitByLevel { get; init; }
     private static readonly string[] LevelFolders = ["trace", "debug", "info", "warning", "error", "fatal"];
@@ -20,13 +23,16 @@ internal sealed class DailyNumberedTarget(string root, long sizeLimit, int retai
         var folder = Path.Combine(root, day.ToString("yyyyMMdd", CultureInfo.InvariantCulture));
         if (_folder != folder) {
             CloseFiles();
-            EnsureFolder(folder);
+            lock (DayDirectoryLock) {
+                EnsureFolder(folder);
+                RemoveExpired(day);
+            }
             _folder = folder;
-            RemoveExpired(day);
         }
-        var destination = SplitByLevel ? Path.Combine(folder, LevelFolders[logEvent.Level.Ordinal]) : folder;
+        var destination = IsUserActionTarget ? Path.Combine(folder, UserActions) :
+            SplitByLevel ? Path.Combine(folder, LevelFolders[logEvent.Level.Ordinal]) : folder;
         if (!_volumes.TryGetValue(destination, out var volume)) {
-            if (SplitByLevel) EnsureFolder(destination);
+            if (destination != folder) EnsureFolder(destination);
             _volumes[destination] = volume = new Volume(destination);
         }
         volume.Write(Encoding.UTF8.GetBytes(Layout.Render(logEvent) + Environment.NewLine), sizeLimit);
@@ -98,7 +104,7 @@ internal sealed class DailyNumberedTarget(string root, long sizeLimit, int retai
             if (folder.Attributes.HasFlag(FileAttributes.ReparsePoint) || !DateTime.TryParseExact(folder.Name, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ||
                 date > day.AddDays(-retainDays) || !File.Exists(Path.Combine(folder.FullName, Marker))) continue;
             try {
-                foreach (var level in LevelFolders) {
+                foreach (var level in LevelFolders.Append(UserActions)) {
                     var child = new DirectoryInfo(Path.Combine(folder.FullName, level));
                     if (!child.Exists || child.Attributes.HasFlag(FileAttributes.ReparsePoint) || !File.Exists(Path.Combine(child.FullName, Marker))) continue;
                     foreach (var file in child.EnumerateFiles("*.log")) {

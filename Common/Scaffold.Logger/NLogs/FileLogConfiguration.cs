@@ -37,6 +37,13 @@ internal static class FileLogConfiguration {
             ? AsyncTargetWrapperOverflowAction.Discard : AsyncTargetWrapperOverflowAction.Block) { Name = "fileQueue" };
 
         var discard = new NullTarget("belowModuleLevel");
+        var actionTarget = new DailyNumberedTarget(root, settings.ArchiveMiB * 1024L * 1024, settings.RetainDays) {
+            Name = "userActionFiles", Layout = layout, IsUserActionTarget = true
+        };
+        config.AddRule(LogLevel.Trace, LogLevel.Fatal, new AsyncTargetWrapper(actionTarget, settings.QueueLimit,
+            settings.DiscardOnOverflow ? AsyncTargetWrapperOverflowAction.Discard : AsyncTargetWrapperOverflowAction.Block) {
+            Name = "userActionQueue"
+        }, Scaffold.Exceptions.TrackingTags.TrackingTagsExtensions.LoggerCategory, final: true);
         foreach (var (category, level) in settings.ModuleLevels.OrderByDescending(pair => pair.Key.Length)) {
             foreach (var pattern in new[] { category, category + ".*", LogChannelCategories.File + category, LogChannelCategories.File + category + ".*" }) {
                 config.AddRule(LogLevel.FromString(level), LogLevel.Fatal, output, pattern, final: true);
