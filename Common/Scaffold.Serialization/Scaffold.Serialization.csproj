@@ -11,7 +11,11 @@
     </ItemGroup>
 
     <ItemGroup>
+      <Folder Include="FlatBuffersExtensions\" />
+      <Folder Include="MessagePackExtensions\" />
+      <Folder Include="TOMLExtensions\" />
       <Folder Include="XmlExtensions\" />
+      <Folder Include="YAMLExtensions\" />
     </ItemGroup>
 
 </Project>
