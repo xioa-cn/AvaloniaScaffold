@@ -492,6 +492,17 @@
           "serviceKey": "DiDocsPage"
         }
       ]
+    },
+    {
+      "title": "威纶通 EBPro",
+      "items": [
+        {
+          "title": "EBPro MCP 工作台",
+          "module": "EasyBuilderPro.Mcp",
+          "target": "EbProWorkspacePage",
+          "serviceKey": "EbProWorkspacePage"
+        }
+      ]
     }
   ],
   "settings": [

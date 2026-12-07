@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/EBP/">
+    <Project Path="EBP/EasyBuilderPro.Mcp/EasyBuilderPro.Mcp.csproj" />
+  </Folder>
   <Folder Name="/Scaffold.Common/">
     <Project Path="Common/Scaffold.Common.Package/Scaffold.Common.Package.csproj" />
     <Project Path="Common/Scaffold.Common.Utils/Scaffold.Common.Utils.csproj" />

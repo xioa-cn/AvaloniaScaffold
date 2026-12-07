@@ -9,12 +9,15 @@ namespace Scaffold.DependencyInjection.Extensions;
 /// 容器集合模型 获取对应的容器
 /// </summary>
 public static class ScaffoldDiCollection {
-    private sealed class Directory(IServiceProvider root) : IDisposable {
+    private sealed class Directory(IServiceProvider root) : IAsyncDisposable {
         internal IServiceProvider Root => root;
         internal ConcurrentDictionary<string, ServiceProvider> Children { get; } = new();
-        public void Dispose() {
-            foreach (var child in Children.Values) child.Dispose();
-            Children.Clear();
+        public async ValueTask DisposeAsync() {
+            try {
+                await Task.WhenAll(Children.Values.Select(child => child.DisposeAsync().AsTask()));
+            } finally {
+                Children.Clear();
+            }
         }
     }
     private static readonly AsyncLocal<Directory?> Current = new();

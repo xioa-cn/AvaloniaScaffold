@@ -150,7 +150,8 @@ public sealed class RegionNavigationService : IRegionNavigationService {
                 });
             }
 
-            Confirm(0);
+            // 先退出当前 UI 调用栈，让转场遮罩有机会完成首帧绘制，再解析并挂载目标页面。
+            Dispatcher.UIThread.Post(() => Execute(() => Confirm(0)), DispatcherPriority.Background);
         });
     }
 

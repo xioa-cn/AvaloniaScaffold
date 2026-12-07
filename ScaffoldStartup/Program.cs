@@ -28,7 +28,7 @@ public static class Program {
     [STAThread]
     static void Main(string[] args) {
         using var loggerFactory = MSDIExtensions.CreateLoggerFactory();
-        using var host = AvaloniaApp.CreateApplication<App>()
+        var host = AvaloniaApp.CreateApplication<App>()
             .DetectionPreventOverOpening("1327916255@qq.com")
             .AddLoggerFactoryUtil(loggerFactory)
             .AddLogger(loggerFactory)
@@ -51,8 +51,10 @@ public static class Program {
         using var hostContext = host.Services.EnterHostContext();
         // Build 只构建根容器；StartAsync 才启动已注册的托管服务（后台队列和定点调度）。
         // 这里只等待服务启动，不等待后台任务结束；主线程接下来要运行 Avalonia 的消息循环。
-        host.StartAsync().GetAwaiter().GetResult();
+        var hostStarted = false;
         try {
+            host.StartAsync().GetAwaiter().GetResult();
+            hostStarted = true;
             host.Services.BuildUsingModules()
             .UseModule()
             .UseDesktopToplevel()
@@ -74,9 +76,13 @@ public static class Program {
             // 窗口和桌面退出由 Avalonia 管理，因此这里不用 host.Run() 占用主线程。
             .StartWithClassicDesktopLifetime(args);
         } finally {
-            // 桌面循环退出或 UI 初始化抛错时，先请求后台服务停止，再由 using 释放 Host 和根容器。
-            try { host.StopAsync().GetAwaiter().GetResult(); }
-            finally { DispatcherHelper.Reset(); }
+            // 先停止后台服务，再异步释放模块子容器和根容器中的异步资源。
+            try {
+                if (hostStarted) host.StopAsync().GetAwaiter().GetResult();
+            } finally {
+                try { ((IAsyncDisposable)host).DisposeAsync().AsTask().GetAwaiter().GetResult(); }
+                finally { DispatcherHelper.Reset(); }
+            }
         }
     }
 }
