@@ -2,6 +2,13 @@
   <Folder Name="/EBP/">
     <Project Path="EBP/EasyBuilderPro.Mcp/EasyBuilderPro.Mcp.csproj" />
   </Folder>
+  <Folder Name="/OPC/">
+    <Project Path="Opc/Xi.opcUaServer/XiOpcUaServer.csproj" />
+  </Folder>
+  <Folder Name="/OPC/Plugins/">
+    <Project Path="Opc/Plugins/Xi.Opc.Plugins.Base/Xi.Opc.Plugins.Base.csproj" />
+    <Project Path="Opc/Plugins/Xi.Opc.Plugins.Inovance/Xi.Opc.Plugins.Inovance.csproj" />
+  </Folder>
   <Folder Name="/Scaffold.Common/">
     <Project Path="Common/Scaffold.Common.Package/Scaffold.Common.Package.csproj" />
     <Project Path="Common/Scaffold.Common.Utils/Scaffold.Common.Utils.csproj" />

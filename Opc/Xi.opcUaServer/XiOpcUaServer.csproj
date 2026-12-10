@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Scaffold.Modules.XiOpcUaServer</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Common/Scaffold.DependencyInjection/Scaffold.DependencyInjection.csproj" />
+    <ProjectReference Include="../../Common/Scaffold.Mvvm/Scaffold.Mvvm.csproj" />
+    <ProjectReference Include="../../Common/Scaffold.Common.Utils/Scaffold.Common.Utils.csproj" />
+    <ProjectReference Include="../../Gen/Scaffold.DiProvider.Attributes/Scaffold.DiProvider.Attributes.csproj" />
+    <ProjectReference Include="../../Gen/Scaffold.Authorization.Gen/Scaffold.Authorization.Gen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../Gen/Scaffold.DiProvider.Gen/Scaffold.DiProvider.Gen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../Gen/Scaffold.Lang.Gen/Scaffold.Lang.Gen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Plugins\Xi.Opc.Plugins.Base\Xi.Opc.Plugins.Base.csproj" />
+    <ProjectReference Include="..\Plugins\Xi.Opc.Plugins.Inovance\Xi.Opc.Plugins.Inovance.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="MSBuildProjectDirectory" />
+    <AdditionalFiles Include="Locales/*.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Services\" />
+    <Folder Include="ViewModels\" />
+    <Folder Include="Views\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Services\OpcSettings.cs" />
+    <Compile Remove="Services\OpcPointServer.cs" />
+  </ItemGroup>
+</Project>
