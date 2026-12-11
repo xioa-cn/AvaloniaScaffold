@@ -11,11 +11,15 @@
     </ItemGroup>
 
     <ItemGroup>
+      <PackageReference Include="MessagePack" Version="4.1.1" />
+      <PackageReference Include="Tomlyn" Version="2.11.2" />
+      <PackageReference Include="YamlDotNet" Version="18.1.0" />
+    </ItemGroup>
+
+    <ItemGroup>
       <Folder Include="FlatBuffersExtensions\" />
       <Folder Include="MessagePackExtensions\" />
-      <Folder Include="TOMLExtensions\" />
       <Folder Include="XmlExtensions\" />
-      <Folder Include="YAMLExtensions\" />
     </ItemGroup>
 
 </Project>

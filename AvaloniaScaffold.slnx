@@ -33,7 +33,9 @@
   <Folder Name="/Scaffold.Module/">
     <Project Path="Project/PGTableServices/PGTableServices.csproj" />
   </Folder>
-  <Folder Name="/Scaffold.Test/" />
+  <Folder Name="/Scaffold.Test/">
+    <Project Path="Test/ScaffoldCommon.Test/ScaffoldCommon.Test.csproj" />
+  </Folder>
   <Project Path="Common/Scaffold.ModuleCreate/Scaffold.ModuleCreate.csproj" />
   <Project Path="ScaffoldStartup/ScaffoldStartup.csproj" />
 </Solution>
