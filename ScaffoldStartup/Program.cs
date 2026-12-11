@@ -1,4 +1,5 @@
 ﻿using Avalonia;
+using Avalonia.Controls;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Scaffold.Authorization.AuthorizationMapper;
@@ -73,8 +74,8 @@ public static class Program {
 #endif
             .WithInterFont()
             .LogToTrace()
+            .StartWithClassicDesktopLifetime(args, ShutdownMode.OnMainWindowClose);
             // 窗口和桌面退出由 Avalonia 管理，因此这里不用 host.Run() 占用主线程。
-            .StartWithClassicDesktopLifetime(args);
         } finally {
             // 先停止后台服务，再异步释放模块子容器和根容器中的异步资源。
             try {
