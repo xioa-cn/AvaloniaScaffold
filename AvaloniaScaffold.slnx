@@ -25,6 +25,7 @@
     <Project Path="Common/Scaffold.Mvvm/Scaffold.Mvvm.csproj" />
     <Project Path="Common/Scaffold.Resources/Scaffold.Resources.csproj" />
     <Project Path="Common/Scaffold.Serialization/Scaffold.Serialization.csproj" />
+    <Project Path="Common/Scaffold.TaskManagementCenter/Scaffold.TaskManagementCenter.csproj" />
   </Folder>
   <Folder Name="/Scaffold.Gen/">
     <Project Path="Gen/Scaffold.DiProvider.Attributes/Scaffold.DiProvider.Attributes.csproj" />

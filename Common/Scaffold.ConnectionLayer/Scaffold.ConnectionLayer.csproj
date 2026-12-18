@@ -19,5 +19,6 @@
       <ProjectReference Include="..\Scaffold.Mvvm\Scaffold.Mvvm.csproj" />
       <ProjectReference Include="..\Scaffold.Resources\Scaffold.Resources.csproj" />
       <ProjectReference Include="..\Scaffold.Serialization\Scaffold.Serialization.csproj" />
+      <ProjectReference Include="..\Scaffold.TaskManagementCenter\Scaffold.TaskManagementCenter.csproj" />
     </ItemGroup>
 </Project>

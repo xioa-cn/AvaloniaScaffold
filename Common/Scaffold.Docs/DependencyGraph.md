@@ -12,7 +12,7 @@
 - N4：`Avalonia.Controls`
 - N5：`Scaffold.Modules.Scaffold.Docs.`<br>`DocsModuleRouteExtensions`
 
-## 容器服务（85 条）
+## 容器服务（89 条）
 
 | 实现 / 工厂 | 服务 | 注册方式 | 键 | 来源 |
 | --- | --- | --- | --- | --- |
@@ -100,6 +100,10 @@
 | `N1.ScaffoldDocsSidebarEntryViewModel` | 自身 | `AddKeyedSingleton` | `ScaffoldDocsSidebarEntryViewModel` | `N2.AddScaffoldDocsSidebarEntryViewModel` ✓ |
 | `N1.ScaffoldDocsSingletonModuleViewModel` | 自身 | `AddKeyedSingleton` | `ScaffoldDocsSingletonModuleViewModel` | `N2.AddScaffoldDocsSingletonModuleViewModel` ✓ |
 | `N1.ScaffoldDocsUsingAutoModuleViewModel` | 自身 | `AddKeyedSingleton` | `ScaffoldDocsUsingAutoModuleViewModel` | `N2.AddScaffoldDocsUsingAutoModuleViewModel` ✓ |
+| `N1.TaskCenterDocsInternalsViewModel` | 自身 | `AddKeyedSingleton` | `TaskCenterDocsInternalsViewModel` | `N2.AddTaskCenterDocsInternalsViewModel` ✓ |
+| `N1.TaskCenterDocsManageViewModel` | 自身 | `AddKeyedSingleton` | `TaskCenterDocsManageViewModel` | `N2.AddTaskCenterDocsManageViewModel` ✓ |
+| `N1.TaskCenterDocsScheduleViewModel` | 自身 | `AddKeyedSingleton` | `TaskCenterDocsScheduleViewModel` | `N2.AddTaskCenterDocsScheduleViewModel` ✓ |
+| `N1.TaskCenterDocsStartViewModel` | 自身 | `AddKeyedSingleton` | `TaskCenterDocsStartViewModel` | `N2.AddTaskCenterDocsStartViewModel` ✓ |
 | `N3.DiDocsPage` | `N4.Control` | `AddKeyedTransient` | `DiDocsPage` | `N2.AddDiDocsPage` ✓ |
 
 ## 页面 / 视图控件（1 条）
@@ -108,7 +112,7 @@
 | --- | --- | --- | --- |
 | `N3.DiDocsPage` | `N4.Control` | `DiDocsPage` | `N2.AddDiDocsPage` ✓ |
 
-## 导航路由（84 条）
+## 导航路由（88 条）
 
 | 目标 | 页面 / 工厂 | ViewModel | 容器 | 页面键 | ViewModel 键 | 来源 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -190,6 +194,10 @@
 | `SidebarEntryDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsSidebarEntryViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsSidebarEntryViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `SingletonModuleDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsSingletonModuleViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsSingletonModuleViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `SqlSugarDocs` | `N3.DiDocsPage` | `N1.DataPersistenceDocsSqlSugarViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DataPersistenceDocsSqlSugarViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `TaskCenterDocsInternals` | `N3.DiDocsPage` | `N1.TaskCenterDocsInternalsViewModel` | `Scaffold.Docs` | `DiDocsPage` | `TaskCenterDocsInternalsViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `TaskCenterDocsManage` | `N3.DiDocsPage` | `N1.TaskCenterDocsManageViewModel` | `Scaffold.Docs` | `DiDocsPage` | `TaskCenterDocsManageViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `TaskCenterDocsSchedule` | `N3.DiDocsPage` | `N1.TaskCenterDocsScheduleViewModel` | `Scaffold.Docs` | `DiDocsPage` | `TaskCenterDocsScheduleViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `TaskCenterDocsStart` | `N3.DiDocsPage` | `N1.TaskCenterDocsStartViewModel` | `Scaffold.Docs` | `DiDocsPage` | `TaskCenterDocsStartViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `TopLevelDocs` | `N3.DiDocsPage` | `N1.MvvmDocsTopLevelViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsTopLevelViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `UnitOfWorkDocs` | `N3.DiDocsPage` | `N1.DataPersistenceDocsUnitOfWorkViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DataPersistenceDocsUnitOfWorkViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `UrsaResourcesDocs` | `N3.DiDocsPage` | `N1.ResourcesDocsUrsaViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ResourcesDocsUrsaViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |

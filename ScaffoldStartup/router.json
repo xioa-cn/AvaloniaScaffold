@@ -93,6 +93,35 @@
       ]
     },
     {
+      "title": "任务调度中心",
+      "items": [
+        {
+          "title": "第一次运行后台任务",
+          "module": "Scaffold.Docs",
+          "target": "TaskCenterDocsStart",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "单次、每日、间隔与 Cron",
+          "module": "Scaffold.Docs",
+          "target": "TaskCenterDocsSchedule",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "查询、取消与故障处理",
+          "module": "Scaffold.Docs",
+          "target": "TaskCenterDocsManage",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "执行原理与 Quartz 作业",
+          "module": "Scaffold.Docs",
+          "target": "TaskCenterDocsInternals",
+          "serviceKey": "DiDocsPage"
+        }
+      ]
+    },
+    {
       "title": "MessagePipe",
       "items": [
         {

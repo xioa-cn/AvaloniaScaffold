@@ -20,6 +20,7 @@ using Scaffold.Messenger;
 using Scaffold.Mvvm.Desktops;
 using Scaffold.Mvvm.Input;
 using Scaffold.Resources;
+using Scaffold.TaskManagementCenter;
 using Scaffold.Mvvm.Module;
 using Scaffold.Mvvm.Mvvm;
 
@@ -42,6 +43,7 @@ public static class Program {
             .AddBackgroundWork()
             .AddScaffoldQuartz()
             .AddScheduledTimeWork(maxConcurrency: 4, notificationConcurrency: 4, bufferMode: NotificationBufferMode.BoundedDropWrite)
+            .AddTaskManagementCenter()
             .AddConfiguration()
             .AddStartupSetting()
             .AddAuthorizationSetting()
