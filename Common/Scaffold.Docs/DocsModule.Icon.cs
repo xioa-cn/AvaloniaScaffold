@@ -23,6 +23,16 @@ public partial class DocsModule : INavIcon {
     public Geometry? Icon(string navKeyed) {
         var path = navKeyed switch {
             DocsModuleCfg.Module => "M3,4 Q7,3 11,6 Q15,3 19,4 V17 Q15,16 11,19 Q7,16 3,17 Z M11,6 V19",
+            "PipeDocsMessenger" => Play,
+            "PipeDocsModule" => Graph,
+            "PipeDocsAsyncPublisher" => "M2,10 L20,3 L13,20 L10,13 Z M10,13 L20,3",
+            "PipeDocsBufferedPublisher" => History,
+            "PipeDocsSingletonPublisher" => Link,
+            "PipeDocsScopedPublisher" => Layers,
+            "PipeDocsRequestHandler" => "M3,7 H18 L14,3 M18,7 L14,11 M19,15 H4 L8,11 M4,15 L8,19",
+            "PipeDocsHandlerFilter" => "M2,4 H20 L13,12 V18 L9,20 V12 Z",
+            "PipeDocsEventFactory" => "M12,2 L4,12 H10 L9,20 L18,9 H12 Z",
+            "PipeDocsDiagnostics" => Sliders,
             "ComponentDocs" or "ScaffoldModuleDocs" => Box,
             "BackgroundWorkDocs" => "M3,5 H19 M3,10 H13 M3,15 H8 M13,12 L20,16 L13,20 Z",
             "ScheduledTimeWorkDocs" or "QuartzDocs" => "M11,2 A9,9 0 1 1 11,20 A9,9 0 1 1 11,2 Z M11,5 V11 L15,14",

@@ -15,6 +15,7 @@
       <ProjectReference Include="..\Scaffold.Exceptions\Scaffold.Exceptions.csproj" />
       <ProjectReference Include="..\Scaffold.Foundation.Views\Scaffold.Foundation.Views.csproj" />
       <ProjectReference Include="..\Scaffold.Logger\Scaffold.Logger.csproj" />
+      <ProjectReference Include="..\Scaffold.Messenger\Scaffold.Messenger.csproj" />
       <ProjectReference Include="..\Scaffold.Mvvm\Scaffold.Mvvm.csproj" />
       <ProjectReference Include="..\Scaffold.Resources\Scaffold.Resources.csproj" />
       <ProjectReference Include="..\Scaffold.Serialization\Scaffold.Serialization.csproj" />

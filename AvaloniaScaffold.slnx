@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/EBP/">
     <Project Path="EBP/EasyBuilderPro.Mcp/EasyBuilderPro.Mcp.csproj" />
+    <Project Path="EBP/NativeMcp/NativeMcp.csproj" />
   </Folder>
   <Folder Name="/OPC/">
     <Project Path="Opc/Xi.opcUaServer/XiOpcUaServer.csproj" />
@@ -20,6 +21,7 @@
     <Project Path="Common/Scaffold.Exceptions/Scaffold.Exceptions.csproj" />
     <Project Path="Common/Scaffold.Foundation.Views/Scaffold.Foundation.Views.csproj" />
     <Project Path="Common/Scaffold.Logger/Scaffold.Logger.csproj" />
+    <Project Path="Common/Scaffold.Messenger/Scaffold.Messenger.csproj" />
     <Project Path="Common/Scaffold.Mvvm/Scaffold.Mvvm.csproj" />
     <Project Path="Common/Scaffold.Resources/Scaffold.Resources.csproj" />
     <Project Path="Common/Scaffold.Serialization/Scaffold.Serialization.csproj" />

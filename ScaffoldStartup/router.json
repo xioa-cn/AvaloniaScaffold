@@ -93,6 +93,71 @@
       ]
     },
     {
+      "title": "MessagePipe",
+      "items": [
+        {
+          "title": "消息发布与订阅",
+          "module": "Scaffold.Docs",
+          "target": "PipeDocsMessenger",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "父子容器与模块通信",
+          "module": "Scaffold.Docs",
+          "target": "PipeDocsModule",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "异步发布与按键订阅",
+          "module": "Scaffold.Docs",
+          "target": "PipeDocsAsyncPublisher",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "缓冲消息与状态回放",
+          "module": "Scaffold.Docs",
+          "target": "PipeDocsBufferedPublisher",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "单例消息与跨模块订阅",
+          "module": "Scaffold.Docs",
+          "target": "PipeDocsSingletonPublisher",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "作用域消息与窗口隔离",
+          "module": "Scaffold.Docs",
+          "target": "PipeDocsScopedPublisher",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "请求处理与返回结果",
+          "module": "Scaffold.Docs",
+          "target": "PipeDocsRequestHandler",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "消息过滤器与请求过滤器",
+          "module": "Scaffold.Docs",
+          "target": "PipeDocsHandlerFilter",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "实例事件与 EventFactory",
+          "module": "Scaffold.Docs",
+          "target": "PipeDocsEventFactory",
+          "serviceKey": "DiDocsPage"
+        },
+        {
+          "title": "订阅诊断与 Native AOT",
+          "module": "Scaffold.Docs",
+          "target": "PipeDocsDiagnostics",
+          "serviceKey": "DiDocsPage"
+        }
+      ]
+    },
+    {
       "title": "Mvvm",
       "items": [
         {
@@ -490,17 +555,6 @@
           "module": "Scaffold.Docs",
           "target": "DependencyGraphDocs",
           "serviceKey": "DiDocsPage"
-        }
-      ]
-    },
-    {
-      "title": "威纶通 EBPro",
-      "items": [
-        {
-          "title": "EBPro MCP 工作台",
-          "module": "EasyBuilderPro.Mcp",
-          "target": "EbProWorkspacePage",
-          "serviceKey": "EbProWorkspacePage"
         }
       ]
     }

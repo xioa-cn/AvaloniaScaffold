@@ -12,7 +12,7 @@
 - N4：`Avalonia.Controls`
 - N5：`Scaffold.Modules.Scaffold.Docs.`<br>`DocsModuleRouteExtensions`
 
-## 容器服务（75 条）
+## 容器服务（85 条）
 
 | 实现 / 工厂 | 服务 | 注册方式 | 键 | 来源 |
 | --- | --- | --- | --- | --- |
@@ -72,6 +72,16 @@
 | `N1.MvvmDocsTopLevelViewModel` | 自身 | `AddKeyedSingleton` | `MvvmDocsTopLevelViewModel` | `N2.AddMvvmDocsTopLevelViewModel` ✓ |
 | `N1.MvvmDocsViewModelBaseViewModel` | 自身 | `AddKeyedSingleton` | `MvvmDocsViewModelBaseViewModel` | `N2.AddMvvmDocsViewModelBaseViewModel` ✓ |
 | `N1.MvvmDocsXamlBindingViewModel` | 自身 | `AddKeyedSingleton` | `MvvmDocsXamlBindingViewModel` | `N2.AddMvvmDocsXamlBindingViewModel` ✓ |
+| `N1.PipeDocsAsyncPublisherViewModel` | 自身 | `AddKeyedSingleton` | `PipeDocsAsyncPublisherViewModel` | `N2.AddPipeDocsAsyncPublisherViewModel` ✓ |
+| `N1.PipeDocsBufferedPublisherViewModel` | 自身 | `AddKeyedSingleton` | `PipeDocsBufferedPublisherViewModel` | `N2.AddPipeDocsBufferedPublisherViewModel` ✓ |
+| `N1.PipeDocsDiagnosticsViewModel` | 自身 | `AddKeyedSingleton` | `PipeDocsDiagnosticsViewModel` | `N2.AddPipeDocsDiagnosticsViewModel` ✓ |
+| `N1.PipeDocsEventFactoryViewModel` | 自身 | `AddKeyedSingleton` | `PipeDocsEventFactoryViewModel` | `N2.AddPipeDocsEventFactoryViewModel` ✓ |
+| `N1.PipeDocsHandlerFilterViewModel` | 自身 | `AddKeyedSingleton` | `PipeDocsHandlerFilterViewModel` | `N2.AddPipeDocsHandlerFilterViewModel` ✓ |
+| `N1.PipeDocsMessengerViewModel` | 自身 | `AddKeyedSingleton` | `PipeDocsMessengerViewModel` | `N2.AddPipeDocsMessengerViewModel` ✓ |
+| `N1.PipeDocsModuleViewModel` | 自身 | `AddKeyedSingleton` | `PipeDocsModuleViewModel` | `N2.AddPipeDocsModuleViewModel` ✓ |
+| `N1.PipeDocsRequestHandlerViewModel` | 自身 | `AddKeyedSingleton` | `PipeDocsRequestHandlerViewModel` | `N2.AddPipeDocsRequestHandlerViewModel` ✓ |
+| `N1.PipeDocsScopedPublisherViewModel` | 自身 | `AddKeyedSingleton` | `PipeDocsScopedPublisherViewModel` | `N2.AddPipeDocsScopedPublisherViewModel` ✓ |
+| `N1.PipeDocsSingletonPublisherViewModel` | 自身 | `AddKeyedSingleton` | `PipeDocsSingletonPublisherViewModel` | `N2.AddPipeDocsSingletonPublisherViewModel` ✓ |
 | `N1.ResourcesDocsColorRolesViewModel` | 自身 | `AddKeyedSingleton` | `ResourcesDocsColorRolesViewModel` | `N2.AddResourcesDocsColorRolesViewModel` ✓ |
 | `N1.ResourcesDocsUrsaViewModel` | 自身 | `AddKeyedSingleton` | `ResourcesDocsUrsaViewModel` | `N2.AddResourcesDocsUrsaViewModel` ✓ |
 | `N1.ScaffoldDocsDependencyGraphViewModel` | 自身 | `AddKeyedSingleton` | `ScaffoldDocsDependencyGraphViewModel` | `N2.AddScaffoldDocsDependencyGraphViewModel` ✓ |
@@ -98,7 +108,7 @@
 | --- | --- | --- | --- |
 | `N3.DiDocsPage` | `N4.Control` | `DiDocsPage` | `N2.AddDiDocsPage` ✓ |
 
-## 导航路由（74 条）
+## 导航路由（84 条）
 
 | 目标 | 页面 / 工厂 | ViewModel | 容器 | 页面键 | ViewModel 键 | 来源 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -146,6 +156,16 @@
 | `PageAuthDocs` | `N3.DiDocsPage` | `N1.AuthorizationDocsPageAuthViewModel` | `Scaffold.Docs` | `DiDocsPage` | `AuthorizationDocsPageAuthViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `PageRouterDocs` | `N3.DiDocsPage` | `N1.ScaffoldDocsPageRouterViewModel` | `Scaffold.Docs` | `DiDocsPage` | `ScaffoldDocsPageRouterViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `ParentCommandDocs` | `N3.DiDocsPage` | `N1.MvvmDocsParentCommandViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsParentCommandViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `PipeDocsAsyncPublisher` | `N3.DiDocsPage` | `N1.PipeDocsAsyncPublisherViewModel` | `Scaffold.Docs` | `DiDocsPage` | `PipeDocsAsyncPublisherViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `PipeDocsBufferedPublisher` | `N3.DiDocsPage` | `N1.PipeDocsBufferedPublisherViewModel` | `Scaffold.Docs` | `DiDocsPage` | `PipeDocsBufferedPublisherViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `PipeDocsDiagnostics` | `N3.DiDocsPage` | `N1.PipeDocsDiagnosticsViewModel` | `Scaffold.Docs` | `DiDocsPage` | `PipeDocsDiagnosticsViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `PipeDocsEventFactory` | `N3.DiDocsPage` | `N1.PipeDocsEventFactoryViewModel` | `Scaffold.Docs` | `DiDocsPage` | `PipeDocsEventFactoryViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `PipeDocsHandlerFilter` | `N3.DiDocsPage` | `N1.PipeDocsHandlerFilterViewModel` | `Scaffold.Docs` | `DiDocsPage` | `PipeDocsHandlerFilterViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `PipeDocsMessenger` | `N3.DiDocsPage` | `N1.PipeDocsMessengerViewModel` | `Scaffold.Docs` | `DiDocsPage` | `PipeDocsMessengerViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `PipeDocsModule` | `N3.DiDocsPage` | `N1.PipeDocsModuleViewModel` | `Scaffold.Docs` | `DiDocsPage` | `PipeDocsModuleViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `PipeDocsRequestHandler` | `N3.DiDocsPage` | `N1.PipeDocsRequestHandlerViewModel` | `Scaffold.Docs` | `DiDocsPage` | `PipeDocsRequestHandlerViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `PipeDocsScopedPublisher` | `N3.DiDocsPage` | `N1.PipeDocsScopedPublisherViewModel` | `Scaffold.Docs` | `DiDocsPage` | `PipeDocsScopedPublisherViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
+| `PipeDocsSingletonPublisher` | `N3.DiDocsPage` | `N1.PipeDocsSingletonPublisherViewModel` | `Scaffold.Docs` | `DiDocsPage` | `PipeDocsSingletonPublisherViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `PlatformDetectionDocs` | `N3.DiDocsPage` | `N1.MvvmDocsPlatformDetectionViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsPlatformDetectionViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `PropertiesSourceDocs` | `N3.DiDocsPage` | `N1.MvvmDocsPropertiesSourceViewModel` | `Scaffold.Docs` | `DiDocsPage` | `MvvmDocsPropertiesSourceViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |
 | `QuartzDocs` | `N3.DiDocsPage` | `N1.DiDocsDiQuartzViewModel` | `Scaffold.Docs` | `DiDocsPage` | `DiDocsDiQuartzViewModel` | `N5.RegisterDocsModuleRoutes` ✓ |

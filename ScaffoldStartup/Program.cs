@@ -16,6 +16,7 @@ using Scaffold.Exceptions.GlobalException;
 using Scaffold.Exceptions.TrackingTags;
 using Scaffold.Foundation.Views.ComTray;
 using Scaffold.Logger;
+using Scaffold.Messenger;
 using Scaffold.Mvvm.Desktops;
 using Scaffold.Mvvm.Input;
 using Scaffold.Resources;
@@ -37,6 +38,7 @@ public static class Program {
             .AddTaskException()
             .AddStartupCommands(args)
             .AddDispatcherHelper()
+            .AddMessenger()
             .AddBackgroundWork()
             .AddScaffoldQuartz()
             .AddScheduledTimeWork(maxConcurrency: 4, notificationConcurrency: 4, bufferMode: NotificationBufferMode.BoundedDropWrite)
