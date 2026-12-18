@@ -36,6 +36,7 @@
     <Project Path="Project/PGTableServices/PGTableServices.csproj" />
   </Folder>
   <Folder Name="/Scaffold.Test/">
+    <Project Path="Test/Scaffold.HttpUtils.AotSmoke/Scaffold.HttpUtils.AotSmoke.csproj" />
     <Project Path="Test/ScaffoldCommon.Test/ScaffoldCommon.Test.csproj" />
   </Folder>
   <Project Path="Common/Scaffold.ModuleCreate/Scaffold.ModuleCreate.csproj" />
