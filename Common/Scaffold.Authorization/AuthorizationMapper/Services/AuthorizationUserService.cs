@@ -19,18 +19,15 @@ public sealed class UserSummary {
 public enum ProfileSaveResult { Saved, Invalid, CredentialMismatch, AccountUnavailable, SessionChanged }
 
 public sealed class AuthorizationUserService(AuthorizationDbContext context, IAuthorizationGradeRepository grades) {
-    private const string LegacyHashPrefix = "pbkdf2-sha256$600000$";
-    private const string RegistrationHashPrefix = "signup-v1$";
     internal const int PendingRegistrationLevel = int.MinValue;
     private const int SqliteConstraintUnique = 2067;
 
     public async Task<bool> RegisterAsync(string account, string password) {
         account = account.Trim();
         if (account.Length is 0 or > 64 || string.Equals(account, Online.SuperuserAccount, StringComparison.OrdinalIgnoreCase) ||
-            string.IsNullOrWhiteSpace(password) || password.Length > 256) return false;
+            !IsValidPassword(password)) return false;
         grades.EnsureSchemaReady();
-        var encoded = await HashPasswordAsync(password);
-        var user = new AuthorizationUser { Account = account, Name = account, Level = PendingRegistrationLevel, Password = encoded };
+        var user = new AuthorizationUser { Account = account, Name = account, Level = PendingRegistrationLevel, Password = password };
         try {
             return await context.Database.Insertable(user).ExecuteCommandAsync() == 1;
         } catch (SqliteException ex) when (ex.SqliteExtendedErrorCode == SqliteConstraintUnique) {
@@ -38,11 +35,8 @@ public sealed class AuthorizationUserService(AuthorizationDbContext context, IAu
         }
     }
 
-    private static async Task<string> HashPasswordAsync(string password) {
-        var salt = RandomNumberGenerator.GetBytes(16);
-        var hash = await Task.Run(() => Rfc2898DeriveBytes.Pbkdf2(password, salt, 600000, HashAlgorithmName.SHA256, 32));
-        return RegistrationHashPrefix + Convert.ToBase64String(salt) + "$" + Convert.ToBase64String(hash);
-    }
+    private static bool IsValidPassword(string password) =>
+        !string.IsNullOrWhiteSpace(password) && password.Length <= 256 && LegacyPayload(password) == null;
 
     public async Task<bool> SignInAsync(string account, string password) {
         Online.Shared.SignOut();
@@ -58,15 +52,27 @@ public sealed class AuthorizationUserService(AuthorizationDbContext context, IAu
         return true;
     }
 
+    // 只兼容读取旧库。两代格式均为前缀 + 16 字节盐的 Base64 + '$' + 32 字节摘要的 Base64。
+    // 只有完整的旧格式保留特殊含义，普通密码可以包含旧前缀。
+    private static string? LegacyPayload(string value) {
+        const string signup = "signup-v1$";
+        const string legacy = "pbkdf2-sha256$600000$";
+        var prefixLength = value.StartsWith(signup, StringComparison.Ordinal) ? signup.Length
+            : value.StartsWith(legacy, StringComparison.Ordinal) ? legacy.Length : 0;
+        return prefixLength > 0 && value.Length == prefixLength + 69 && value[prefixLength + 24] == '$'
+            ? value[prefixLength..] : null;
+    }
+
     private static async Task<bool> PasswordMatchesAsync(string stored, string password) {
-        if (stored.StartsWith(RegistrationHashPrefix, StringComparison.Ordinal)) {
-            var parts = stored.Split('$');
-            if (parts.Length != 3) return false;
-            var salt = Convert.FromBase64String(parts[1]);
-            var actual = await Task.Run(() => Rfc2898DeriveBytes.Pbkdf2(password, salt, 600000, HashAlgorithmName.SHA256, 32));
-            return CryptographicOperations.FixedTimeEquals(actual, Convert.FromBase64String(parts[2]));
-        }
-        return !password.StartsWith(LegacyHashPrefix, StringComparison.Ordinal) && stored == password;
+        if (LegacyPayload(stored) is not { } payload)
+            return string.Equals(stored, password, StringComparison.Ordinal);
+        var salt = new byte[16];
+        var expected = new byte[32];
+        if (!Convert.TryFromBase64Chars(payload.AsSpan(0, 24), salt, out var saltSize) || saltSize != salt.Length ||
+            !Convert.TryFromBase64Chars(payload.AsSpan(25), expected, out var hashSize) || hashSize != expected.Length)
+            return false;
+        var actual = await Task.Run(() => Rfc2898DeriveBytes.Pbkdf2(password, salt, 600000, HashAlgorithmName.SHA256, 32));
+        return CryptographicOperations.FixedTimeEquals(actual, expected);
     }
 
     public async Task<ProfileSaveResult> UpdateProfileAsync(string? name, string currentPassword, string? newPassword) {
@@ -74,17 +80,14 @@ public sealed class AuthorizationUserService(AuthorizationDbContext context, IAu
         if (session == null) return ProfileSaveResult.SessionChanged;
         name = name?.Trim();
         if ((name == null) == (newPassword == null) || name?.Length is 0 or > 64 || string.IsNullOrWhiteSpace(currentPassword) ||
-            newPassword != null && (newPassword.Length > 256 || string.IsNullOrWhiteSpace(newPassword))) return ProfileSaveResult.Invalid;
+            newPassword != null && !IsValidPassword(newPassword)) return ProfileSaveResult.Invalid;
         grades.EnsureSchemaReady();
         var user = await context.Users.Where(row => row.Id == session.Id && row.Account == session.Account).FirstAsync();
         if (user == null) return ProfileSaveResult.SessionChanged;
         if (!await PasswordMatchesAsync(user.Password, currentPassword)) return ProfileSaveResult.CredentialMismatch;
         var update = context.Database.Updateable<AuthorizationUser>();
         if (name != null) update = update.SetColumns(row => row.Name == name);
-        else {
-            var encoded = await HashPasswordAsync(newPassword!);
-            update = update.SetColumns(row => row.Password == encoded);
-        }
+        else update = update.SetColumns(row => row.Password == newPassword);
         if (!ReferenceEquals(session, Online.Shared.User)) return ProfileSaveResult.SessionChanged;
         var affected = await update.Where(row => row.Id == session.Id && row.Account == session.Account && row.Password == user.Password).ExecuteCommandAsync();
         if (affected != 1) return ProfileSaveResult.SessionChanged;
@@ -107,11 +110,9 @@ public sealed class AuthorizationUserService(AuthorizationDbContext context, IAu
         account = account.Trim();
         name = name.Trim();
         if (!Online.Shared.IsSuperuser && account == Online.SuperuserAccount) throw new UnauthorizedAccessException("不能修改保留账户。");
-        if (account.Length > 64 || name.Length > 64 || (id == null || password.Length != 0) && string.IsNullOrWhiteSpace(password))
+        if (account.Length > 64 || name.Length > 64 || (id == null || password.Length != 0) && !IsValidPassword(password))
             throw new ArgumentException("Invalid account details.");
         grades.EnsureSchemaReady();
-        if (password.StartsWith(LegacyHashPrefix, StringComparison.Ordinal) || password.StartsWith(RegistrationHashPrefix, StringComparison.Ordinal))
-            throw new ArgumentException("密码不能以旧版密码哈希标识开头。", nameof(password));
         var database = context.Database;
         var user = new AuthorizationUser { Id = id.GetValueOrDefault(), Account = account, Name = name, Level = level, Password = password };
         await database.Ado.BeginTranAsync();

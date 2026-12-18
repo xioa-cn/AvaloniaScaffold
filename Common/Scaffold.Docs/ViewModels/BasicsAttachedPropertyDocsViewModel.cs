@@ -5,7 +5,6 @@ using Scaffold.DiProvider.Attributes;
 using Scaffold.DiProvider.Gen;
 using Scaffold.Modules.Scaffold.Docs.Views;
 using Scaffold.Mvvm.Navigation;
-using Scaffold.Mvvm.Navigation;
 
 namespace Scaffold.Modules.Scaffold.Docs.ViewModels;
 

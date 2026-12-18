@@ -21,7 +21,7 @@ internal static class Program {
             if (args.Length == 0) {
                 ConsoleUi.Header();
                 var name = ConsoleUi.AskIdentifier("📦 模块名", "必填，例如 Scaffold.Docs", allowDots: true);
-                var defaultFolder = $"Project/{name}";
+                var defaultFolder = Path.Combine("Project", name);
                 var folder = ConsoleUi.Ask("📁 项目目录", $"回车使用 {defaultFolder}");
                 var defaultType = ModuleWriter.DefaultClassName(name);
                 var type = ConsoleUi.AskIdentifier("🧩 模块类名", $"回车使用 {defaultType}", defaultType);

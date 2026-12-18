@@ -30,7 +30,8 @@ internal static class ModuleWriter {
         var references = new XElement("ItemGroup");
         void Reference(string path, bool analyzer = false) {
             if (!File.Exists(path)) throw new FileNotFoundException("缺少基础项目：" + path);
-            var item = new XElement("ProjectReference", new XAttribute("Include", Path.GetRelativePath(target, path).Replace('\\', '/')));
+            var include = Path.GetRelativePath(target, path).Replace('/', '\\');
+            var item = new XElement("ProjectReference", new XAttribute("Include", include));
             if (analyzer) item.Add(new XAttribute("OutputItemType", "Analyzer"), new XAttribute("ReferenceOutputAssembly", "false"));
             references.Add(item);
         }
@@ -45,7 +46,7 @@ internal static class ModuleWriter {
             new XElement("PropertyGroup", new XElement("TargetFramework", "net10.0"), new XElement("ImplicitUsings", "enable"),
                 new XElement("Nullable", "enable"), new XElement("RootNamespace", "Scaffold.Modules." + name)), references,
             new XElement("ItemGroup", new XElement("CompilerVisibleProperty", new XAttribute("Include", "MSBuildProjectDirectory")),
-                new XElement("AdditionalFiles", new XAttribute("Include", "Locales/*.json"))));
+                new XElement("AdditionalFiles", new XAttribute("Include", @"Locales\*.json"))));
         var existing = Directory.Exists(target);
         var staging = Path.Combine(Path.GetDirectoryName(target)!, ".scaffold-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(staging);
@@ -60,8 +61,8 @@ internal static class ModuleWriter {
             Write(type + ".cs", ModuleTemplates.Module(name, type));
             Write(type + ".Icon.cs", ModuleTemplates.Icon(name, type));
             Write("DependencyGraph.md", "# Dependency Graph");
-            Write("Locales/zh_cn.json", $$"""{ "Title": "{{name}} 模块" }""");
-            Write("Locales/en_us.json", $$"""{ "Title": "{{name}} module" }""");
+            Write(Path.Combine("Locales", "zh_cn.json"), $$"""{ "Title": "{{name}} 模块" }""");
+            Write(Path.Combine("Locales", "en_us.json"), $$"""{ "Title": "{{name}} module" }""");
             if (!existing) Directory.Move(staging, target);
             else {
                 foreach (var file in Directory.GetFiles(staging)) {

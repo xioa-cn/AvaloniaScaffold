@@ -19,6 +19,7 @@
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\..\Common\Scaffold.Authorization\Scaffold.Authorization.csproj" />
       <ProjectReference Include="..\..\Common\Scaffold.Messenger\Scaffold.Messenger.csproj" />
       <ProjectReference Include="..\..\Common\Scaffold.Serialization\Scaffold.Serialization.csproj" />
     </ItemGroup>
