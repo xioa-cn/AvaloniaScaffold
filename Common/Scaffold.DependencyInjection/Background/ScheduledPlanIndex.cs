@@ -17,9 +17,15 @@ internal sealed class ScheduledPlanIndex {
     /// <summary>按到期时刻、登记序号插入；相同键意味着重复登记，不允许静默覆盖。</summary>
     internal Entry Add(ScheduledPlan plan) {
         var entry = new Entry(plan.Due, plan.Sequence, plan);
+        Add(entry);
+        return entry;
+    }
+
+    /// <summary>恢复暂停的等待项时复用不可变排序键，保留本轮取消登记捕获的原始引用。</summary>
+    /// <param name="entry">本轮计划初次入队时生成的快照。</param>
+    internal void Add(Entry entry) {
         if (!_entries.Add(entry)) throw new InvalidOperationException("定点任务已在队列中。");
         Volatile.Write(ref _count, _entries.Count);
-        return entry;
     }
 
     /// <summary>按本轮快照的比较键删除；返回 false 表示它已经不在等待队列中。</summary>

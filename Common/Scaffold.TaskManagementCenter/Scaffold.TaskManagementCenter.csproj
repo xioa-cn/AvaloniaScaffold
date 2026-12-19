@@ -4,6 +4,10 @@
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <!-- 编译期生成 TaskManagementOptions 的绑定代码，Native AOT 下无需反射查找属性。 -->
+        <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>
+        <!-- 随程序集一起输出 XML 注释，引用 DLL 的模块也能查看参数和属性提示。 -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
     </PropertyGroup>
 
     <ItemGroup>

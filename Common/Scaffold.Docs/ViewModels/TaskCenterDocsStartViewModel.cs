@@ -47,14 +47,30 @@ public partial class TaskCenterDocsStartViewModel : TaskCenterArticle {
                 return $"任务 {result.State}，执行 {result.RunCount} 次，失败 {result.FailureCount} 次。";
             }) },
 
-            new("先认识四个名字", """
-                center 是任务中心，负责登记和查找任务。一个应用里的多个模块可以拿到同一个中心。
+            new("先认识四个名字，尤其是 center", """
+                center 是一个变量名，静态类型是 Scaffold.TaskManagementCenter.ITaskManagementCenter。它是任务中心的公开接口，负责登记、查找、查询和停止计划。它不是 TaskSchedule、任务句柄，也不是 IServiceProvider。
+
+                AddTaskManagementCenter() 把该接口注册到依赖注入容器。容器实际提供内部实现 TaskManagementCenter，每个 Host 只有一个共享实例；模块和 ViewModel 应通过构造函数注入接口，不要自己 new 实现类。下面的完整例子里，构造函数参数名叫 center，因此方法中可以直接写 center.ScheduleAsync。示例代码中的 center 都遵循这个约定。
+
+                在本页 Demo 中，center 是 Docs 页 ViewModel 构造函数收到的 ITaskManagementCenter 参数。stop 是 Demo 页面提供的 CancellationToken，用来在页面离开时取消该计划。
 
                 "Docs.TaskCenter.Read" 是任务 ID。推荐用模块名、设备号和动作命名，例如 Packaging.PLC01.Read。只要上一份计划还在活动列表里，同一个 ID 就不能再登记。
 
                 TaskSchedule 决定什么时候执行。Background 表示排进后台队列，轮到自己时执行一次。
 
                 handle 是这次登记返回的句柄。它能告诉你现在执行到哪里、总共运行了几次，也能单独取消这份计划。
+                """,
+                """
+                using Scaffold.TaskManagementCenter;
+
+                public sealed class StationService(ITaskManagementCenter center) {
+                    public Task<ITaskHandle> StartAsync(CancellationToken stop) =>
+                        center.ScheduleAsync("Station01.Read",
+                            new TaskSchedule.Background(), ReadOnceAsync, stop);
+
+                    private static Task ReadOnceAsync(CancellationToken token) =>
+                        Task.Delay(300, token);
+                }
                 """),
 
             new("第一步，确认项目能找到接口", """
@@ -69,7 +85,7 @@ public partial class TaskCenterDocsStartViewModel : TaskCenterArticle {
                 """, "XML"),
 
             new("第二步，看懂启动项目已经做了什么", """
-                现有桌面项目已完成注册，业务模块可以直接看第三步。下面摘自 ScaffoldStartup/Program.cs。前面三行提供执行器，第四行负责统一管理。已有后台队列和 Quartz 工厂时，中心会复用它们。定点注册发现已有 IScheduledTimeWork 时会保留先前选定的并发数和通知策略。
+                现有桌面项目已完成注册，业务模块可以直接看第三步。下面摘自 ScaffoldStartup/Program.cs。前面三个调用提供执行器。AddConfiguration 加载 appSettings.json，AddTaskManagementCenter 读取可选的 TaskManagement 节，统一管理计划。已有后台队列和 Quartz 工厂时，中心会复用它们。定点注册发现已有 IScheduledTimeWork 时会保留先前选定的并发数和通知策略。
 
                 两个 4 分别控制定点业务并发和通知并发。BoundedDropWrite 表示通知积压时允许丢弃新通知，不会丢弃要执行的业务计划。
                 """,
@@ -78,10 +94,29 @@ public partial class TaskCenterDocsStartViewModel : TaskCenterArticle {
                 .AddScaffoldQuartz()
                 .AddScheduledTimeWork(maxConcurrency: 4, notificationConcurrency: 4,
                     bufferMode: NotificationBufferMode.BoundedDropWrite)
+                .AddConfiguration()
                 .AddTaskManagementCenter()
                 // 保留原有的配置、模块注册等调用。
                 .AddSharedService()
                 .BuildHostAndOpenChild();
+                """),
+
+            new("容量、历史和日志配置在哪里生效", """
+                AddTaskManagementCenter 会读取根容器 IConfiguration 的 TaskManagement 节。桌面启动链里的 AddConfiguration 会加载 appSettings.json。整个配置节可省略，默认不额外限制中心活动计划数，也不保留已结束计划或逐轮历史。配置修改后重启 Host 生效。
+
+                想在代码中覆盖配置文件中的个别值，在 AddTaskManagementCenter 之后调用 services.Configure<TaskManagementOptions>，只赋值需要覆盖的属性。容量限制统计的是中心登记的计划，执行器自己的并发和队列限制仍然生效。
+
+                默认使用 Host 的日志工厂。只有要给任务中心和 Quartz 巡检指定单独的 ILoggerFactory 时，才传入 AddTaskManagementCenter(loggerFactory)。传入的工厂仍由创建方负责释放。
+                """,
+                """
+                services.AddTaskManagementCenter();
+                services.Configure<TaskManagementOptions>(options => {
+                    options.MaxActiveTasks = 1000;
+                    options.MaxActiveTasksPerModule = 100;
+                    options.HistoryCapacity = 50;
+                    options.RunHistoryCapacity = 200;
+                });
+                services.AddSharedService();
                 """),
 
             new("自己写一个 Host 时怎样验证", """

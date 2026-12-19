@@ -43,8 +43,9 @@ public static class Program {
             .AddBackgroundWork()
             .AddScaffoldQuartz()
             .AddScheduledTimeWork(maxConcurrency: 4, notificationConcurrency: 4, bufferMode: NotificationBufferMode.BoundedDropWrite)
-            .AddTaskManagementCenter()
             .AddConfiguration()
+            // 任务中心从同一份 appSettings.json 读取可选的 TaskManagement 节。
+            .AddTaskManagementCenter()
             .AddStartupSetting()
             .AddAuthorizationSetting()
             .AddAuthorizationMapperWithChildren(sp =>

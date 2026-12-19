@@ -21,7 +21,7 @@ public partial class TaskCenterDocsScheduleViewModel : TaskCenterArticle {
     public TaskCenterDocsScheduleViewModel(ITaskManagementCenter center)
         : base("使用同一个 ReadOnceAsync 方法，分别安排立即执行、指定时刻、每天、固定间隔和工作日采集。先试一次过期任务。") {
         Sections = [
-            new("运行 Demo，看看过期两分钟的命令会怎样", "假设工位提醒只有五秒有效期。演示故意把执行时间设在两分钟前，顶部应显示“任务 Skipped，实际执行 0 次”。这表示调度器按规则跳过了这次提醒。把容限改成三分钟后再运行自己的代码，就会执行一次。",
+            new("运行 Demo，看看过期两分钟的命令会怎样", "先说明示例变量：center 的类型是 ITaskManagementCenter，由本页 Docs ViewModel 的构造函数通过依赖注入获得。它是任务中心接口，具体实现由 AddTaskManagementCenter() 注册。stop 是页面提供的 CancellationToken。假设工位提醒只有五秒有效期。演示故意把执行时间设在两分钟前，顶部应显示“任务 Skipped，实际执行 0 次”。这表示调度器按规则跳过了这次提醒。把容限改成三分钟后再运行自己的代码，就会执行一次。",
                 """
                 var schedule = new TaskSchedule.Once(
                     DateTimeOffset.UtcNow.AddMinutes(-2),
@@ -78,7 +78,7 @@ public partial class TaskCenterDocsScheduleViewModel : TaskCenterArticle {
             new("二、Once，到指定时刻执行一次", """
                 At 是 DateTimeOffset，包含日期、时间和 UTC 偏移。下面从登记时开始往后推十分钟。若应用运行中因休眠晚了两分钟，MaxLateness 会阻止补读。省略 MaxLateness 时，已经到期的单次计划会尽快执行。
 
-                RunTimeout 从工作开始时计算，在等候执行的十分钟里不会倒计时。到期只会请求取消。驱动若忽略 token 并正常返回，定点执行器不会事后把它改判成超时。
+                RunTimeout 从工作开始时计算，在等候执行的十分钟里不会倒计时。仅单轮到期时，业务抛出取消异常会记录超时失败。若业务自行处理后正常返回，中心会更新 LastSucceededAt。整条计划被取消时不会更新成功时间。
                 """,
                 """
                 var rule = new TaskSchedule.Once(
@@ -92,12 +92,13 @@ public partial class TaskCenterDocsScheduleViewModel : TaskCenterArticle {
             new("三、Daily，每天早上八点执行", """
                 TimeOnly 只描述一天中的钟点。今天已经过了八点才登记，首次通常在明天八点。TimeZone 决定用哪里的钟。这里明确选运行设备的本地时区。按固定的 UTC 时刻执行可改用 TimeZoneInfo.Utc。
 
-                当夏令时切换导致指定钟点不存在时，跳过当天。遇到重复钟点，Earlier 选先到的一次，也可用 Later 或 Skip。每日默认迟到超过五分钟跳过这一轮，下一天仍然有效。需要统计跳过事件时设置 OnSkipped，不能只看最终状态。
+                当夏令时切换导致指定钟点不存在时，默认顺延到跳时区间后的首个有效时刻。若业务要求跳过该 occurrence，可设置 InvalidTime = InvalidTimePolicy.Skip，跳过会增加 SkippedCount 并发送 OnSkipped 通知。遇到回拨重复钟点，Earlier 选先到的一次，也可用 Later 或 Skip。每日默认迟到超过五分钟跳过这一轮，下一天仍然有效。
                 """,
                 """
                 var rule = new TaskSchedule.Daily(new TimeOnly(8, 0), new DailyWorkOptions {
                     TimeZone = TimeZoneInfo.Local,
                     AmbiguousTime = AmbiguousTimePolicy.Earlier,
+                    InvalidTime = InvalidTimePolicy.NextValidTime,
                     MaxLateness = TimeSpan.FromMinutes(5),
                     RunTimeout = TimeSpan.FromSeconds(10),
                     StopOnFailure = false,
@@ -135,6 +136,25 @@ public partial class TaskCenterDocsScheduleViewModel : TaskCenterArticle {
                     TimeZone: TimeZoneInfo.Local,
                     StopOnFailure: false);
                 return center.ScheduleAsync("Line01.Read", rule, ReadOnceAsync, stop);
+                """),
+
+            new("通信错误可以有限重试", """
+                TaskRetryPolicy 的 MaxRetries 不包括首次调用。下方最多调用三次，等待间隔为 100、200 毫秒，之后受 500 毫秒上限约束。省略 MaxDelay 时每次使用固定 Delay。只重试 IOException、SocketException 和业务抛出的 TimeoutException。
+
+                重试次数记入 RetryCount，只有实际开始额外调用时才增加。一次计划轮次最终仍只记一次 RunCount 和一次失败。RunTimeout 覆盖本轮全部调用和退避等待。计划取消、RunTimeout 到期以及 Quartz 原生 JobExecutionException 指令不会被中心重试策略截获。
+
+                只对可以安全重复的操作开启重试。读设备通常适合，写命令或递增计数要先确认设备支持去重，否则超时后重试可能把同一命令执行两次。连续失败停止策略是另一层控制，成功一轮后连续失败计数清零。
+                """,
+                """
+                var rule = new TaskSchedule.Interval(TimeSpan.FromSeconds(5)) {
+                    RunTimeout = TimeSpan.FromSeconds(3),
+                    Retry = new TaskRetryPolicy(
+                        MaxRetries: 2,
+                        Delay: TimeSpan.FromMilliseconds(100),
+                        MaxDelay: TimeSpan.FromMilliseconds(500)),
+                    MaxConsecutiveFailures = 3
+                };
+                var handle = await center.ScheduleAsync("Line01.Read", rule, ReadOnceAsync, stop);
                 """),
 
             new("不等到明天也能验证规则", "把上一段中的 Expression 换成下面任意一条，在 ReadOnceAsync 里打断点，对照当前时间。练习时最方便的是每十秒一次，验证后记得调用句柄的 Cancel。若需要从点击时起立刻执行再每十秒一次，选 Interval。Cron 的秒位跟随钟表刻度。",
